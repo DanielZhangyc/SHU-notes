@@ -1,0 +1,203 @@
+% !TeX program = lualatex
+% halo:begin
+% {
+%   "version": 1,
+%   "publish": true,
+%   "course": "mathematical-analysis-i",
+%   "section": "8.2",
+%   "title": "数学分析（一）8.2：换元积分法与分部积分法",
+%   "categories": [
+%     "study-notes"
+%   ],
+%   "tags": [
+%     "mathematics"
+%   ],
+%   "excerpt": "第一类换元法（凑微分法）的定理与整体处理思路、线性代换公式，以及正切、正割与三类含二次项分式积分公式的推导。"
+% }
+% halo:end
+% 编译：lualatex 08-02-substitution-and-integration-by-parts.tex（建议运行两次）
+% 来源：课堂手写笔记（第八章 §2 第一类换元法部分，共 3 页）；华东师范大学《数学分析》第5版上册第八章 §2。
+% LuaLaTeX 嵌入中文字体及 Unicode 映射，兼容 PDF 预览与文字复制。
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[UTF8,fontset=fandol,a4paper,12pt]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\mathrm d}
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{example}[definition]{例题}
+\renewcommand{\proofname}{证明}
+\setlist[enumerate]{leftmargin=2em,itemsep=0.3em,topsep=0.3em}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 数学分析（一）}
+\fancyhead[R]{\small 8.2\quad 换元积分法与分部积分法}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+
+\title{换元积分法与分部积分法}
+\author{Yuchen Zhang}
+\date{整理日期：2026年12月6日}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}\vspace{0.6em}
+    \@author\par\vspace{0.2em}
+    {\small\@date\par}
+  \end{center}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\section{第一类换元法}
+对于无法直接套用基本积分公式的被积函数，常需要通过变量代换将其化归为基本积分。换元积分法分为\textbf{第一类换元法}与\textbf{第二类换元法}。
+
+设 $f(u)$ 存在原函数 $F(u)$，即 $F'(u)=f(u)$，且 $u=\varphi(x)$ 可导。由一阶微分的形式不变性，有变换过程
+\[
+  \int f\bigl[\varphi(x)\bigr]\varphi'(x)\,\dd x
+  =\int f\bigl[\varphi(x)\bigr]\,\dd\varphi(x)
+  \overset{u=\varphi(x)}{=}\int f(u)\,\dd u
+  =F(u)+C
+  =F\bigl[\varphi(x)\bigr]+C.
+\]
+从左向右看，是将不易直接积分的表达式中的 $\varphi'(x)\,\dd x$ 改写为 $\dd\varphi(x)$，把 $\varphi(x)$ 视作整体从而化归为易于计算的 $\int f(u)\,\dd u$，这便是\textbf{第一类换元法}（又称凑微分法或整体法）；熟练后直接在微分号后凑出 $\varphi(x)$ 即可，不必显式引入新变量 $u$。相反地，从不易直接计算的 $\int f(u)\,\dd u$ 出发，借助代换 $u=\varphi(x)$ 将其转化为关于 $x$ 的可积形式，则对应\textbf{第二类换元法}的思路。
+
+\begin{theorem}[第一类换元法，教材定理 8.4]
+设 $f(u)$ 在某区间上有原函数 $F(u)$，即 $F'(u)=f(u)$，且函数 $u=\varphi(x)$ 可导并使复合函数 $f\bigl[\varphi(x)\bigr]$ 有定义，则
+\[
+  \int f\bigl[\varphi(x)\bigr]\varphi'(x)\,\dd x
+  =\int f\bigl[\varphi(x)\bigr]\,\dd\varphi(x)
+  =F\bigl[\varphi(x)\bigr]+C.
+\]
+\end{theorem}
+
+\begin{proof}
+对右端关于 $x$ 求导，由复合函数求导法则得
+\[
+  \Bigl(F\bigl[\varphi(x)\bigr]+C\Bigr)'
+  =F'\bigl[\varphi(x)\bigr]\varphi'(x)
+  =f\bigl[\varphi(x)\bigr]\varphi'(x),
+\]
+故 $F\bigl[\varphi(x)\bigr]+C$ 为 $f\bigl[\varphi(x)\bigr]\varphi'(x)$ 的全体原函数。
+\end{proof}
+
+最简单的情形是线性复合，下面通过两道基础例题引出一般的一次线性代换公式。
+
+\begin{example}[线性代换与推广]
+求下列不定积分：
+\begin{enumerate}
+  \item $\displaystyle\int \sin(3x)\,\dd x$；
+  \item $\displaystyle\int \frac{\dd x}{3+2x}$。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+分别在微分号中凑出相应的线性函数。
+\begin{enumerate}
+  \item 凑出 $\dd(3x)=3\,\dd x$，得
+  \[
+    \int \sin(3x)\,\dd x
+    =\frac{1}{3}\int \sin(3x)\,\dd(3x)
+    =\frac{1}{3}(-\cos 3x)+C
+    =-\frac{1}{3}\cos 3x+C.
+  \]
+  \item 凑出 $\dd(3+2x)=2\,\dd x$，得
+  \[
+    \int \frac{\dd x}{3+2x}
+    =\frac{1}{2}\int \frac{\dd(3+2x)}{3+2x}
+    =\frac{1}{2}\ln|3+2x|+C.
+  \]
+\end{enumerate}
+\end{proof}
+
+一般地，若 $F'(u)=f(u)$，则对任意常数 $a\ne 0$ 与 $b\in\R$，均有线性代换公式
+\[
+  \int f(ax+b)\,\dd x
+  =\frac{1}{a}\int f(ax+b)\,\dd(ax+b)
+  =\frac{1}{a}F(ax+b)+C.
+\]
+
+\section{利用凑微分推导常用积分公式}
+借助第一类换元法，可以推导出后续积分计算中经常用到的若干三角函数及含二次项分式的积分公式。
+
+\begin{example}[常用积分公式的推导]
+计算下列不定积分：
+\begin{enumerate}
+  \item $\displaystyle\int \tan x\,\dd x$；
+  \item $\displaystyle\int \frac{\dd x}{x^2+a^2}\quad (a\ne 0)$；
+  \item $\displaystyle\int \frac{\dd x}{\sqrt{a^2-x^2}}\quad (a>0)$；
+  \item $\displaystyle\int \frac{\dd x}{x^2-a^2}\quad (a\ne 0)$；
+  \item $\displaystyle\int \sec x\,\dd x$。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+各题分别作适当代数或三角变形后凑微分求解。
+\begin{enumerate}
+  \item 将 $\tan x$ 写成正弦与余弦之比，凑出 $\dd(\cos x)=-\sin x\,\dd x$：
+  \[
+    \int \tan x\,\dd x
+    =\int \frac{\sin x}{\cos x}\,\dd x
+    =\int \frac{\dd(-\cos x)}{\cos x}
+    =-\int \frac{\dd(\cos x)}{\cos x}
+    =-\ln|\cos x|+C.
+  \]
+  \item 分子分母同除以 $a^2$，凑出 $\dd(x/a)$：
+  \[
+    \int \frac{\dd x}{x^2+a^2}
+    =\frac{1}{a}\int \frac{\dd(x/a)}{1+(x/a)^2}
+    =\frac{1}{a}\arctan\frac{x}{a}+C.
+  \]
+  \item 因 $a>0$，由 $\sqrt{a^2-x^2}=a\sqrt{1-(x/a)^2}$ 凑出 $\dd(x/a)$：
+  \[
+    \int \frac{\dd x}{\sqrt{a^2-x^2}}
+    =\int \frac{\dd(x/a)}{\sqrt{1-(x/a)^2}}
+    =\arcsin\frac{x}{a}+C.
+  \]
+  \item 对分母作因式分解并裂项，得
+  \begin{align*}
+    \int \frac{\dd x}{x^2-a^2}
+    &=\frac{1}{2a}\int \left(\frac{1}{x-a}-\frac{1}{x+a}\right)\dd x\\
+    &=\frac{1}{2a}\bigl(\ln|x-a|-\ln|x+a|\bigr)+C
+    =\frac{1}{2a}\ln\left|\frac{x-a}{x+a}\right|+C.
+  \end{align*}
+  \item 本题给出两种常用推导方法。
+
+  \textbf{方法一：}分子分母同乘以 $\sec x+\tan x$，利用 $(\sec x+\tan x)'=\sec x\tan x+\sec^2 x=\sec x(\sec x+\tan x)$ 凑微分，得
+  \[
+    \int \sec x\,\dd x
+    =\int \frac{\sec x(\sec x+\tan x)}{\sec x+\tan x}\,\dd x
+    =\int \frac{\dd(\sec x+\tan x)}{\sec x+\tan x}
+    =\ln|\sec x+\tan x|+C.
+  \]
+
+  \textbf{方法二：}将 $\sec x$ 化为 $1/\cos x$，分子分母同乘以 $\cos x$ 后凑出 $\dd(\sin x)$，再利用第（4）题的裂项结果：
+  \begin{align*}
+    \int \sec x\,\dd x
+    &=\int \frac{1}{\cos x}\,\dd x
+    =\int \frac{\cos x}{\cos^2 x}\,\dd x
+    =\int \frac{\dd(\sin x)}{1-\sin^2 x}\\
+    &=\frac{1}{2}\ln\left|\frac{1+\sin x}{1-\sin x}\right|+C.
+  \end{align*}
+  进一步，注意到
+  \[
+    \frac{1+\sin x}{1-\sin x}
+    =\frac{(1+\sin x)^2}{1-\sin^2 x}
+    =\frac{(1+\sin x)^2}{\cos^2 x}
+    =(\sec x+\tan x)^2,
+  \]
+  故上式与方法一的结果等价，均可写为 $\int \sec x\,\dd x=\ln|\sec x+\tan x|+C$。
+\end{enumerate}
+\end{proof}
+
+\end{document}
