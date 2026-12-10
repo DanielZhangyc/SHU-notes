@@ -1,0 +1,483 @@
+% !TeX program = lualatex
+% halo:begin
+% {
+%   "version": 1,
+%   "publish": true,
+%   "course": "higher-algebra-i",
+%   "section": "3.4",
+%   "title": "高等代数（一）3.4：矩阵相抵的应用与分块初等变换",
+%   "categories": ["study-notes"],
+%   "tags": ["mathematics"],
+%   "excerpt": "初等列变换示例、矩阵相抵的等价类与标准形应用，以及分块初等变换、舒尔补公式、乘积行列式恒等式与逆矩阵计算。"
+% }
+% halo:end
+% 3.4 为笔记自身主题编号，承接 3.3 节。课堂日期未标注。
+% 课堂来源：IMG_3874、IMG_3875、IMG_3876、IMG_3877。
+% 参考教材：北大《高等代数》第六版第四章 §6 初等矩阵及等价、§7 分块初等变换。
+% 勘误与补全说明：
+% 1. IMG_3874 左页倍乘列变换示例右上角元素修正为 0。
+% 2. IMG_3875 右页齐次方程组基础解系推导补全为取 Q^{-1} 的后 n-r 列。
+% 3. IMG_3876 左页 AC=CA 时的分块行列式末行笔误 det(AD-BC) 修正为 det(AD-CB)，并补证 A 不可逆的一般情形。
+% 4. IMG_3876 右页首个分块行变换结果块笔误 E_n-AB 修正为 E_n-BA。
+% 5. IMG_3877 左页补明 a=b 时需 n>=2（n=1 得 a），右页补全加边法与 (E_n-BA)^{-1} 的完整求解。
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[UTF8, fontset=fandol, a4paper, 12pt]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\rank}{\operatorname{rank}}
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{example}[definition]{例题}
+\renewcommand{\proofname}{证明}
+\setlist[enumerate]{leftmargin=2em, itemsep=0.2em, topsep=0.3em}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 高等代数（一）3.4}
+\fancyhead[R]{\small 矩阵相抵的应用与分块初等变换}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+
+\title{矩阵相抵的应用与分块初等变换}
+\author{Yuchen Zhang}
+\date{整理日期：2026年12月10日}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}\vspace{0.6em}
+    \@author\par\vspace{0.2em}
+    {\small\@date\par}
+  \end{center}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\section{矩阵相抵的进一步性质与标准形应用}
+
+以下设 $P$ 为数域，$E_n$ 为 $n$ 阶单位矩阵，$0$ 表示大小由所在位置确定的零矩阵。第 3.3 节建立了三类初等矩阵 $P_{ij}$、$D_i(a)$、$T_{ij}(c)$ 与初等变换的对应关系，并证明了任意 $s\times n$ 矩阵 $A$ 都等价（亦称\textbf{相抵}）于标准形
+\[
+  J_r=\begin{pmatrix}E_r&0\\0&0\end{pmatrix},\qquad r=\rank A.
+\]
+本节进一步讨论矩阵相抵作为等价关系的性质、可逆方阵的初等矩阵分解，以及相抵标准形在矩阵方程与齐次线性方程组中的应用。
+
+先通过二阶矩阵验证三类初等列变换对应的右乘运算。
+
+\begin{example}[二阶矩阵的三类初等列变换]
+对二阶矩阵 $A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$，分别用右乘初等矩阵表示交换两列、第 $1$ 列乘以非零数 $\lambda$，以及将第 $1$ 列的 $\lambda$ 倍加到第 $2$ 列。
+\end{example}
+\noindent\textbf{解}\quad
+按照第 3.3 节初等列变换与右乘初等矩阵的对应规则，三种变换分别对应右乘 $P_{12}$、$D_1(\lambda)$ 与 $T_{12}(\lambda)$：
+\[
+  \begin{pmatrix}a&b\\c&d\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix}
+  =\begin{pmatrix}b&a\\d&c\end{pmatrix},
+  \qquad
+  \begin{pmatrix}a&b\\c&d\end{pmatrix}\begin{pmatrix}\lambda&0\\0&1\end{pmatrix}
+  =\begin{pmatrix}\lambda a&b\\\lambda c&d\end{pmatrix}\quad(\lambda\ne 0),
+\]
+\[
+  \begin{pmatrix}a&b\\c&d\end{pmatrix}\begin{pmatrix}1&\lambda\\0&1\end{pmatrix}
+  =\begin{pmatrix}a&\lambda a+b\\c&\lambda c+d\end{pmatrix}.
+\]
+
+在同型矩阵集合 $P^{s\times n}$ 上，矩阵相抵构成一个等价关系，从而按秩将 $P^{s\times n}$ 划分为若干互不相交的等价类。
+
+\begin{proposition}[矩阵相抵的等价关系性质与等价类划分]
+在 $P^{s\times n}$ 上，矩阵相抵满足：
+\begin{enumerate}
+  \item \textbf{自反性}：任意矩阵 $A$ 与自身相抵；
+  \item \textbf{对称性}：若 $A$ 与 $B$ 相抵，则 $B$ 与 $A$ 相抵；
+  \item \textbf{传递性}：若 $A$ 与 $B$ 相抵且 $B$ 与 $C$ 相抵，则 $A$ 与 $C$ 相抵。
+\end{enumerate}
+因此，相抵关系将 $P^{s\times n}$ 恰好划分为 $\min\{s,n\}+1$ 个互不相交的等价类，其中秩为 $r$（$0\le r\le\min\{s,n\}$）的等价类恰以相抵标准形 $J_r$ 为代表。
+\end{proposition}
+\begin{proof}
+由第 3.3 节的刻画，$A$ 与 $B$ 相抵当且仅当存在 $s$ 阶可逆矩阵 $P$ 与 $n$ 阶可逆矩阵 $Q$ 使 $B=PAQ$。取 $P=E_s$、$Q=E_n$ 即得自反性；若 $B=PAQ$，则 $A=P^{-1}BQ^{-1}$，故满足对称性；若 $B=P_1AQ_1$ 且 $C=P_2BQ_2$，则 $C=(P_2P_1)A(Q_1Q_2)$，因可逆矩阵的乘积仍可逆，故满足传递性。
+
+又因两同型矩阵相抵当且仅当它们的秩相等，而矩阵的秩只能取 $0,1,\ldots,\min\{s,n\}$，且每个秩 $r$ 都由标准形 $J_r$ 实现（$r=0$ 对应零矩阵），故 $P^{s\times n}$ 恰好按秩被划分为 $\min\{s,n\}+1$ 个等价类。
+\end{proof}
+
+需要区分“两个同型矩阵等价（相抵）”与“它们的行向量组或列向量组等价”这两个概念：前者只要求秩相等，后者还要求生成相同的子空间。
+
+\begin{proposition}[矩阵相抵与行、列向量组等价的关系]
+设 $A,B\in P^{s\times n}$。若 $A$ 与 $B$ 的行向量组等价，或者 $A$ 与 $B$ 的列向量组等价，则 $A$ 与 $B$ 相抵；反之不成立，两相抵矩阵的行向量组与列向量组都未必等价。
+\end{proposition}
+\begin{proof}
+若 $A$ 与 $B$ 的行向量组等价（或列向量组等价），则两向量组的秩相等，即 $\rank A=\rank B$；由等秩即相抵可知 $A$ 与 $B$ 相抵。
+
+为说明逆命题不成立，取 $A=\begin{pmatrix}1&0\\0&0\end{pmatrix}$ 与 $B=\begin{pmatrix}0&0\\0&1\end{pmatrix}$。两者秩均为 $1$，因而相抵；然而 $A$ 的行向量组只能线性表出形如 $(c,0)$ 的行向量，无法表出 $B$ 的第二行 $(0,1)$，$A$ 的列向量组也只能表出形如 $(c,0)^{\mathsf T}$ 的列向量，无法表出 $B$ 的第二列 $(0,1)^{\mathsf T}$。故 $A$ 与 $B$ 的行向量组及列向量组均不等价。
+\end{proof}
+
+当 $A$ 为 $n$ 阶可逆方阵时，$\rank A=n$，其相抵标准形恰为单位矩阵 $E_n$。下面进一步给出可逆方阵仅通过单侧初等变换化为 $E_n$ 的直接论证。
+
+\begin{proposition}[可逆方阵的单侧初等变换化简]
+设 $A$ 为 $n$ 阶方阵。若 $A$ 可逆，则 $A$ 可表示为有限个初等矩阵的乘积，并且既可仅通过有限次初等行变换化为 $E_n$，也可仅通过有限次初等列变换化为 $E_n$。
+\end{proposition}
+\begin{proof}
+因 $A$ 可逆，有 $\rank A=n$，其相抵标准形为 $E_n$，故存在若干 $n$ 阶初等矩阵 $P_1,\ldots,P_k$ 与 $Q_1,\ldots,Q_\ell$ 使得
+\[
+  A=P_1\cdots P_k E_n Q_1\cdots Q_\ell=P_1\cdots P_k Q_1\cdots Q_\ell.
+\]
+于是 $A^{-1}=Q_\ell^{-1}\cdots Q_1^{-1}P_k^{-1}\cdots P_1^{-1}$，从而
+\[
+  (Q_\ell^{-1}\cdots Q_1^{-1}P_k^{-1}\cdots P_1^{-1})A=E_n,
+  \qquad
+  A(Q_\ell^{-1}\cdots Q_1^{-1}P_k^{-1}\cdots P_1^{-1})=E_n.
+\]
+由于每个初等矩阵的逆仍是初等矩阵，前式表明将一系列初等矩阵依次左乘 $A$ 即可化为 $E_n$，即 $A$ 可仅经有限次初等行变换化为 $E_n$；后式表明 $A$ 亦可仅经有限次初等列变换化为 $E_n$。
+\end{proof}
+
+由此亦重新印证了第 3.2 节的初等行变换求逆法：将 $A$ 化为 $E_n$ 的初等行变换之积恰为 $A^{-1}$，将其同步作用于增广矩阵 $(A\mid E_n)$，便得到 $(E_n\mid A^{-1})$。
+
+\begin{example}[将可逆矩阵写为初等矩阵的乘积]
+将可逆矩阵 $A=\begin{pmatrix}1&1\\2&3\end{pmatrix}$ 表示为有限个初等矩阵的乘积。
+\end{example}
+\noindent\textbf{解}\quad
+\textbf{方法一（仅用初等行变换）}：将第 $1$ 行的 $-2$ 倍加到第 $2$ 行，再将第 $2$ 行的 $-1$ 倍加到第 $1$ 行，得
+\[
+  \begin{pmatrix}1&0\\-2&1\end{pmatrix}\begin{pmatrix}1&1\\2&3\end{pmatrix}
+  =\begin{pmatrix}1&1\\0&1\end{pmatrix},
+  \qquad
+  \begin{pmatrix}1&-1\\0&1\end{pmatrix}\begin{pmatrix}1&1\\0&1\end{pmatrix}
+  =\begin{pmatrix}1&0\\0&1\end{pmatrix}=E_2.
+\]
+合并为 $\begin{pmatrix}1&-1\\0&1\end{pmatrix}\begin{pmatrix}1&0\\-2&1\end{pmatrix}A=E_2$。两边依次左乘对应初等矩阵的逆，即得
+\[
+  A=\begin{pmatrix}1&0\\-2&1\end{pmatrix}^{-1}\begin{pmatrix}1&-1\\0&1\end{pmatrix}^{-1}
+   =\begin{pmatrix}1&0\\2&1\end{pmatrix}\begin{pmatrix}1&1\\0&1\end{pmatrix}.
+\]
+
+\textbf{方法二（兼用初等行、列变换）}：先作与上面相同的行变换化为 $\begin{pmatrix}1&1\\0&1\end{pmatrix}$，再将第 $1$ 列的 $-1$ 倍加到第 $2$ 列，即右乘 $\begin{pmatrix}1&-1\\0&1\end{pmatrix}$，得
+\[
+  \begin{pmatrix}1&0\\-2&1\end{pmatrix}A\begin{pmatrix}1&-1\\0&1\end{pmatrix}=E_2.
+\]
+左乘 $\begin{pmatrix}1&0\\2&1\end{pmatrix}$ 并右乘 $\begin{pmatrix}1&1\\0&1\end{pmatrix}$，同样得到
+\[
+  A=\begin{pmatrix}1&0\\2&1\end{pmatrix}\begin{pmatrix}1&1\\0&1\end{pmatrix}.
+\]
+
+相抵标准形 $A=PJ_rQ$ 的常见用法是先在标准形上完成构造或求解，再借助可逆乘子 $P,Q$ 还原到一般矩阵。下面两个例题分别体现了这一思路。
+
+\begin{example}[广义逆的存在性]
+设 $A\in P^{s\times n}$，证明存在 $n\times s$ 矩阵 $X$ 使得 $AXA=A$。
+\end{example}
+\begin{proof}
+设 $r=\rank A$，则存在 $s$ 阶可逆矩阵 $P$ 与 $n$ 阶可逆矩阵 $Q$ 使得 $A=PJ_rQ$，其中 $J_r=\begin{pmatrix}E_r&0\\0&0\end{pmatrix}_{s\times n}$（当 $r=0$ 时 $J_0=0_{s\times n}$）。先对标准形 $J_r$ 取其转置 $J_r^{\mathsf T}=\begin{pmatrix}E_r&0\\0&0\end{pmatrix}_{n\times s}$，由分块乘法直接验算得
+\[
+  J_r J_r^{\mathsf T} J_r
+  =\begin{pmatrix}E_r&0\\0&0\end{pmatrix}_{s\times n}
+   \begin{pmatrix}E_r&0\\0&0\end{pmatrix}_{n\times s}
+   \begin{pmatrix}E_r&0\\0&0\end{pmatrix}_{s\times n}
+  =\begin{pmatrix}E_r&0\\0&0\end{pmatrix}_{s\times n}
+  =J_r.
+\]
+
+对于一般矩阵 $A=PJ_rQ$，取 $X=Q^{-1}J_r^{\mathsf T}P^{-1}\in P^{n\times s}$，代入计算得
+\[
+  AXA=(PJ_rQ)(Q^{-1}J_r^{\mathsf T}P^{-1})(PJ_rQ)
+     =P(J_rJ_r^{\mathsf T}J_r)Q
+     =PJ_rQ=A,
+\]
+故所取矩阵 $X$ 满足要求。
+\end{proof}
+
+\begin{example}[利用相抵标准形求齐次线性方程组的基础解系]
+设 $A\in P^{s\times n}$，$\rank A=r$，且 $A=P\begin{pmatrix}E_r&0\\0&0\end{pmatrix}Q$，其中 $P\in P^{s\times s}$、$Q\in P^{n\times n}$ 均可逆。将 $Q^{-1}$ 按列分块为 $Q^{-1}=(\boldsymbol{\eta}_1,\ldots,\boldsymbol{\eta}_r,\boldsymbol{\eta}_{r+1},\ldots,\boldsymbol{\eta}_n)$。证明：当 $r=n$ 时齐次线性方程组 $A\boldsymbol{x}=\boldsymbol{0}$ 仅有零解；当 $r<n$ 时，$\boldsymbol{\eta}_{r+1},\ldots,\boldsymbol{\eta}_n$ 是 $A\boldsymbol{x}=\boldsymbol{0}$ 的一个基础解系。
+\end{example}
+\begin{proof}
+将 $A=P\begin{pmatrix}E_r&0\\0&0\end{pmatrix}Q$ 代入方程 $A\boldsymbol{x}=\boldsymbol{0}$，并在两端左乘 $P^{-1}$，得等价方程
+\[
+  \begin{pmatrix}E_r&0\\0&0\end{pmatrix}Q\boldsymbol{x}=\boldsymbol{0}.
+\]
+作可逆线性变量代换 $\boldsymbol{y}=Q\boldsymbol{x}=(y_1,\ldots,y_n)^{\mathsf T}$，则 $\boldsymbol{x}=Q^{-1}\boldsymbol{y}$，上述方程化为
+\[
+  y_1=\cdots=y_r=0,
+\]
+而其余分量 $y_{r+1},\ldots,y_n\in P$ 不受约束。
+
+当 $r=n$ 时，必有 $\boldsymbol{y}=\boldsymbol{0}$，从而 $\boldsymbol{x}=Q^{-1}\boldsymbol{y}=\boldsymbol{0}$，方程组仅有零解。当 $r<n$ 时，按 $Q^{-1}$ 的列分块展开，原方程组的全部解恰为
+\[
+  \boldsymbol{x}=Q^{-1}\boldsymbol{y}=y_{r+1}\boldsymbol{\eta}_{r+1}+\cdots+y_n\boldsymbol{\eta}_n,
+  \qquad y_{r+1},\ldots,y_n\in P.
+\]
+由于 $Q^{-1}$ 可逆，其全部列向量线性无关，因而子向量组 $\boldsymbol{\eta}_{r+1},\ldots,\boldsymbol{\eta}_n$ 线性无关，且能线性表出 $A\boldsymbol{x}=\boldsymbol{0}$ 的任一解，故构成该齐次线性方程组的一个基础解系。
+\end{proof}
+
+\section{分块初等变换与分块行列式}
+
+对分块矩阵而言，把整行块或整列块视作整体施行初等操作，称为\textbf{分块初等变换}：包括交换两行块（或两列块）、某行块左乘（或某列块右乘）一个可逆方阵，以及将某行块左乘（或某列块右乘）一个尺寸相容的矩阵后加到另一行块（或列块）上。与普通初等变换类似，分块初等行、列变换分别对应左乘或右乘相应的分块初等矩阵。
+
+特别地，倍加型分块初等矩阵具有分块上三角或分块下三角形式
+\[
+  \begin{pmatrix}E_r&M\\0&E_s\end{pmatrix},
+  \qquad
+  \begin{pmatrix}E_r&0\\N&E_s\end{pmatrix},
+\]
+它们的行列式均等于 $1$。因此，对分块方阵左乘或右乘此类矩阵，可以消去指定的非对角子块而不改变原矩阵的行列式。下面先用这一工具重新证明乘积的行列式公式，再导出分块行列式的降阶公式。
+
+\begin{example}[乘积行列式公式的分块变换证法]
+设 $A,B$ 均为 $n$ 阶方阵，用分块初等变换证明 $\det(AB)=\det A\cdot\det B$。
+\end{example}
+\begin{proof}
+构造 $2n$ 阶分块下三角矩阵 $\begin{pmatrix}A&0\\E_n&B\end{pmatrix}$，左乘分块初等矩阵 $\begin{pmatrix}E_n&-A\\0&E_n\end{pmatrix}$ 以消去左上块 $A$：
+\[
+  \begin{pmatrix}E_n&-A\\0&E_n\end{pmatrix}
+  \begin{pmatrix}A&0\\E_n&B\end{pmatrix}
+  =\begin{pmatrix}0&-AB\\E_n&B\end{pmatrix}.
+\]
+对两端取行列式。左端两个矩阵均为分块三角矩阵，其行列式分别为 $1$ 与 $\det A\cdot\det B$，故左端行列式为 $\det A\cdot\det B$。
+
+对右端矩阵，将第 $i$ 行与第 $n+i$ 行依次对换（$i=1,\ldots,n$），共作 $n$ 次行对换，即化为分块上三角矩阵 $\begin{pmatrix}E_n&B\\0&-AB\end{pmatrix}$。由此可得
+\begin{align*}
+  \det\begin{pmatrix}0&-AB\\E_n&B\end{pmatrix}
+  &=(-1)^n\det\begin{pmatrix}E_n&B\\0&-AB\end{pmatrix} \\
+  &=(-1)^n\det(E_n)\det(-AB)
+   =(-1)^{2n}\det(AB)
+   =\det(AB).
+\end{align*}
+比较两端即得 $\det(AB)=\det A\cdot\det B$。
+\end{proof}
+
+将上述“消去非对角块化为分块三角阵”的手法用于一般分块方阵，即得行列式的降阶公式（亦称舒尔补公式）。
+
+\begin{theorem}[分块行列式的降阶公式]
+设分块方阵 $M=\begin{pmatrix}A&B\\C&D\end{pmatrix}$，其中 $A$ 为 $r$ 阶可逆方阵，$D$ 为 $s$ 阶方阵，$B\in P^{r\times s}$，$C\in P^{s\times r}$，则
+\[
+  \det\begin{pmatrix}A&B\\C&D\end{pmatrix}
+  =\det A\cdot\det(D-CA^{-1}B).
+\]
+\end{theorem}
+\begin{proof}
+左乘分块初等矩阵 $\begin{pmatrix}E_r&0\\-CA^{-1}&E_s\end{pmatrix}$ 消去左下块 $C$，得
+\[
+  \begin{pmatrix}E_r&0\\-CA^{-1}&E_s\end{pmatrix}
+  \begin{pmatrix}A&B\\C&D\end{pmatrix}
+  =\begin{pmatrix}A&B\\0&D-CA^{-1}B\end{pmatrix}.
+\]
+左乘的分块下三角矩阵行列式为 $1$，右端为分块上三角矩阵，两端取行列式即证得所求降阶公式。
+\end{proof}
+
+当 $r=s=1$ 时，各子块退化为数，上述公式正是二阶行列式 $AD-BC$。对称地，若 $D$ 可逆，左乘 $\begin{pmatrix}E_r&-BD^{-1}\\0&E_s\end{pmatrix}$ 消去右上块 $B$，则可得
+\[
+  \det\begin{pmatrix}A&B\\C&D\end{pmatrix}=\det D\cdot\det(A-BD^{-1}C).
+\]
+
+当四个子块同阶且满足适当的交换条件时，降阶公式可进一步化简为类似二阶行列式的形式。
+
+\begin{proposition}[可交换分块矩阵的行列式]
+设 $A,B,C,D$ 均为 $n$ 阶方阵，且 $AC=CA$，则
+\[
+  \det\begin{pmatrix}A&B\\C&D\end{pmatrix}=\det(AD-CB).
+\]
+\end{proposition}
+\begin{proof}
+先设 $A$ 可逆。在 $AC=CA$ 两端同时左乘并右乘 $A^{-1}$，得
+\[
+  A^{-1}ACA^{-1}=A^{-1}CAA^{-1} \implies CA^{-1}=A^{-1}C.
+\]
+于是 $D-CA^{-1}B=D-A^{-1}CB=A^{-1}(AD-CB)$。代入定理 2.2，再利用乘积行列式公式得
+\[
+  \det\begin{pmatrix}A&B\\C&D\end{pmatrix}
+  =\det A\cdot\det(A^{-1})\det(AD-CB)
+  =\det(AD-CB).
+\]
+
+再考虑 $A$ 未必可逆的一般情形。对任意 $t\in P$，令 $A_t=A+tE_n$，显然仍有 $A_tC=CA_t$。行列式 $\det(A+tE_n)$ 是关于 $t$ 的首一 $n$ 次多项式，在数域 $P$ 中至多有 $n$ 个根；因 $P$ 含无穷多个元素，故存在无穷多个 $t\in P$ 使 $A_t$ 可逆。对每一个这样的 $t$，由已证情形有
+\[
+  \det\begin{pmatrix}A+tE_n&B\\C&D\end{pmatrix}=\det\bigl((A+tE_n)D-CB\bigr).
+\]
+上式两端均是关于 $t$ 的次数不超过 $n$ 的多项式，在无穷多个点处相等，因而作为多项式恒等。令 $t=0$，即得 $\det\begin{pmatrix}A&B\\C&D\end{pmatrix}=\det(AD-CB)$。
+\end{proof}
+
+注意结果中的乘积次序是 $AD-CB$ 而非 $AD-BC$；当 $B,C$ 不交换时，$\det(AD-CB)$ 与 $\det(AD-BC)$ 一般不相等。
+
+\section{乘积行列式恒等式及其应用}
+
+对特殊分块矩阵分别从上方与下方施行分块初等行变换，可以将 $s$ 阶矩阵 $E_s-AB$ 与 $n$ 阶矩阵 $E_n-BA$ 的行列式联系起来。当矩阵的秩很低（例如可分解为列向量与行向量之积）时，这一恒等式能将高阶行列式直接降为一阶。
+
+\begin{theorem}[西尔维斯特行列式恒等式]
+设 $A\in P^{s\times n}$，$B\in P^{n\times s}$，则
+\[
+  \det(E_s-AB)=\det(E_n-BA).
+\]
+以 $-A$ 代换 $A$，亦得
+\[
+  \det(E_s+AB)=\det(E_n+BA).
+\]
+\end{theorem}
+\begin{proof}
+构造 $(s+n)$ 阶分块方阵 $M=\begin{pmatrix}E_s&A\\B&E_n\end{pmatrix}$，分别用分块初等行变换消去左下块 $B$ 与右上块 $A$：
+\[
+  \begin{pmatrix}E_s&0\\-B&E_n\end{pmatrix}
+  \begin{pmatrix}E_s&A\\B&E_n\end{pmatrix}
+  =\begin{pmatrix}E_s&A\\0&E_n-BA\end{pmatrix},
+\]
+\[
+  \begin{pmatrix}E_s&-A\\0&E_n\end{pmatrix}
+  \begin{pmatrix}E_s&A\\B&E_n\end{pmatrix}
+  =\begin{pmatrix}E_s-AB&0\\B&E_n\end{pmatrix}.
+\]
+两式左乘的分块三角初等矩阵行列式均为 $1$，分别对两端取行列式即得
+\[
+  \det(E_n-BA)=\det M=\det(E_s-AB).
+\]
+在上式中以 $-A$ 代替 $A$，便得到 $\det(E_s+AB)=\det(E_n+BA)$。
+\end{proof}
+
+下面通过三道典型行列式计算说明该恒等式的降阶威力。
+
+\begin{example}[矩阵 $E_n+(a_ia_j)$ 的行列式]
+计算 $n$ 阶行列式
+\[
+  D_n=\begin{vmatrix}
+    1+a_1^2 & a_1a_2 & \cdots & a_1a_n \\
+    a_2a_1 & 1+a_2^2 & \cdots & a_2a_n \\
+    \vdots & \vdots & \ddots & \vdots \\
+    a_na_1 & a_na_2 & \cdots & 1+a_n^2
+  \end{vmatrix}.
+\]
+\end{example}
+\noindent\textbf{解}\quad
+取列向量 $A=(a_1,a_2,\ldots,a_n)^{\mathsf T}\in P^{n\times 1}$ 与行向量 $B=(a_1,a_2,\ldots,a_n)\in P^{1\times n}$，则原矩阵恰为 $E_n+AB$。由定理 3.1，
+\[
+  D_n=\det(E_n+AB)=\det(E_1+BA)
+     =1+(a_1,\ldots,a_n)\begin{pmatrix}a_1\\\vdots\\a_n\end{pmatrix}
+     =1+\sum_{i=1}^n a_i^2.
+\]
+
+\begin{example}[矩阵 $E_n+(a_ib_j)$ 的行列式]
+计算 $n$ 阶行列式
+\[
+  D_n=\begin{vmatrix}
+    1+a_1b_1 & a_1b_2 & \cdots & a_1b_n \\
+    a_2b_1 & 1+a_2b_2 & \cdots & a_2b_n \\
+    \vdots & \vdots & \ddots & \vdots \\
+    a_nb_1 & a_nb_2 & \cdots & 1+a_nb_n
+  \end{vmatrix}.
+\]
+\end{example}
+\noindent\textbf{解}\quad
+\textbf{方法一（加边法）}：将 $D_n$ 加边为 $(n+1)$ 阶行列式，再依次将第 $1$ 行的 $-a_i$ 倍加到第 $i+1$ 行（$i=1,\ldots,n$）：
+\[
+  D_n=\begin{vmatrix}
+    1 & b_1 & b_2 & \cdots & b_n \\
+    0 & 1+a_1b_1 & a_1b_2 & \cdots & a_1b_n \\
+    0 & a_2b_1 & 1+a_2b_2 & \cdots & a_2b_n \\
+    \vdots & \vdots & \vdots & \ddots & \vdots \\
+    0 & a_nb_1 & a_nb_2 & \cdots & 1+a_nb_n
+  \end{vmatrix}
+  =\begin{vmatrix}
+    1 & b_1 & b_2 & \cdots & b_n \\
+    -a_1 & 1 & 0 & \cdots & 0 \\
+    -a_2 & 0 & 1 & \cdots & 0 \\
+    \vdots & \vdots & \vdots & \ddots & \vdots \\
+    -a_n & 0 & 0 & \cdots & 1
+  \end{vmatrix}.
+\]
+最后将第 $i+1$ 列的 $a_i$ 倍依次加到第 $1$ 列（$i=1,\ldots,n$），化为上三角行列式，其主对角元为 $1+\sum_{i=1}^n a_ib_i,1,\ldots,1$，故
+\[
+  D_n=1+\sum_{i=1}^n a_ib_i.
+\]
+
+\textbf{方法二（利用定理 3.1）}：取 $A=(a_1,\ldots,a_n)^{\mathsf T}$ 与 $B=(b_1,\ldots,b_n)$，则原矩阵为 $E_n+AB$，直接应用定理 3.1 得
+\[
+  D_n=\det(E_n+AB)=\det(E_1+BA)
+     =1+(b_1,\ldots,b_n)\begin{pmatrix}a_1\\\vdots\\a_n\end{pmatrix}
+     =1+\sum_{i=1}^n a_ib_i.
+\]
+
+\begin{example}[对角元与非对角元分别相等的行列式]
+计算 $n$ 阶行列式
+\[
+  D_n=\begin{vmatrix}
+    a & b & b & \cdots & b \\
+    b & a & b & \cdots & b \\
+    b & b & a & \cdots & b \\
+    \vdots & \vdots & \vdots & \ddots & \vdots \\
+    b & b & b & \cdots & a
+  \end{vmatrix}.
+\]
+\end{example}
+\noindent\textbf{解}\quad
+当 $n=1$ 时，$D_1=a$。以下设 $n\ge 2$，分两种情形讨论：
+
+\begin{enumerate}
+  \item 若 $a=b$，则行列式所有行完全相同，故 $D_n=0$。
+  \item 若 $a\ne b$，将主对角元写作 $a=(a-b)+b$，原矩阵可分解为
+  \[
+    (a-b)E_n+\begin{pmatrix}b&\cdots&b\\\vdots&&\vdots\\b&\cdots&b\end{pmatrix}
+    =(a-b)\left(E_n+\begin{pmatrix}\frac{b}{a-b}\\\vdots\\\frac{b}{a-b}\end{pmatrix}(1,\ldots,1)\right).
+  \]
+  提取公因子 $(a-b)^n$ 并应用定理 3.1，得
+  \begin{align*}
+    D_n&=(a-b)^n\det\left(E_n+\begin{pmatrix}\frac{b}{a-b}\\\vdots\\\frac{b}{a-b}\end{pmatrix}(1,\ldots,1)\right) \\
+       &=(a-b)^n\left(1+\frac{nb}{a-b}\right)
+        =(a-b)^n+n(a-b)^{n-1}b
+        =(a-b)^{n-1}\bigl(a+(n-1)b\bigr).
+  \end{align*}
+\end{enumerate}
+
+当 $n\ge 2$ 且 $a=b$ 时，末式同样给出 $0$，因此对一切 $n\ge 2$ 均有 $D_n=(a-b)^{n-1}(a+(n-1)b)$。例如 $n=2$ 时，$(a-b)^2+2(a-b)b=a^2-b^2$，与直接展开相符。计算中需注意，一般情形下 $\det(X+Y)\ne\det X+\det Y$，不能将 $(a-b)E_n$ 与全 $b$ 矩阵拆开分别求行列式，而须整体提取公因子后再化归为定理 3.1 的形式。
+
+定理 3.1 的证明不仅给出了行列式恒等式，还将 $E_s-AB$ 与 $E_n-BA$ 的可逆性及逆矩阵直接联系起来。
+
+\begin{example}[$E_s-AB$ 与 $E_n-BA$ 的可逆性及逆矩阵]
+设 $A\in P^{s\times n}$，$B\in P^{n\times s}$。证明：若 $E_s-AB$ 可逆，则 $E_n-BA$ 也可逆，并求出 $(E_n-BA)^{-1}$。
+\end{example}
+\noindent\textbf{解}\quad
+由定理 3.1 知 $\det(E_n-BA)=\det(E_s-AB)$。因为 $E_s-AB$ 可逆，有 $\det(E_s-AB)\ne 0$，从而 $\det(E_n-BA)\ne 0$，故 $E_n-BA$ 可逆。
+
+为求 $(E_n-BA)^{-1}$，沿用定理 3.1 证明中的分块方阵 $M=\begin{pmatrix}E_s&A\\B&E_n\end{pmatrix}$ 及其两套分块三角分解：
+\[
+  \begin{pmatrix}E_s&-A\\0&E_n\end{pmatrix}M
+  =\begin{pmatrix}E_s-AB&0\\B&E_n\end{pmatrix},
+  \qquad
+  \begin{pmatrix}E_s&0\\-B&E_n\end{pmatrix}M
+  =\begin{pmatrix}E_s&A\\0&E_n-BA\end{pmatrix}.
+\]
+因 $E_s-AB$ 与 $E_n-BA$ 均可逆，故 $M$ 可逆。由第一式两边求逆可得
+\begin{align*}
+  M^{-1}
+  &=\begin{pmatrix}E_s-AB&0\\B&E_n\end{pmatrix}^{-1}
+    \begin{pmatrix}E_s&-A\\0&E_n\end{pmatrix} \\
+  &=\begin{pmatrix}(E_s-AB)^{-1}&0\\-B(E_s-AB)^{-1}&E_n\end{pmatrix}
+    \begin{pmatrix}E_s&-A\\0&E_n\end{pmatrix} \\
+  &=\begin{pmatrix}
+      (E_s-AB)^{-1} & -(E_s-AB)^{-1}A \\
+      -B(E_s-AB)^{-1} & E_n+B(E_s-AB)^{-1}A
+    \end{pmatrix}.
+\end{align*}
+另一方面，由第二式可得
+\begin{align*}
+  M^{-1}
+  &=\begin{pmatrix}E_s&A\\0&E_n-BA\end{pmatrix}^{-1}
+    \begin{pmatrix}E_s&0\\-B&E_n\end{pmatrix} \\
+  &=\begin{pmatrix}E_s&-A(E_n-BA)^{-1}\\0&(E_n-BA)^{-1}\end{pmatrix}
+    \begin{pmatrix}E_s&0\\-B&E_n\end{pmatrix} \\
+  &=\begin{pmatrix}
+      E_s+A(E_n-BA)^{-1}B & -A(E_n-BA)^{-1} \\
+      -(E_n-BA)^{-1}B & (E_n-BA)^{-1}
+    \end{pmatrix}.
+\end{align*}
+比较 $M^{-1}$ 的右下角 $n\times n$ 子块，即得
+\[
+  (E_n-BA)^{-1}=E_n+B(E_s-AB)^{-1}A.
+\]
+也可直接相乘验算：
+\[
+  (E_n-BA)\bigl(E_n+B(E_s-AB)^{-1}A\bigr)
+  =E_n-BA+B(E_s-AB)(E_s-AB)^{-1}A
+  =E_n.
+\]
+
+\end{document}

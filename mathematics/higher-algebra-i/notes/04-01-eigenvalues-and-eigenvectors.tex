@@ -1,0 +1,308 @@
+% !TeX program = lualatex
+% halo:begin
+% {
+%   "version": 1,
+%   "publish": true,
+%   "course": "higher-algebra-i",
+%   "section": "4.1",
+%   "title": "高等代数（一）4.1：矩阵的特征值与特征向量",
+%   "categories": ["study-notes"],
+%   "tags": ["mathematics"],
+%   "excerpt": "矩阵特征值与特征向量的定义、特征多项式与代数重数、特征值与迹及行列式的关系、分块三角矩阵的特征多项式，以及不同特征值对应特征向量的线性无关性。"
+% }
+% halo:end
+% 4.1 为笔记自身主题编号；课堂原稿按课程章节记作第五章（定义 5.1、定理 5.1.2）。课堂日期未标注。
+% 课堂来源：IMG_3878、IMG_3879、IMG_3880。
+% 勘误与补全说明：
+% 1. IMG_3879 左页补全特征多项式展开中非主对角项次数不超过 n-2 的论证，并补明特征向量取全部非零倍数。
+% 2. IMG_3879 右下角起头的分块上（下）三角矩阵补全特征多项式分解命题与证明。
+% 3. IMG_3880 定理 5.1.2 证明中，原稿矩阵方程略去向量 \alpha_1,...,\alpha_r 直接写出 Vc=0；
+%    现修正为矩阵方程 CV=0（其中 C=(c_1\alpha_1,...,c_r\alpha_r)），再结合 \alpha_j 非零推出 c_j=0。
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[UTF8, fontset=fandol, a4paper, 12pt]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\tr}{\operatorname{tr}}
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{example}[definition]{例题}
+\renewcommand{\proofname}{证明}
+\setlist[enumerate]{leftmargin=2em, itemsep=0.2em, topsep=0.3em}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 高等代数（一）4.1}
+\fancyhead[R]{\small 矩阵的特征值与特征向量}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+
+\title{矩阵的特征值与特征向量}
+\author{Yuchen Zhang}
+\date{整理日期：2026年12月10日}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}\vspace{0.6em}
+    \@author\par\vspace{0.2em}
+    {\small\@date\par}
+  \end{center}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\section{特征值与特征向量的定义}
+
+以下设 $P$ 为数域，$E_n$ 为 $n$ 阶单位矩阵。任意矩阵 $A\in P^{s\times n}$ 都确定了从 $P^n$ 到 $P^s$ 的映射 $\boldsymbol{x}\mapsto A\boldsymbol{x}$，它保持加法与数乘，即对任意 $\boldsymbol{x},\boldsymbol{y}\in P^n$ 及 $\lambda\in P$ 有
+\[
+  A(\boldsymbol{x}+\boldsymbol{y})=A\boldsymbol{x}+A\boldsymbol{y},
+  \qquad
+  A(\lambda\boldsymbol{x})=\lambda A\boldsymbol{x}.
+\]
+特别地，当 $A$ 为 $n$ 阶方阵（即 $s=n$）时，该映射把 $P^n$ 映入自身。在这类映射下，有些非零向量经 $A$ 作用后仅发生数乘伸缩，从而能够直接反映矩阵作用的基本特征。
+
+\begin{definition}[特征值与特征向量]
+设 $A$ 为数域 $P$ 上的 $n$ 阶方阵。若存在 $\lambda\in P$ 以及非零列向量 $\boldsymbol{x}\in P^n$，使得
+\[
+  A\boldsymbol{x}=\lambda\boldsymbol{x},
+\]
+则称 $\lambda$ 为 $A$ 的一个\textbf{特征值}，称 $\boldsymbol{x}$ 为 $A$ 属于特征值 $\lambda$ 的一个\textbf{特征向量}。
+\end{definition}
+
+定义中要求特征向量 $\boldsymbol{x}$ 必须非零；若允许 $\boldsymbol{x}=\boldsymbol{0}$，则对任意 $\lambda\in P$ 恒有 $A\boldsymbol{0}=\lambda\boldsymbol{0}$，无法区分不同方阵的性质。
+
+作为一个特例，考虑 $\lambda=0$：数 $0$ 是 $A$ 的特征值，当且仅当齐次线性方程组 $A\boldsymbol{x}=\boldsymbol{0}$ 有非零解，亦即 $\det A=0$（此时称 $A$ 为奇异矩阵）。当 $\det A=0$ 时，$A\boldsymbol{x}=\boldsymbol{0}$ 的每一个非零解都是 $A$ 属于特征值 $0$ 的特征向量。
+
+对于结构简单的矩阵，可以通过考察它对标准单位列向量的作用，直接寻找特征值与特征向量。
+
+\begin{example}[由标准单位向量观察特征向量]
+设 $A=\begin{pmatrix}0&1\\1&0\end{pmatrix}$，通过考察 $A$ 对 $P^2$ 中标准单位列向量 $\boldsymbol{\varepsilon}_1=\begin{pmatrix}1\\0\end{pmatrix}$ 与 $\boldsymbol{\varepsilon}_2=\begin{pmatrix}0\\1\end{pmatrix}$ 的作用，找出 $A$ 的特征值与特征向量。
+\end{example}
+\noindent\textbf{解}\quad
+直接计算得
+\[
+  A\boldsymbol{\varepsilon}_1
+  =\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1\\0\end{pmatrix}
+  =\begin{pmatrix}0\\1\end{pmatrix}=\boldsymbol{\varepsilon}_2,
+  \qquad
+  A\boldsymbol{\varepsilon}_2
+  =\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}0\\1\end{pmatrix}
+  =\begin{pmatrix}1\\0\end{pmatrix}=\boldsymbol{\varepsilon}_1.
+\]
+利用映射的线性性质，取 $\boldsymbol{\varepsilon}_1$ 与 $\boldsymbol{\varepsilon}_2$ 的和与差，可得
+\[
+  A(\boldsymbol{\varepsilon}_1+\boldsymbol{\varepsilon}_2)
+  =A\boldsymbol{\varepsilon}_1+A\boldsymbol{\varepsilon}_2
+  =\boldsymbol{\varepsilon}_2+\boldsymbol{\varepsilon}_1
+  =\boldsymbol{\varepsilon}_1+\boldsymbol{\varepsilon}_2,
+\]
+\[
+  A(\boldsymbol{\varepsilon}_1-\boldsymbol{\varepsilon}_2)
+  =A\boldsymbol{\varepsilon}_1-A\boldsymbol{\varepsilon}_2
+  =\boldsymbol{\varepsilon}_2-\boldsymbol{\varepsilon}_1
+  =-(\boldsymbol{\varepsilon}_1-\boldsymbol{\varepsilon}_2).
+\]
+由此看出，$\lambda=1$ 与 $\lambda=-1$ 是 $A$ 的特征值，对应的特征向量分别可取 $\boldsymbol{\varepsilon}_1+\boldsymbol{\varepsilon}_2=(1,1)^{\mathsf T}$ 与 $\boldsymbol{\varepsilon}_1-\boldsymbol{\varepsilon}_2=(1,-1)^{\mathsf T}$。
+
+\section{特征多项式与特征值的求法}
+
+对一般方阵，需要有系统的代数方法来求出全部特征值与特征向量。将方程 $A\boldsymbol{x}=\lambda\boldsymbol{x}$ 移项改写为齐次线性方程组，便把存在非零解的问题转化为行列式为零的方程。
+
+\begin{proposition}[特征值的行列式判别]
+设 $A$ 为数域 $P$ 上的 $n$ 阶方阵。数 $\lambda\in P$ 是 $A$ 的特征值，当且仅当齐次线性方程组
+\[
+  (\lambda E_n-A)\boldsymbol{x}=\boldsymbol{0}
+\]
+有非零解，亦当且仅当 $\det(\lambda E_n-A)=0$。此时，$(\lambda E_n-A)\boldsymbol{x}=\boldsymbol{0}$ 的全体非零解恰为 $A$ 属于特征值 $\lambda$ 的全部特征向量。
+\end{proposition}
+\begin{proof}
+由于 $A\boldsymbol{x}=\lambda\boldsymbol{x}=(\lambda E_n)\boldsymbol{x}$ 等价于 $(\lambda E_n-A)\boldsymbol{x}=\boldsymbol{0}$，故 $\lambda$ 是 $A$ 的特征值当且仅当齐次线性方程组 $(\lambda E_n-A)\boldsymbol{x}=\boldsymbol{0}$ 存在非零解。因为系数矩阵 $\lambda E_n-A$ 为 $n$ 阶方阵，该方程组有非零解的充要条件是 $\det(\lambda E_n-A)=0$。
+\end{proof}
+
+\begin{definition}[特征矩阵、特征多项式与特征方程]
+设 $A=(a_{ij})_{n\times n}$ 为数域 $P$ 上的 $n$ 阶方阵，$\lambda$ 为未定元：
+\begin{enumerate}
+  \item 称矩阵
+  \[
+    \lambda E_n-A=\begin{pmatrix}
+      \lambda-a_{11} & -a_{12} & \cdots & -a_{1n} \\
+      -a_{21} & \lambda-a_{22} & \cdots & -a_{2n} \\
+      \vdots & \vdots & \ddots & \vdots \\
+      -a_{n1} & -a_{n2} & \cdots & \lambda-a_{nn}
+    \end{pmatrix}
+  \]
+  为 $A$ 的\textbf{特征矩阵}；
+  \item 称行列式 $f_A(\lambda)=\det(\lambda E_n-A)=|\lambda E_n-A|$ 为 $A$ 的\textbf{特征多项式}；
+  \item 称方程 $f_A(\lambda)=0$ 为 $A$ 的\textbf{特征方程}（亦称\textbf{本征方程}）。
+\end{enumerate}
+\end{definition}
+
+按行列式展开，$f_A(\lambda)$ 是关于 $\lambda$ 的首一 $n$ 次多项式。在一般数域 $P$ 上，$A$ 的特征值即特征方程 $f_A(\lambda)=0$ 落在 $P$ 中的根；而在复数域 $\mathbb{C}$ 上，由代数学基本定理，$n$ 次多项式 $f_A(\lambda)$ 恰好有 $n$ 个根（计重数），因此 $n$ 阶方阵 $A$ 在复数域上恰有 $n$ 个特征值（计重数）。
+
+\begin{definition}[代数重数]
+设 $\lambda_1,\ldots,\lambda_s$ 为 $f_A(\lambda)$ 在复数域 $\mathbb{C}$ 上的全部互异根，于是特征多项式可分解为
+\[
+  f_A(\lambda)=(\lambda-\lambda_1)^{k_1}(\lambda-\lambda_2)^{k_2}\cdots(\lambda-\lambda_s)^{k_s},
+\]
+其中 $k_1,\ldots,k_s$ 为正整数且 $k_1+k_2+\cdots+k_s=n$。称 $k_i$ 为特征值 $\lambda_i$ 的\textbf{代数重数}，简称\textbf{重数}。
+\end{definition}
+
+下面用特征方程与齐次线性方程组重新求解例题 1.2 中的矩阵，从而得到它的全部特征值与特征向量。
+
+\begin{example}[利用特征方程求特征值与特征向量]
+求矩阵 $A=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ 的全部特征值与对应的全部特征向量。
+\end{example}
+\noindent\textbf{解}\quad
+$A$ 的特征矩阵为 $\lambda E_2-A=\begin{pmatrix}\lambda&-1\\-1&\lambda\end{pmatrix}$，特征多项式为
+\[
+  f_A(\lambda)=\det\begin{pmatrix}\lambda&-1\\-1&\lambda\end{pmatrix}=\lambda^2-1=(\lambda+1)(\lambda-1).
+\]
+令 $f_A(\lambda)=0$，得特征值 $\lambda_1=1$ 与 $\lambda_2=-1$。
+
+当 $\lambda_1=1$ 时，解方程组 $(E_2-A)\boldsymbol{x}=\boldsymbol{0}$，即
+\[
+  \begin{pmatrix}1&-1\\-1&1\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix}=\boldsymbol{0},
+\]
+等价于 $x_1-x_2=0$，其基础解系为 $(1,1)^{\mathsf T}$。故属于 $\lambda_1=1$ 的全部特征向量为 $c_1(1,1)^{\mathsf T}$（$c_1\ne 0$）。
+
+当 $\lambda_2=-1$ 时，解方程组 $(-E_2-A)\boldsymbol{x}=\boldsymbol{0}$，即
+\[
+  \begin{pmatrix}-1&-1\\-1&-1\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix}=\boldsymbol{0},
+\]
+等价于 $x_1+x_2=0$，其基础解系为 $(1,-1)^{\mathsf T}$。故属于 $\lambda_2=-1$ 的全部特征向量为 $c_2(1,-1)^{\mathsf T}$（$c_2\ne 0$）。
+
+\section{特征多项式的系数、迹与分块三角阵}
+
+展开特征多项式 $f_A(\lambda)$ 的最高次项、次高次项与常数项，可以建立全部特征值的和、积与矩阵本身元素之间的直接联系。
+
+\begin{definition}[矩阵的迹]
+设 $A=(a_{ij})_{n\times n}$ 为 $n$ 阶方阵，称 $A$ 的主对角元之和为 $A$ 的\textbf{迹}，记作
+\[
+  \tr(A)=a_{11}+a_{22}+\cdots+a_{nn}.
+\]
+\end{definition}
+
+\begin{theorem}[特征值与迹、行列式的关系]
+设 $n$ 阶方阵 $A=(a_{ij})_{n\times n}$ 在复数域上的全部特征值（按代数重数计）为 $\lambda_1,\lambda_2,\ldots,\lambda_n$，则：
+\begin{enumerate}
+  \item $\lambda_1+\lambda_2+\cdots+\lambda_n=a_{11}+a_{22}+\cdots+a_{nn}=\tr(A)$；
+  \item $\lambda_1\lambda_2\cdots\lambda_n=\det A$。
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+先由行列式定义考察 $f_A(\lambda)=|\lambda E_n-A|$ 的展开。在其 $n!$ 项乘积中，取自恒等排列的主对角线乘积项为
+\[
+  (\lambda-a_{11})(\lambda-a_{22})\cdots(\lambda-a_{nn})
+  =\lambda^n-(a_{11}+a_{22}+\cdots+a_{nn})\lambda^{n-1}+g(\lambda),
+\]
+其中 $g(\lambda)$ 为关于 $\lambda$ 的次数不超过 $n-2$ 的多项式。对于其余任一非恒等排列，它至少有两个下标不在原位，因此该项乘积至多取到 $n-2$ 个主对角线元素，关于 $\lambda$ 的次数不超过 $n-2$。又注意到 $f_A(\lambda)$ 的常数项等于
+\[
+  f_A(0)=\det(-A)=(-1)^n\det A,
+\]
+从而
+\[
+  f_A(\lambda)=\lambda^n-(a_{11}+a_{22}+\cdots+a_{nn})\lambda^{n-1}+\cdots+(-1)^n\det A.
+\]
+
+另一方面，将 $f_A(\lambda)$ 在复数域上按一次因式分解并展开，得
+\begin{align*}
+  f_A(\lambda)
+  &=(\lambda-\lambda_1)(\lambda-\lambda_2)\cdots(\lambda-\lambda_n) \\
+  &=\lambda^n-(\lambda_1+\lambda_2+\cdots+\lambda_n)\lambda^{n-1}+\cdots+(-1)^n\lambda_1\lambda_2\cdots\lambda_n.
+\end{align*}
+比较两式中 $\lambda^{n-1}$ 项的系数与常数项，即得 $\lambda_1+\cdots+\lambda_n=a_{11}+\cdots+a_{nn}$ 与 $\lambda_1\cdots\lambda_n=\det A$。
+\end{proof}
+
+由第二个等式可以立刻将方阵的可逆性与特征值联系起来。
+
+\begin{proposition}[可逆性与非零特征值]
+设 $A$ 为 $n$ 阶方阵，其在复数域上的全部特征值（计重数）为 $\lambda_1,\ldots,\lambda_n$。则 $A$ 可逆，当且仅当 $\det A\ne 0$，亦当且仅当对一切 $i=1,2,\ldots,n$ 均有 $\lambda_i\ne 0$（即 $0$ 不是 $A$ 的特征值）。
+\end{proposition}
+\begin{proof}
+由定理 3.2 有 $\det A=\lambda_1\lambda_2\cdots\lambda_n$，因此 $\det A\ne 0$ 当且仅当每一个因子 $\lambda_i$ 均不为零。
+\end{proof}
+
+若矩阵本身具有分块上三角或分块下三角结构，则其高阶特征多项式可以按主对角块直接分解为低阶特征多项式的乘积。
+
+\begin{proposition}[分块三角矩阵的特征多项式]
+设 $n$ 阶方阵 $A$ 为分块上三角矩阵（或分块下三角矩阵），其主对角块依次为方阵 $A_{11},A_{22},\ldots,A_{pp}$，阶数分别为 $n_1,n_2,\ldots,n_p$，例如
+\[
+  A=\begin{pmatrix}
+    A_{11} & A_{12} & \cdots & A_{1p} \\
+    0 & A_{22} & \cdots & A_{2p} \\
+    \vdots & \vdots & \ddots & \vdots \\
+    0 & 0 & \cdots & A_{pp}
+  \end{pmatrix},
+\]
+则
+\[
+  f_A(\lambda)=f_{A_{11}}(\lambda)f_{A_{22}}(\lambda)\cdots f_{A_{pp}}(\lambda).
+\]
+特别地，上三角矩阵、下三角矩阵以及对角矩阵的特征值恰为其全部主对角元（计重数）。
+\end{proposition}
+\begin{proof}
+矩阵 $\lambda E_n-A$ 仍为具有相同分块方式的分块上三角矩阵（分块下三角情形同理），其主对角块依次为 $\lambda E_{n_1}-A_{11},\ldots,\lambda E_{n_p}-A_{pp}$。由第 1.5 节分块三角矩阵的行列式公式，
+\[
+  f_A(\lambda)=\det(\lambda E_n-A)
+  =\prod_{i=1}^p\det(\lambda E_{n_i}-A_{ii})
+  =f_{A_{11}}(\lambda)f_{A_{22}}(\lambda)\cdots f_{A_{pp}}(\lambda).
+\]
+当各主对角块均为一阶矩阵 $(a_{ii})$ 时，有 $f_A(\lambda)=\prod_{i=1}^n(\lambda-a_{ii})$，故特征值恰为主对角元 $a_{11},\ldots,a_{nn}$。
+\end{proof}
+
+\section{属于不同特征值的特征向量的线性无关性}
+
+例题 1.2 中矩阵 $A=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ 属于两个不同特征值 $1$ 与 $-1$ 的特征向量 $(1,1)^{\mathsf T}$ 与 $(1,-1)^{\mathsf T}$ 是线性无关的。下面证明这一现象对任意方阵和任意多个互异特征值普遍成立。
+
+\begin{theorem}[不同特征值的特征向量线性无关]
+设 $\lambda_1,\lambda_2,\ldots,\lambda_r$ 是 $n$ 阶方阵 $A$ 的 $r$ 个互不相同的特征值，$\boldsymbol{\alpha}_1,\boldsymbol{\alpha}_2,\ldots,\boldsymbol{\alpha}_r$ 依次是属于 $\lambda_1,\lambda_2,\ldots,\lambda_r$ 的特征向量，则向量组 $\boldsymbol{\alpha}_1,\boldsymbol{\alpha}_2,\ldots,\boldsymbol{\alpha}_r$ 线性无关。
+\end{theorem}
+\begin{proof}
+当 $r=1$ 时，因特征向量 $\boldsymbol{\alpha}_1\ne\boldsymbol{0}$，单个非零向量显然线性无关。以下设 $r\ge 2$，并假设存在数 $c_1,c_2,\ldots,c_r\in P$ 使得
+\[
+  c_1\boldsymbol{\alpha}_1+c_2\boldsymbol{\alpha}_2+\cdots+c_r\boldsymbol{\alpha}_r=\boldsymbol{0}.
+\]
+
+对上式反复左乘方阵 $A$ 共 $r-1$ 次。由于 $A\boldsymbol{\alpha}_j=\lambda_j\boldsymbol{\alpha}_j$，归纳可得 $A^k\boldsymbol{\alpha}_j=\lambda_j^k\boldsymbol{\alpha}_j$（$k=0,1,\ldots,r-1$），于是得到如下 $r$ 个向量等式：
+\[
+  \begin{cases}
+    c_1\boldsymbol{\alpha}_1+c_2\boldsymbol{\alpha}_2+\cdots+c_r\boldsymbol{\alpha}_r=\boldsymbol{0}, \\
+    c_1\lambda_1\boldsymbol{\alpha}_1+c_2\lambda_2\boldsymbol{\alpha}_2+\cdots+c_r\lambda_r\boldsymbol{\alpha}_r=\boldsymbol{0}, \\
+    \qquad\vdots \\
+    c_1\lambda_1^{r-1}\boldsymbol{\alpha}_1+c_2\lambda_2^{r-1}\boldsymbol{\alpha}_2+\cdots+c_r\lambda_r^{r-1}\boldsymbol{\alpha}_r=\boldsymbol{0}.
+  \end{cases}
+\]
+
+构造 $n\times r$ 矩阵 $C=(c_1\boldsymbol{\alpha}_1,c_2\boldsymbol{\alpha}_2,\ldots,c_r\boldsymbol{\alpha}_r)$ 以及 $r$ 阶范德蒙德矩阵的转置
+\[
+  V=\begin{pmatrix}
+    1 & \lambda_1 & \cdots & \lambda_1^{r-1} \\
+    1 & \lambda_2 & \cdots & \lambda_2^{r-1} \\
+    \vdots & \vdots & \ddots & \vdots \\
+    1 & \lambda_r & \cdots & \lambda_r^{r-1}
+  \end{pmatrix}.
+\]
+按矩阵乘法与列分块展开，$CV$ 的第 $k+1$ 列恰为 $\sum_{j=1}^r c_j\lambda_j^k\boldsymbol{\alpha}_j$（$k=0,1,\ldots,r-1$），因此上述 $r$ 个向量等式合写为矩阵方程 $CV=0$。
+
+由第 1.6 节范德蒙德行列式公式及行列式转置不变性，
+\[
+  \det V=\prod_{1\le i<j\le r}(\lambda_j-\lambda_i).
+\]
+因为 $\lambda_1,\ldots,\lambda_r$ 两两不同，故 $\det V\ne 0$，从而 $V$ 可逆。在 $CV=0$ 两端右乘 $V^{-1}$，得 $C=0$，即
+\[
+  c_1\boldsymbol{\alpha}_1=c_2\boldsymbol{\alpha}_2=\cdots=c_r\boldsymbol{\alpha}_r=\boldsymbol{0}.
+\]
+又因每个 $\boldsymbol{\alpha}_j$ 均为特征向量，有 $\boldsymbol{\alpha}_j\ne\boldsymbol{0}$（$j=1,\ldots,r$），故必有 $c_1=c_2=\cdots=c_r=0$。由此证明 $\boldsymbol{\alpha}_1,\boldsymbol{\alpha}_2,\ldots,\boldsymbol{\alpha}_r$ 线性无关。
+\end{proof}
+
+\end{document}
