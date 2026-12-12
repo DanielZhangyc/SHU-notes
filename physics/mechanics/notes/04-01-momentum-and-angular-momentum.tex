@@ -1,0 +1,863 @@
+% !TeX program = lualatex
+% halo:begin
+% {
+%   "version": 1,
+%   "publish": true,
+%   "course": "mechanics",
+%   "section": "4.1",
+%   "title": "大学物理（力学）4.1：动量和角动量",
+%   "categories": [
+%     "study-notes"
+%   ],
+%   "tags": [
+%     "physics"
+%   ],
+%   "excerpt": "动量、冲量与质点及质点系动量定理，动量守恒定律，弹性与完全非弹性碰撞，质心与质心运动定理，力矩、角动量定理与守恒定律（含开普勒第二定律证明）及典型例题与守恒条件辨析。"
+% }
+% halo:end
+% 编译：lualatex 04-01-momentum-and-angular-momentum.tex（建议运行两次）
+% 来源：上海大学《大学物理（力学）》课程课件第4章（p.107--153）。
+% LuaLaTeX 嵌入中文字体及 Unicode 映射，兼容 PDF 预览与文字复制。
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[UTF8,fontset=fandol,a4paper,12pt]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem,fancyhdr,booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\dd}{\mathrm{d}}
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{example}[definition]{例题}
+\renewcommand{\proofname}{证明}
+\setlist[enumerate]{leftmargin=2em,itemsep=0.3em,topsep=0.3em}
+\setlist[itemize]{leftmargin=2em,itemsep=0.25em,topsep=0.25em}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 大学物理（力学）}
+\fancyhead[R]{\small 4.1\quad 动量和角动量}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+
+\title{动量和角动量}
+\author{Yuchen Zhang}
+\date{整理日期：2026年12月12日}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}\vspace{0.6em}
+    \@author\par\vspace{0.2em}
+    {\small\@date\par}
+  \end{center}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+牛顿第二定律刻画了力在某一瞬时的作用效果（加速度）。若要考察力在一段时间内的累积效应，就需要引入冲量与动量的概念，由此导出动量定理与动量守恒定律；进一步研究物体绕某一定点或固定轴的转动趋势时，则引入与位矢相叉乘的力矩与角动量，导出角动量定理与角动量守恒定律。
+
+\section{动量、冲量与质点动量定理}
+
+\subsection{动量与冲量的定义}
+
+\begin{definition}[质点的动量]
+设质点的质量为 $m$、瞬时速度为 $\boldsymbol{v}$，则定义质点的\textbf{动量}为
+\[
+  \boldsymbol{p}\equiv m\boldsymbol{v}.
+\]
+动量是描述质点平动机械运动状态的矢量，方向与速度 $\boldsymbol{v}$ 相同，国际单位为 $\mathrm{kg\cdot m\cdot s^{-1}}$（即 $\mathrm{N\cdot s}$）。
+\end{definition}
+
+当质量 $m$ 恒定时，牛顿第二定律可改写为动量对时间的变化率形式：
+\[
+  \boldsymbol{F}=m\boldsymbol{a}=m\frac{\dd\boldsymbol{v}}{\dd t}=\frac{\dd(m\boldsymbol{v})}{\dd t}=\frac{\dd\boldsymbol{p}}{\dd t}.
+\]
+将该式两边同乘时间微元 $\dd t$ 并在 $[t_0,t]$ 上积分，即引出反映力对时间累积效应的物理量——冲量。
+
+\begin{definition}[冲量]
+作用力 $\boldsymbol{F}$ 在时间间隔 $[t_1,t_2]$ 内对时间的积分称为该力在这段时间内的\textbf{冲量}，记作 $\boldsymbol{I}$：
+\begin{enumerate}
+  \item \textbf{恒力的冲量}：若 $\boldsymbol{F}$ 为常矢量，则
+  \[
+    \boldsymbol{I}=\boldsymbol{F}\cdot(t_2-t_1).
+  \]
+  \item \textbf{变力的冲量}：一般地，若 $\boldsymbol{F}=\boldsymbol{F}(t)$ 随时间变化，则
+  \[
+    \boldsymbol{I}=\int_{t_1}^{t_2}\boldsymbol{F}(t)\,\dd t.
+  \]
+\end{enumerate}
+冲量是过程量（矢量），国际单位为 $\mathrm{N\cdot s}$。
+\end{definition}
+
+\subsection{质点动量定理与平均冲力}
+
+\begin{theorem}[质点的动量定理]
+在惯性参考系中，在时间间隔 $[t_0,t]$ 内，作用在质点上的合外力的冲量等于质点动量的增量：
+\[
+  \boldsymbol{I}_{\text{合}}=\int_{t_0}^{t}\boldsymbol{F}_{\text{合}}(t)\,\dd t
+  =\int_{\boldsymbol{p}_0}^{\boldsymbol{p}}\dd\boldsymbol{p}
+  =\boldsymbol{p}-\boldsymbol{p}_0
+  =m\boldsymbol{v}-m\boldsymbol{v}_0=\Delta\boldsymbol{p}.
+\]
+\end{theorem}
+
+\begin{proof}
+在惯性系中，由牛顿第二定律 $\boldsymbol{F}_{\text{合}}=\dfrac{\dd\boldsymbol{p}}{\dd t}$，分离变量得 $\boldsymbol{F}_{\text{合}}\,\dd t=\dd\boldsymbol{p}$。两端分别从 $t_0$ 到 $t$ 以及从初态动量 $\boldsymbol{p}_0=m\boldsymbol{v}_0$ 到末态动量 $\boldsymbol{p}=m\boldsymbol{v}$ 积分，立即得到
+\[
+  \int_{t_0}^{t}\boldsymbol{F}_{\text{合}}\,\dd t=\boldsymbol{p}-\boldsymbol{p}_0=m\boldsymbol{v}-m\boldsymbol{v}_0.
+\]
+\end{proof}
+
+应用质点动量定理时，应重点把握以下三点：
+\begin{enumerate}
+  \item \textbf{矢量性与分量形式}：冲量 $\boldsymbol{I}$ 的方向与动量增量 $\Delta\boldsymbol{p}$ 的方向一致（不一定与初动量或末动量同向；例如抛体运动中 $m\boldsymbol{v}_2+(-m\boldsymbol{v}_1)=\boldsymbol{I}_{mg}$ 竖直向下）。在直角坐标系中，动量定理可投影为三个标量分量方程：
+  \begin{align*}
+    I_x &= \int_{t_0}^{t}F_x\,\dd t = mv_x - mv_{0x},\\
+    I_y &= \int_{t_0}^{t}F_y\,\dd t = mv_y - mv_{0y},\\
+    I_z &= \int_{t_0}^{t}F_z\,\dd t = mv_z - mv_{0z}.
+  \end{align*}
+  \item \textbf{冲击问题与平均冲力}：碰撞、打击等过程中相互作用时间 $\Delta t=t-t_0$ 极短，瞬时力 $\boldsymbol{F}(t)$ 变化剧烈，通常通过时间平均冲力 $\overline{\boldsymbol{F}}$ 估算冲击强度：
+  \[
+    \overline{\boldsymbol{F}}=\frac{1}{t-t_0}\int_{t_0}^{t}\boldsymbol{F}\,\dd t=\frac{\boldsymbol{I}}{\Delta t}=\frac{m\boldsymbol{v}-m\boldsymbol{v}_0}{t-t_0},
+  \]
+  即 $\boldsymbol{I}=\overline{\boldsymbol{F}}\cdot\Delta t$；分量形式为 $\overline{F}_x=\dfrac{I_x}{\Delta t}$ 等。从几何上看，$F(t)$--$t$ 曲线下的面积等于以 $\overline{F}$ 为高、$\Delta t$ 为底的矩形面积。由此可知：在物体动量变化 $\Delta\boldsymbol{p}$ 一定时，作用时间 $\Delta t$ 越长，平均冲力越小（如跳高落地使用海绵垫以延长接触时间、减小冲击力）；若要获得更大的末速度，则应尽量延长施力时间（如标枪运动员伸直手臂延长发力时间）。
+  \item \textbf{适用条件}：动量定理源自牛顿第二定律，因而仅适用于\textbf{惯性参考系}。
+\end{enumerate}
+
+\subsection{典型例题}
+
+\begin{example}[乒乓球撞板，课件例 1]
+质量 $m=2.5\,\mathrm{g}$ 的乒乓球以 $v_1=10\,\mathrm{m/s}$ 的速率飞来，被板推挡后又以 $v_2=20\,\mathrm{m/s}$ 的速率飞出。设两速度在垂直于板面的同一平面内，球向左上方入射（与板面\textbf{内法线}夹角为 $45^\circ$，即与向右的外法线 $\boldsymbol{n}$ 夹角为 $135^\circ$）、向右上方飞出（与板面外法线 $\boldsymbol{n}$ 夹角为 $30^\circ$）。求：
+\begin{enumerate}
+  \item 乒乓球得到的冲量；
+  \item 若撞击时间为 $\Delta t=0.01\,\mathrm{s}$，求板施于球的平均冲力的大小和方向。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+撞击时间极短，球所受重力 $mg\approx 2.45\times 10^{-2}\,\mathrm{N}$ 远小于平均冲力，故可忽略重力的冲量，认为球所受合冲量即为球板对球的冲量 $\boldsymbol{I}=\int\boldsymbol{F}\,\dd t=m\boldsymbol{v}_2-m\boldsymbol{v}_1$。下面分别用坐标法与矢量法求解。
+
+\textbf{方法一（直角坐标法）：}取板面外法线方向为 $x$ 轴正方向（水平向右），沿板面向上为 $y$ 轴正方向。已知 $m=2.5\times 10^{-3}\,\mathrm{kg}$，由题意有
+\[
+  v_{1x}=-v_1\cos 45^\circ,\quad v_{1y}=v_1\sin 45^\circ,\qquad
+  v_{2x}=v_2\cos 30^\circ,\quad v_{2y}=v_2\sin 30^\circ.
+\]
+由动量定理的分量形式，乒乓球得到的冲量分量为
+\begin{align*}
+  I_x &= m v_2\cos 30^\circ - (-m v_1\cos 45^\circ)
+       = 2.5\times 10^{-3}\times\bigl(20\times\tfrac{\sqrt{3}}{2}+10\times\tfrac{\sqrt{2}}{2}\bigr)\\
+      &\approx 6.10\times 10^{-2}\,\mathrm{N\cdot s},\\
+  I_y &= m v_2\sin 30^\circ - m v_1\sin 45^\circ
+       = 2.5\times 10^{-3}\times\bigl(20\times 0.5-10\times\tfrac{\sqrt{2}}{2}\bigr)\\
+      &\approx 7.32\times 10^{-3}\,\mathrm{N\cdot s}.
+\end{align*}
+因此乒乓球得到的冲量大小为
+\[
+  I=\sqrt{I_x^2+I_y^2}\approx 6.14\times 10^{-2}\,\mathrm{N\cdot s},
+\]
+其与 $x$ 轴正方向的夹角 $\alpha$ 满足
+\[
+  \tan\alpha=\frac{I_y}{I_x}=\frac{7.32\times 10^{-3}}{6.10\times 10^{-2}}\approx 0.1201 \implies \alpha\approx 6.85^\circ.
+\]
+板施于球的平均冲力 $\overline{\boldsymbol{F}}=\dfrac{\boldsymbol{I}}{\Delta t}$，各分量为 $\overline{F}_x\approx 6.10\,\mathrm{N}$，$\overline{F}_y\approx 0.73\,\mathrm{N}$，大小为
+\[
+  \overline{F}=\sqrt{\overline{F}_x^2+\overline{F}_y^2}\approx 6.14\,\mathrm{N}\gg mg,
+\]
+方向与冲量方向一致，即偏向 $x$ 轴（板面法线）上方约 $6.85^\circ$。
+
+\textbf{方法二（矢量法）：}画出初动量 $m\boldsymbol{v}_1$、末动量 $m\boldsymbol{v}_2$ 及动量增量 $\Delta\boldsymbol{p}=m\boldsymbol{v}_2-m\boldsymbol{v}_1$ 构成的矢量三角形。因 $\boldsymbol{v}_1$ 与 $-x$ 轴夹角 $45^\circ$、$\boldsymbol{v}_2$ 与 $+x$ 轴夹角 $30^\circ$，故 $\boldsymbol{v}_1$ 与 $\boldsymbol{v}_2$ 的夹角为 $180^\circ-45^\circ-30^\circ=105^\circ$。由余弦定理得
+\[
+  I=|\Delta\boldsymbol{p}|=\sqrt{(mv_1)^2+(mv_2)^2-2(mv_1)(mv_2)\cos 105^\circ}\approx 6.14\times 10^{-2}\,\mathrm{N\cdot s},
+\]
+平均冲力大小 $\overline{F}=I/\Delta t\approx 6.14\,\mathrm{N}$。设 $\Delta\boldsymbol{p}$ 与 $-\boldsymbol{v}_1$（方向为 $x$ 轴下方 $45^\circ$）的夹角为 $\theta$，由正弦定理
+\[
+  \frac{mv_2}{\sin\theta}=\frac{I}{\sin 105^\circ}\implies \sin\theta=\frac{0.050\times\sin 105^\circ}{0.06142}\approx 0.7864\implies \theta\approx 51.85^\circ.
+\]
+于是平均冲力与 $x$ 轴正方向的夹角为 $\alpha=\theta-45^\circ\approx 6.85^\circ$（斜向右上方）。
+\end{proof}
+
+\noindent\textbf{注：}课件 p.114 在坐标法中将 $\overline{F}_y\approx 0.732\,\mathrm{N}$ 粗略舍入为 $0.7\,\mathrm{N}$，导致算得 $\tan\alpha=0.7/6.1=0.1148$、$\alpha=6.54^\circ$，与 p.115 矢量法的结果 $6.86^\circ$ 略有偏差；保留三位有效数字计算时，两种方法严格一致，均为 $6.85^\circ$。
+
+\begin{example}[子弹在枪筒中的变力冲量，课件例 2]
+一子弹在枪筒里前进时所受的合力大小为 $F=400-\dfrac{4\times 10^5}{3}t$（SI 单位），子弹从枪口射出时的速率为 $v=300\,\mathrm{m/s}$。设子弹离开枪口处合力刚好为零，求：
+\begin{enumerate}
+  \item 子弹走完枪筒全长所用的时间 $t$；
+  \item 子弹在枪筒中所受力的冲量 $I$；
+  \item 子弹的质量 $m$。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+\begin{enumerate}
+  \item 离开枪口时 $F=0$，即
+  \[
+    400-\frac{4\times 10^5}{3}t=0 \implies t=\frac{3\times 400}{4\times 10^5}=0.003\,\mathrm{s}.
+  \]
+  \item 对变力在 $[0,0.003\,\mathrm{s}]$ 内积分，得冲量大小为
+  \[
+    I=\int_{0}^{0.003}\left(400-\frac{4\times 10^5}{3}t\right)\dd t
+    =\left[400t-\frac{4\times 10^5}{6}t^2\right]_{0}^{0.003}
+    =1.2-0.6=0.6\,\mathrm{N\cdot s}.
+  \]
+  \item 子弹初速度为零，由动量定理 $I=mv-0$ 得
+  \[
+    m=\frac{I}{v}=\frac{0.6}{300}=0.002\,\mathrm{kg}=2\,\mathrm{g}.
+  \]
+\end{enumerate}
+\end{proof}
+
+\begin{example}[匀质链条自由下落对地面的作用力，课件例 3]
+长为 $L$、质量为 $m$ 的匀质链条竖直悬挂，开始时下端与地面的距离为 $h$。释放后链条自由下落，求当落到地面上的链条长度为 $l$（$0<l<L$）时，地面所受链条的作用力。
+\end{example}
+
+\begin{proof}[解]
+链条的线密度为 $\lambda=\dfrac{m}{L}$。当已有长度为 $l$ 的链条落到地面上时，正要触地的一小段链条微元长度为 $\dd l$，质量为 $\dd m=\dfrac{m}{L}\,\dd l$。该微元从静止开始已自由下落距离 $h+l$，故触地前的瞬时速率为
+\[
+  v=\sqrt{2g(h+l)},
+\]
+方向竖直向下；在极短时间 $\dd t$ 内落到地面后，其速度变为 $v'=0$。
+
+取竖直向下为正方向，设地面对触地微元的冲击力大小为 $N$（方向竖直向上）。在时间 $\dd t$ 内，微元所受重力的冲量 $\dd m\cdot g\,\dd t$ 属于二阶无穷小量，相对 $N\,\dd t$ 可忽略。对微元 $\dd m$ 应用动量定理：
+\[
+  -N\,\dd t=0-v\,\dd m,
+\]
+由此解得冲击力大小为
+\[
+  N=v\frac{\dd m}{\dd t}=v\cdot\frac{m}{L}\frac{\dd l}{\dd t}=v^2\frac{m}{L}=\frac{2m(l+h)g}{L}.
+\]
+由牛顿第三定律，下落微元对地面的向下冲击力大小为 $N'=N=\dfrac{2m(l+h)g}{L}$。此外，已静止堆积在地面上长度为 $l$ 的那部分链条对地面产生向下的压力，大小等于其重力 $\dfrac{l}{L}mg$。因此，此时地面所受链条的总作用力为
+\[
+  F=N'+\frac{l}{L}mg=\frac{2m(l+h)g}{L}+\frac{l}{L}mg=\frac{m}{L}(3l+2h)g,
+\]
+方向竖直向下。
+\end{proof}
+
+\noindent\textbf{注：}若改取整条链条为研究系统，此时总向下动量为 $P=\dfrac{L-l}{L}mv$，其中 $\dot{l}=v$、$\dot{v}=g$。由质点系动量定理 $mg-F_{\text{地}}=\dfrac{\dd P}{\dd t}=-\dfrac{m}{L}v^2+\dfrac{L-l}{L}mg$，同样直接得出 $F_{\text{地}}=\dfrac{m}{L}v^2+\dfrac{l}{L}mg=\dfrac{m}{L}(3l+2h)g$，两种方法互相印证。
+
+\section{质点系动量定理与动量守恒定律}
+
+\subsection{质点系动量定理}
+
+考虑由 $n$ 个质点组成的质点系，第 $i$ 个质点质量为 $m_i$、速度为 $\boldsymbol{v}_i$。作用于第 $i$ 个质点的力分为两部分：系统外部物体施加的\textbf{外力} $\boldsymbol{F}_{i\text{外}}$，以及系统内其余质点施加的\textbf{内力} $\boldsymbol{F}_{i\text{内}}=\sum_{j=1,\,j\ne i}^{n}\boldsymbol{f}_{ij}$。
+
+对第 $i$ 个质点应用动量定理：
+\[
+  \int_{t_0}^{t}\left(\boldsymbol{F}_{i\text{外}}+\sum_{\substack{j=1\\ j\ne i}}^{n}\boldsymbol{f}_{ij}\right)\dd t=m_i\boldsymbol{v}_i-m_i\boldsymbol{v}_{i0}.
+\]
+将 $i=1,2,\dots,n$ 这 $n$ 个方程两边相加。因为内力总是成对出现且满足牛顿第三定律 $\boldsymbol{f}_{ij}+\boldsymbol{f}_{ji}=\boldsymbol{0}$，故全部内力之和恒为零：
+\[
+  \sum_{i=1}^{n}\boldsymbol{F}_{i\text{内}}=\sum_{i=1}^{n}\sum_{\substack{j=1\\ j\ne i}}^{n}\boldsymbol{f}_{ij}=\boldsymbol{0}.
+\]
+定义系统总动量 $\boldsymbol{P}=\sum_{i=1}^{n}m_i\boldsymbol{v}_i$ 及系统所受合外力 $\boldsymbol{F}_{\text{外}}=\sum_{i=1}^{n}\boldsymbol{F}_{i\text{外}}$，即得如下定理。
+
+\begin{theorem}[质点系动量定理]
+在惯性参考系中，质点系所受合外力的冲量等于系统总动量的增量：
+\[
+  \int_{t_0}^{t}\boldsymbol{F}_{\text{外}}\,\dd t
+  =\sum_{i=1}^{n}m_i\boldsymbol{v}_i-\sum_{i=1}^{n}m_i\boldsymbol{v}_{i0}
+  =\boldsymbol{P}-\boldsymbol{P}_0.
+\]
+等价的微分形式为 $\boldsymbol{F}_{\text{外}}=\dfrac{\dd\boldsymbol{P}}{\dd t}$。
+\end{theorem}
+
+这一结果表明：\textbf{内力只能改变系统内各质点之间的动量分配，不能改变系统的总动量}；改变系统总动量的唯一原因是合外力。
+
+\subsection{动量守恒定律}
+
+\begin{theorem}[动量守恒定律]
+如果一个力学系统不受外力作用（孤立系统），或所受合外力为零（$\boldsymbol{F}_{\text{外}}=\sum_{i=1}^{n}\boldsymbol{F}_{i\text{外}}=\boldsymbol{0}$），则系统的总动量保持不变：
+\[
+  \boldsymbol{P}=\sum_{i=1}^{n}m_i\boldsymbol{v}_i=\text{常矢量},\qquad
+  \text{即}\quad \sum_{i=1}^{n}m_i\boldsymbol{v}_{i2}=\sum_{i=1}^{n}m_i\boldsymbol{v}_{i1}.
+\]
+\end{theorem}
+
+理解和应用动量守恒定律须注意以下四点：
+\begin{enumerate}
+  \item \textbf{矢量性}：动量守恒指系统内所有质点动量的\textbf{矢量和}不变（例如三个静止在光滑桌面上、由细线捆紧的弹性小球，剪断细线弹开后仍有 $m_1\boldsymbol{v}_1+m_2\boldsymbol{v}_2+m_3\boldsymbol{v}_3=\boldsymbol{0}$）。
+  \item \textbf{近似守恒}：若某过程中系统内力远大于外力（如碰撞、爆炸瞬间，内力比摩擦力、空气阻力乃至重力大得多），则在极短的作用时间内可近似认为系统动量守恒。
+  \item \textbf{分量守恒}：即使系统合外力不为零，只要在某一方向 $l$ 上合外力的分量为零（$F_{\text{外},l}=0$），则系统在该方向上的总动量分量依然守恒：
+  \[
+    \sum_{i=1}^{n}m_i v_{il}=P_l=\text{常量}.
+  \]
+  \item \textbf{惯性系与同时性}：定律仅适用于惯性系；式中各质点的速度必须相对于\textbf{同一惯性系}，且总动量须为\textbf{同一时刻}各质点动量之和。
+\end{enumerate}
+
+\subsection{典型例题}
+
+\begin{example}[炮车发射炮弹的反冲速度，课件例 4]
+设炮车以仰角 $\theta$ 发射一炮弹，炮车和炮弹的质量分别为 $M$ 和 $m$，炮弹相对炮身的出口速度大小为 $v$，炮车与地面之间的摩擦力略去不计。求炮车的反冲速度 $V$。
+\end{example}
+
+\begin{proof}[解]
+选炮车与炮弹为系统。发射过程中竖直方向存在地面支持力与重力（发射瞬间炮弹有竖直加速度，竖直方向合外力不为零），但水平方向不受外力，故系统\textbf{水平方向动量守恒}。
+
+取炮弹发射的水平指向为正方向。因出口速度 $v$ 为炮弹相对炮身的速率，设炮车反冲速率为 $V>0$（方向水平向左），则炮弹相对地面的水平速度分量为
+\[
+  u_x=v\cos\theta - V.
+\]
+发射前系统静止，水平总动量为零；发射后水平方向动量守恒给出
+\[
+  m(v\cos\theta - V) - MV = 0 \implies MV = m(v\cos\theta - V),
+\]
+解得炮车的反冲速率为
+\[
+  V=\frac{m}{m+M}v\cos\theta,
+\]
+方向水平向后（与炮弹水平速度反向）。
+
+\textbf{另解（代数符号法）：}设炮车相对地面的水平速度代数值为 $V_x$，则炮弹对地水平速度为 $u_x=v\cos\theta+V_x$。由水平动量守恒
+\[
+  MV_x + m(v\cos\theta+V_x)=0 \implies V_x=-\frac{m}{m+M}v\cos\theta,
+\]
+负号表明炮车运动方向与炮弹水平飞出方向相反。
+\end{proof}
+
+\noindent\textbf{注：}务必审清“出口速度”的参考系。本题中 $v$ 为相对炮身的速度，故炮弹对地水平速度需按伽利略速度变换写为 $v\cos\theta-V$；若题目明确给出 $v$ 为对地速度，则水平动量守恒直接给出 $V=\dfrac{m}{M}v\cos\theta$。
+
+\begin{example}[静止物体炸裂成三块，课件例 5]
+一静止的物体炸裂成三块，其中两块质量相等，且以相同的速率 $v_1=v_2=30\,\mathrm{m/s}$ 沿相互垂直的方向飞开；第三块的质量恰好等于前两块质量之和。求第三块的速度（大小和方向）。
+\end{example}
+
+\begin{proof}[解]
+将三块碎片视为一个系统。爆炸瞬间内力远大于外力，系统总动量守恒：
+\[
+  m_1\boldsymbol{v}_1+m_2\boldsymbol{v}_2+m_3\boldsymbol{v}_3=\boldsymbol{0}
+  \implies m_3\boldsymbol{v}_3=-(m_1\boldsymbol{v}_1+m_2\boldsymbol{v}_2).
+\]
+由题意 $m_1=m_2=m$，$m_3=2m$，且 $\boldsymbol{v}_1\perp\boldsymbol{v}_2$，故由勾股定理得
+\[
+  (m_3 v_3)^2=(m_1 v_1)^2+(m_2 v_2)^2
+  \implies (2mv_3)^2=m^2(v_1^2+v_2^2),
+\]
+解得第三块的速率为
+\[
+  v_3=\frac{1}{2}\sqrt{v_1^2+v_2^2}=\frac{1}{2}\sqrt{30^2+30^2}=15\sqrt{2}\,\mathrm{m/s}\approx 21.2\,\mathrm{m/s}.
+\]
+记 $-\boldsymbol{v}_3$（即 $m_1\boldsymbol{v}_1+m_2\boldsymbol{v}_2$ 的方向）与 $\boldsymbol{v}_1$ 的夹角为 $\theta$，则
+\[
+  \tan\theta=\frac{m_2 v_2}{m_1 v_1}=\frac{v_2}{v_1}=1 \implies \theta=45^\circ.
+\]
+因此，第三块速度 $\boldsymbol{v}_3$ 的方向在 $\boldsymbol{v}_1,\boldsymbol{v}_2$ 所在平面内，与 $\boldsymbol{v}_1$、$\boldsymbol{v}_2$ 的夹角均为 $180^\circ-45^\circ=135^\circ$（即沿 $\boldsymbol{v}_1$ 与 $\boldsymbol{v}_2$ 夹角平分线的反方向）。
+\end{proof}
+
+\begin{example}[光滑桌面上的小车与单摆，课件例 6]
+一辆质量为 $M$ 的实验小车可在光滑水平桌面上自由运动。车上装有一根长为 $L$、质量不计、可绕车架铰链自由摆动的细杆，杆的另一端固定一质量为 $m$ 的钢球。把钢球托起使杆处于水平位置，保持小车静止，然后无初速释放钢球。求：
+\begin{enumerate}
+  \item 当细杆摆到竖直位置时，钢球与小车的运动速度；
+  \item 当细杆摆到竖直位置时，细杆对钢球的作用力。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+\begin{enumerate}
+  \item 取钢球、小车与地球为系统。桌面光滑，外力（桌面支持力）垂直于水平位移不做功；虽然移动铰链的约束力分别对小车做正功（使小车获得动能 $\frac{1}{2}MV^2$）、对轻杆与钢球做负功，但系统内成对理想约束力（铰链与刚性轻杆内力）所作总功的代数和为零，故系统\textbf{机械能守恒}；又取钢球与小车为系统，水平方向不受外力，故系统\textbf{水平方向动量守恒}。
+
+  设杆摆至竖直位置（最低点）时，钢球相对地面的速率为 $v$，小车相对地面的速率为 $V$，二者方向相反（均沿水平方向）。联立机械能守恒与水平动量守恒方程：
+  \[
+    \begin{cases}
+      mgL = \dfrac{1}{2}mv^2+\dfrac{1}{2}MV^2,\\[0.5em]
+      MV - mv = 0.
+    \end{cases}
+  \]
+  由第二式得 $V=\dfrac{m}{M}v$，代入第一式：
+  \[
+    mgL=\frac{1}{2}mv^2+\frac{1}{2}M\left(\frac{m}{M}v\right)^2
+    =\frac{1}{2}mv^2\cdot\frac{M+m}{M},
+  \]
+  解得钢球与小车的速率分别为
+  \[
+    v=\sqrt{\frac{M}{M+m}\,2gL},\qquad
+    V=\frac{m}{M}v=\sqrt{\frac{m^2}{M(M+m)}\,2gL}.
+  \]
+  若钢球从铰链右侧水平位置释放，则最低点处钢球水平向左运动，小车水平向右运动。
+
+  \item 设最低点时细杆对钢球的拉力大小为 $F$（方向竖直向上）。因为轻质细杆自由铰接于车架，杆内作用力沿杆方向；在杆处于竖直位置的瞬间，杆对小车没有水平作用力，故此时小车的水平加速度为零，小车参考系瞬时为惯性系。
+
+  在小车参考系中，钢球以铰链为圆心做半径为 $L$ 的圆周运动，在最低点相对小车的速率为
+  \[
+    v'=v+V=\left(1+\frac{m}{M}\right)v.
+  \]
+  由圆周运动的向心力公式，有
+  \[
+    F-mg=m\frac{v'^2}{L}.
+  \]
+  将 $v^2=\dfrac{M}{M+m}2gL$ 代入，得
+  \begin{align*}
+    F &= mg+\frac{m}{L}\left(1+\frac{m}{M}\right)^2\left(\frac{M}{M+m}\,2gL\right)\\
+      &= mg+2\frac{m(M+m)}{M}g=\left(3+\frac{2m}{M}\right)mg,
+  \end{align*}
+  方向竖直向上。（检验：当 $M\to\infty$ 即小车固定不动时，$F\to 3mg$，退化为固定单摆的经典结论。）
+\end{enumerate}
+\end{proof}
+
+\section{碰撞}
+
+\subsection{碰撞的定义与分类}
+
+两个或两个以上的物体在运动中发生极其短暂的相互作用，使物体的运动状态发生急剧变化，这一过程称为\textbf{碰撞}。当碰撞时间内系统所受合外冲量可忽略（内力远大于外力，例如无固定转轴约束的自由物体相碰）时，\textbf{碰撞前后系统总动量近似守恒}：
+\[
+  m_1\boldsymbol{v}_{10}+m_2\boldsymbol{v}_{20}=m_1\boldsymbol{v}_1+m_2\boldsymbol{v}_2.
+\]
+（注：若碰撞瞬间存在固定转轴或墙壁等强约束冲力，则总动量不守恒，见后文质点系角动量例 5。）对合外冲量可忽略的碰撞，按形变恢复程度与机械能是否守恒分为三类，归纳如表~\ref{tab:collision} 所示。
+
+\begin{table}[htbp]
+  \centering
+  \caption{三类碰撞的特征对比}
+  \label{tab:collision}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    碰撞类型 & 形变恢复情况 & 动量守恒 & 机械能情况 \\
+    \midrule
+    弹性碰撞 & 变形完全恢复 & 守恒 & 总机械能守恒（无损失） \\
+    非弹性碰撞 & 变形部分恢复 & 守恒 & 有部分机械能损失 \\
+    完全非弹性碰撞 & 变形完全不恢复，合为一体 & 守恒 & 机械能损失最大 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{一维对心弹性碰撞}
+
+设质量为 $m_1,m_2$ 的两球沿同一直线分别以初速度 $v_{10},v_{20}$ 发生对心弹性碰撞，碰后速度为 $v_1,v_2$。由动量守恒和动能守恒，有
+\begin{align}
+  m_1 v_{10}+m_2 v_{20} &= m_1 v_1+m_2 v_2, \label{eq:ec-p}\\
+  \frac{1}{2}m_1 v_{10}^2+\frac{1}{2}m_2 v_{20}^2 &= \frac{1}{2}m_1 v_1^2+\frac{1}{2}m_2 v_2^2. \label{eq:ec-k}
+\end{align}
+将两式分别移项整理为
+\begin{align*}
+  m_1(v_{10}-v_1) &= m_2(v_2-v_{20}),\\
+  m_1(v_{10}-v_1)(v_{10}+v_1) &= m_2(v_2-v_{20})(v_2+v_{20}).
+\end{align*}
+当确实发生碰撞时 $v_1\ne v_{10}$，两式相除得相对速度反向关系：
+\[
+  v_{10}+v_1=v_2+v_{20} \iff v_2-v_1=-(v_{20}-v_{10}).
+\]
+即碰撞后两球的相对分离速度大小等于碰前的相对接近速度大小。将其与动量守恒式 $m_1(v_{10}-v_1)=m_2(v_2-v_{20})$ 联立解线性方程组，即得弹性碰撞的碰后速度公式：
+\[
+  v_1=\frac{(m_1-m_2)v_{10}+2m_2 v_{20}}{m_1+m_2},\qquad
+  v_2=\frac{(m_2-m_1)v_{20}+2m_1 v_{10}}{m_1+m_2}.
+\]
+
+\noindent\textbf{重要特例讨论：}
+\begin{enumerate}
+  \item \textbf{等质量碰撞}（$m_1=m_2$）：代入公式得 $v_1=v_{20}$，$v_2=v_{10}$，两球碰撞后\textbf{交换彼此的速度}。
+  \item \textbf{小球碰静止大球}（$m_2\gg m_1$ 且 $v_{20}=0$）：此时 $\dfrac{m_1-m_2}{m_1+m_2}\approx -1$、$\dfrac{2m_1}{m_1+m_2}\approx 0$，故
+  \[
+    v_1\approx -v_{10},\qquad v_2\approx 0.
+  \]
+  即质量极大且静止的物体碰后几乎保持静止，而质量极小的物体几乎以原速率反向弹回。
+\end{enumerate}
+
+\subsection{一维完全非弹性碰撞}
+
+完全非弹性碰撞后两物体合为一体，以共同速度 $v$ 运动。由动量守恒
+\[
+  m_1 v_{10}+m_2 v_{20}=(m_1+m_2)v \implies v=\frac{m_1 v_{10}+m_2 v_{20}}{m_1+m_2}.
+\]
+碰撞过程中的机械能（动能）损失为
+\begin{align*}
+  \Delta E &= E_{k0}-E_k
+   =\left(\frac{1}{2}m_1 v_{10}^2+\frac{1}{2}m_2 v_{20}^2\right)-\frac{1}{2}(m_1+m_2)v^2\\
+  &=\frac{(m_1+m_2)(m_1 v_{10}^2+m_2 v_{20}^2)-(m_1 v_{10}+m_2 v_{20})^2}{2(m_1+m_2)}\\
+  &=\frac{m_1 m_2(v_{10}^2-2v_{10}v_{20}+v_{20}^2)}{2(m_1+m_2)}
+   =\frac{m_1 m_2(v_{10}-v_{20})^2}{2(m_1+m_2)}\ge 0.
+\end{align*}
+（注：课件 p.131 中间一步误将 $E_{k0}-E_k$ 写反为 $\frac{1}{2}(m_1+m_2)v^2-(\frac{1}{2}m_1 v_{10}^2+\frac{1}{2}m_2 v_{20}^2)$，但最终结果 $\frac{m_1 m_2(v_{10}-v_{20})^2}{2(m_1+m_2)}$ 正确。）
+
+\begin{example}[泥球下落撞击弹簧金属盘，课件例 7]
+用一个轻弹簧把质量为 $m$ 的金属盘竖直悬挂起来，静止平衡时弹簧伸长了 $l_1=10\,\mathrm{cm}$。一个质量与盘相同的泥球 $m$ 从高于盘 $h=30\,\mathrm{cm}$ 处自由下落到盘上并粘在盘上。求此后金属盘向下运动的最大距离 $l_2$。
+\end{example}
+
+\begin{proof}[解]
+整个运动须清晰划分为三个物理过程，分别采用对应的守恒律：
+\begin{enumerate}
+  \item \textbf{泥球自由下落过程（机械能守恒）}：泥球下落高度 $h$ 到达盘面瞬间的速率为
+  \[
+    v=\sqrt{2gh}.
+  \]
+  \item \textbf{泥球与盘的完全非弹性碰撞过程（动量守恒）}：碰撞时间极短，竖直方向内力远大于重力与弹力，故动量守恒：
+  \[
+    mv=(m+m)V \implies V=\frac{v}{2}=\sqrt{\frac{gh}{2}}.
+  \]
+  （注意：此阶段有机械能损失，绝不可把下落前与最低点直接列总机械能守恒！）
+  \item \textbf{泥球与盘一起继续下降至最低点（机械能守恒）}：取最低点为重力势能零点，碰撞刚结束时弹簧伸长量为 $l_1$，到达最低点时速度为零、弹簧伸长量为 $l_1+l_2$。由泥球、盘、弹簧与地球系统的机械能守恒，得
+  \[
+    \frac{1}{2}(2m)V^2 + 2mgl_2 + \frac{1}{2}kl_1^2 = \frac{1}{2}k(l_1+l_2)^2.
+  \]
+\end{enumerate}
+由初始平衡条件 $kl_1=mg$ 得劲度系数 $k=\dfrac{mg}{l_1}$。将 $V^2=\dfrac{gh}{2}$ 与 $k=\dfrac{mg}{l_1}$ 代入上式并展开右端：
+\[
+  \frac{1}{2}mgh+2mgl_2+\frac{1}{2}mgl_1
+  =\frac{1}{2}mgl_1+mgl_2+\frac{mg}{2l_1}l_2^2.
+\]
+消去两边公项并化简，得关于 $l_2$ 的一元二次方程：
+\[
+  l_2^2-2l_1 l_2-l_1 h=0.
+\]
+代入 $l_1=10\,\mathrm{cm}$、$h=30\,\mathrm{cm}$，即
+\[
+  l_2^2-20l_2-300=0 \implies (l_2-30)(l_2+10)=0.
+\]
+因向下位移 $l_2>0$，舍去负根 $l_2=-10\,\mathrm{cm}$，得最大下降距离 $l_2=30\,\mathrm{cm}$。
+\end{proof}
+
+\section{质心与质心运动定理}
+
+\subsection{质心的定义与计算}
+
+\begin{definition}[质心]
+由 $n$ 个质点组成的质点系，质量分别为 $m_1,m_2,\dots,m_n$，位矢分别为 $\boldsymbol{r}_1,\boldsymbol{r}_2,\dots,\boldsymbol{r}_n$，系统总质量 $M=\sum_{i=1}^{n}m_i$。定义系统的\textbf{质心}（质量中心）位矢 $\boldsymbol{r}_C$ 为
+\[
+  \boldsymbol{r}_C\equiv \frac{\sum_{i=1}^{n}m_i\boldsymbol{r}_i}{\sum_{i=1}^{n}m_i}
+  =\frac{1}{M}\sum_{i=1}^{n}m_i\boldsymbol{r}_i.
+\]
+\end{definition}
+
+质心是一个具有系统总质量 $M$、能代表系统整体平动规律的特殊几何点。具体计算分为两种情形：
+\begin{enumerate}
+  \item \textbf{离散质点系的坐标分量式}：
+  \[
+    x_C=\frac{\sum_{i=1}^{n}m_i x_i}{\sum_{i=1}^{n}m_i},\qquad
+    y_C=\frac{\sum_{i=1}^{n}m_i y_i}{\sum_{i=1}^{n}m_i},\qquad
+    z_C=\frac{\sum_{i=1}^{n}m_i z_i}{\sum_{i=1}^{n}m_i}.
+  \]
+  \item \textbf{质量连续分布物体的积分式}：将物体分割为质量元 $\dd m$，求和化为积分：
+  \[
+    x_C=\frac{\int x\,\dd m}{\int\dd m},\qquad
+    y_C=\frac{\int y\,\dd m}{\int\dd m},\qquad
+    z_C=\frac{\int z\,\dd m}{\int\dd m}.
+  \]
+\end{enumerate}
+
+\subsection{质心运动定理}
+
+\begin{theorem}[质心运动定理]
+质点系所受的合外力等于系统总质量与质心加速度的乘积：
+\[
+  \boldsymbol{F}_{\text{外}}=\sum_{i=1}^{n}\boldsymbol{F}_{i\text{外}}=M\frac{\dd^2\boldsymbol{r}_C}{\dd t^2}=M\boldsymbol{a}_C.
+\]
+\end{theorem}
+
+\begin{proof}
+对质点系中第 $i$ 个质点应用牛顿第二定律 $\boldsymbol{F}_i=\boldsymbol{F}_{i\text{外}}+\boldsymbol{F}_{i\text{内}}=m_i\boldsymbol{a}_i$，对所有质点求和并利用内力之和为零 $\sum_{i=1}^{n}\boldsymbol{F}_{i\text{内}}=\boldsymbol{0}$，得
+\begin{align*}
+  \sum_{i=1}^{n}\boldsymbol{F}_{i\text{外}}
+  &=\sum_{i=1}^{n}m_i\boldsymbol{a}_i
+   =\left(\sum_{i=1}^{n}m_i\right)\frac{\sum_{i=1}^{n}m_i\frac{\dd^2\boldsymbol{r}_i}{\dd t^2}}{\sum_{i=1}^{n}m_i}\\
+  &=M\frac{\dd^2}{\dd t^2}\left(\frac{\sum_{i=1}^{n}m_i\boldsymbol{r}_i}{M}\right)
+   =M\frac{\dd^2\boldsymbol{r}_C}{\dd t^2}=M\boldsymbol{a}_C.
+\end{align*}
+\end{proof}
+
+\noindent\textbf{物理意义：}
+\begin{enumerate}
+  \item 质点系内部各质点在内力作用下运动可能极其复杂，但质心的运动就如同一个集中了全部质量 $M$、受到全部外力 $\sum\boldsymbol{F}_{i\text{外}}$ 作用的单个质点，往往十分简单（例如抛出后的非刚体或翻滚物体，其质心仍沿抛物线运动）。
+  \item 只有外力才能改变质心的运动状态，系统内力不能改变质心的运动状态。事实上，由 $\boldsymbol{r}_C$ 定义两边求导得系统总动量 $\boldsymbol{P}=\sum m_i\boldsymbol{v}_i=M\boldsymbol{v}_C$，因此质心运动定理与质点系动量定理的微分形式完全等价；特别地，当 $\boldsymbol{F}_{\text{外}}=\boldsymbol{0}$ 时，$\boldsymbol{v}_C=\text{常矢量}$（若初始静止，则质心位置恒定不动）。
+\end{enumerate}
+
+\subsection{典型例题}
+
+\begin{example}[水分子的质心位置，课件例 8]
+水分子由两个氢原子（质量均为 $m_{\mathrm{H}}$）和一个氧原子（质量为 $m_{\mathrm{O}}$）构成等腰三角形结构，底边（两氢原子连线）对应的高为 $h$。计算水分子的质心位置。
+\end{example}
+
+\begin{proof}[解]
+以两氢原子连线的中点为坐标原点 $O$，沿底边方向取 $x$ 轴，沿对称轴指向氧原子方向取 $y$ 轴。设两氢原子坐标分别为 $(-x,0)$ 与 $(x,0)$，氧原子坐标为 $(0,h)$。由质心坐标公式得
+\begin{align*}
+  x_C &= \frac{\sum m_i x_i}{\sum m_i}=\frac{m_{\mathrm{H}}(-x)+m_{\mathrm{H}}x+m_{\mathrm{O}}\cdot 0}{m_{\mathrm{O}}+2m_{\mathrm{H}}}=0,\\
+  y_C &= \frac{\sum m_i y_i}{\sum m_i}=\frac{m_{\mathrm{H}}\cdot 0+m_{\mathrm{H}}\cdot 0+m_{\mathrm{O}}h}{m_{\mathrm{O}}+2m_{\mathrm{H}}}=\frac{m_{\mathrm{O}}h}{m_{\mathrm{O}}+2m_{\mathrm{H}}}.
+\end{align*}
+注：质心的坐标数值与所选坐标系有关，但质心相对水分子的空间位置是唯一的，位于等腰三角形的高上、距底边中点 $\dfrac{m_{\mathrm{O}}}{m_{\mathrm{O}}+2m_{\mathrm{H}}}h$ 处。
+\end{proof}
+
+\begin{example}[光滑水平面上两小孩拉绳相遇，课件 p.138]
+质量分别为 $m_1$ 和 $m_2$ 的两个小孩在光滑水平面上用轻绳彼此拉对方，开始时静止，相距为 $l$。问他们将在何处相遇？
+\end{example}
+
+\begin{proof}[解]
+选两个小孩与轻绳为系统。竖直方向重力与支持力平衡，水平方向不受外力，故系统所受合外力为零，质心速度保持恒矢量。又因初始静止（$\boldsymbol{v}_{C0}=\boldsymbol{0}$），所以整个过程中质心位置保持不变。
+
+以 $m_1$ 的初始位置为坐标原点（$x_{10}=0$），沿连线指向 $m_2$ 为 $x$ 轴正方向（$x_{20}=l$）。相遇时两人位于同一点，该点必与不变的质心重合：
+\[
+  x_{\text{相遇}}=x_C=\frac{m_1 x_{10}+m_2 x_{20}}{m_1+m_2}=\frac{m_2 l}{m_1+m_2},
+\]
+即两小孩在距 $m_1$ 初始位置 $\dfrac{m_2 l}{m_1+m_2}$ 处相遇。
+\end{proof}
+
+\section{质点的角动量与角动量定理}
+
+\subsection{数学准备：矢量的矢积（叉积）}
+
+两矢量 $\boldsymbol{A}$ 与 $\boldsymbol{B}$ 的\textbf{矢积}（又称叉积、外积）记为 $\boldsymbol{C}=\boldsymbol{A}\times\boldsymbol{B}$，它是一个矢量：
+\begin{itemize}
+  \item \textbf{大小}：$|\boldsymbol{C}|=|\boldsymbol{A}\times\boldsymbol{B}|=AB\sin\theta$（其中 $\theta\in[0,\pi]$ 为 $\boldsymbol{A}$ 与 $\boldsymbol{B}$ 的夹角），几何上等于以 $\boldsymbol{A},\boldsymbol{B}$ 为邻边的平行四边形的面积。
+  \item \textbf{方向}：垂直于 $\boldsymbol{A}$ 与 $\boldsymbol{B}$ 所确定的平面，按\textbf{右手螺旋法则}判定——右手四指从第一矢量 $\boldsymbol{A}$ 经夹角 $\theta$ 弯向第二矢量 $\boldsymbol{B}$ 时，拇指指向即为 $\boldsymbol{C}$ 的方向。
+  \item \textbf{零矢积条件}：$\boldsymbol{A}\times\boldsymbol{B}=\boldsymbol{0}$ 当且仅当 $\boldsymbol{A}=\boldsymbol{0}$、$\boldsymbol{B}=\boldsymbol{0}$ 或 $\boldsymbol{A}\parallel\boldsymbol{B}$（$\theta=0$ 或 $\pi$）。
+  \item \textbf{常用运算律}：反交换律 $\boldsymbol{A}\times\boldsymbol{B}=-\boldsymbol{B}\times\boldsymbol{A}$；对时间求导遵循乘积法则且保持先后次序：
+  \[
+    \frac{\dd}{\dd t}(\boldsymbol{A}\times\boldsymbol{B})=\frac{\dd\boldsymbol{A}}{\dd t}\times\boldsymbol{B}+\boldsymbol{A}\times\frac{\dd\boldsymbol{B}}{\dd t}.
+  \]
+\end{itemize}
+
+\subsection{对定点的力矩与质点的角动量}
+
+\begin{definition}[对定点的力矩]
+设 $O$ 为固定参考原点，作用力 $\boldsymbol{F}$ 的作用点为 $P$，点 $P$ 相对 $O$ 的位矢为 $\boldsymbol{r}=\overrightarrow{OP}$。定义力 $\boldsymbol{F}$ 对参考点 $O$ 的\textbf{力矩}为
+\[
+  \boldsymbol{M}\equiv \boldsymbol{r}\times\boldsymbol{F}.
+\]
+力矩的国际单位为 $\mathrm{N\cdot m}$；大小为 $M=rF\sin\varphi=Fd$，其中 $\varphi$ 为 $\boldsymbol{r}$ 与 $\boldsymbol{F}$ 的夹角，$d=r\sin\varphi$ 为参考点 $O$ 到力 $\boldsymbol{F}$ 作用线的垂直距离，称为\textbf{力臂}；方向按 $\boldsymbol{r}\times\boldsymbol{F}$ 的右手螺旋法则确定。
+\end{definition}
+
+\begin{definition}[质点的角动量]
+质量为 $m$、速度为 $\boldsymbol{v}$ 的运动质点在位矢 $\boldsymbol{r}$ 处，定义该质点对参考点 $O$ 的\textbf{角动量}（又称\textbf{动量矩}）为
+\[
+  \boldsymbol{L}\equiv \boldsymbol{r}\times\boldsymbol{p}=\boldsymbol{r}\times m\boldsymbol{v}.
+\]
+角动量的国际单位为 $\mathrm{kg\cdot m^2\cdot s^{-1}}$（等价于 $\mathrm{J\cdot s}$）；大小为 $L=rp\sin\theta=mrv\sin\theta=mvd_p$，其中 $\theta$ 为位矢 $\boldsymbol{r}$ 与动量 $\boldsymbol{p}=m\boldsymbol{v}$ 的夹角，$d_p=r\sin\theta$ 为参考点 $O$ 到动量作用线的垂直距离（切勿与力矩定义中的力臂混淆：例如有心力作用下力臂为零，但角动量可非零）；方向为 $\boldsymbol{r}$ 与动量 $m\boldsymbol{v}$ 的矢积方向。
+\end{definition}
+
+\subsection{质点的角动量定理}
+
+\begin{theorem}[质点的角动量定理]
+在惯性系中，对于某一固定参考点 $O$，质点所受的合外力矩等于质点对该点角动量对时间的变化率（微分形式）：
+\[
+  \boldsymbol{M}=\boldsymbol{r}\times\boldsymbol{F}=\frac{\dd\boldsymbol{L}}{\dd t}.
+\]
+在时间间隔 $[t_1,t_2]$ 内，质点所受合外力矩的冲量（角冲量）等于质点角动量的增量（积分形式）：
+\[
+  \int_{t_1}^{t_2}\boldsymbol{M}\,\dd t=\boldsymbol{L}_2-\boldsymbol{L}_1.
+\]
+\end{theorem}
+
+\begin{proof}
+对角动量定义式 $\boldsymbol{L}=\boldsymbol{r}\times m\boldsymbol{v}$ 两边关于时间 $t$ 求导：
+\[
+  \frac{\dd\boldsymbol{L}}{\dd t}
+  =\frac{\dd\boldsymbol{r}}{\dd t}\times m\boldsymbol{v}+\boldsymbol{r}\times\frac{\dd(m\boldsymbol{v})}{\dd t}.
+\]
+因为 $\dfrac{\dd\boldsymbol{r}}{\dd t}=\boldsymbol{v}$ 与 $m\boldsymbol{v}$ 平行，第一项 $\boldsymbol{v}\times m\boldsymbol{v}=\boldsymbol{0}$；第二项中在惯性系内有 $\dfrac{\dd(m\boldsymbol{v})}{\dd t}=\boldsymbol{F}$。故得
+\[
+  \frac{\dd\boldsymbol{L}}{\dd t}=\boldsymbol{r}\times\boldsymbol{F}=\boldsymbol{M}.
+\]
+两端对时间从 $t_1$ 积分到 $t_2$，立即得到 $\int_{t_1}^{t_2}\boldsymbol{M}\,\dd t=\boldsymbol{L}_2-\boldsymbol{L}_1$。
+\end{proof}
+
+\begin{example}[氢原子中电子的轨道角动量，课件角动量例 1]
+计算氢原子中电子绕原子核作匀速圆周运动时的角动量。已知电子质量 $m_e=9.1\times 10^{-31}\,\mathrm{kg}$，轨道半径 $r=5.29\times 10^{-11}\,\mathrm{m}$，角速度 $\omega=4.13\times 10^{16}\,\mathrm{s^{-1}}$。
+\end{example}
+
+\begin{proof}[解]
+以原子核为参考点 $O$。电子作圆周运动时，速度 $\boldsymbol{v}$ 与位矢 $\boldsymbol{r}$ 始终垂直（$\sin\theta=1$），且 $v=r\omega$。由 $\boldsymbol{L}=\boldsymbol{r}\times m_e\boldsymbol{v}$，角动量大小为
+\begin{align*}
+  L &= r m_e v = m_e r^2\omega\\
+    &= 9.1\times 10^{-31}\times (5.29\times 10^{-11})^2\times 4.13\times 10^{16}\\
+    &\approx 1.05\times 10^{-34}\,\mathrm{kg\cdot m^2\cdot s^{-1}},
+\end{align*}
+方向垂直于电子轨道平面，与电子绕行方向成右手螺旋关系。该数值恰好等于约化普朗克常数（狄拉克常数）$\hbar=\dfrac{h}{2\pi}\approx 1.055\times 10^{-34}\,\mathrm{J\cdot s}$。
+\end{proof}
+
+\subsection{质点角动量守恒定律及其应用}
+
+\begin{theorem}[质点角动量守恒定律]
+如果对于某一定点 $O$，质点所受的合外力矩为零（$\boldsymbol{M}=\boldsymbol{0}$），则该质点对定点 $O$ 的角动量保持不变：
+\[
+  \boldsymbol{L}=\boldsymbol{r}\times m\boldsymbol{v}=\text{常矢量}.
+\]
+若质点对某一固定轴（如 $z$ 轴）的合外力矩分量为零（$M_z=0$），则质点对该轴的角动量分量守恒：$L_z=\text{常量}$。
+\end{theorem}
+
+根据 $\boldsymbol{M}=\boldsymbol{r}\times\boldsymbol{F}$，合外力矩为零有以下三种情形：
+\begin{enumerate}
+  \item $\boldsymbol{r}=\boldsymbol{0}$：质点位于参考点 $O$ 上静止不动（或瞬时通过参考点）。
+  \item $\boldsymbol{F}=\boldsymbol{0}$：质点为孤立质点（合外力为零），作匀速直线运动。此时动量与角动量同时守恒，角动量大小 $L=mvr\sin\theta=mvd_p=\text{常量}$（$d_p$ 为直线轨迹到 $O$ 点的垂直距离）。
+  \item $\boldsymbol{r}\parallel\boldsymbol{F}$（力与位矢夹角为 $0$ 或 $\pi$）：作用力始终指向或背离参考点 $O$，这类力称为\textbf{有心力}。例如匀速圆周运动中的向心力、行星所受太阳的万有引力。在有心力作用下，质点对力心的角动量守恒（因而运动轨道必限制在同一固定平面内，且满足 $L=pd_p=mvr\sin\theta=\text{常量}$）。
+\end{enumerate}
+
+\begin{example}[人造卫星近地点与远地点速率，课件角动量例 2]
+我国第一颗人造卫星绕地球沿椭圆轨道运动，已知地球的平均半径 $R=6378\,\mathrm{km}$，人造卫星距地面最近距离 $l_1=439\,\mathrm{km}$，最远距离 $l_2=2384\,\mathrm{km}$。若卫星在近地点 $A_1$ 的速率为 $v_1=8.10\,\mathrm{km/s}$，求卫星在远地点 $A_2$ 的速率 $v_2$。
+\end{example}
+
+\begin{proof}[解]
+人造卫星仅受地球万有引力作用，该力始终指向地心（有心力），故卫星对地心的合外力矩为零，对地心的角动量守恒。
+
+在近地点 $A_1$ 与远地点 $A_2$，卫星的速度方向均与地心位矢垂直（$\sin\theta=1$），因此两点处角动量大小分别为
+\[
+  L_1=m v_1(R+l_1),\qquad L_2=m v_2(R+l_2).
+\]
+由角动量守恒 $L_1=L_2$，得
+\[
+  v_2=v_1\frac{R+l_1}{R+l_2}
+  =8.10\times\frac{6378+439}{6378+2384}
+  =8.10\times\frac{6817}{8762}
+  \approx 6.30\,\mathrm{km/s}.
+\]
+\end{proof}
+
+\begin{example}[光滑水平面上拉绳缩半径，课件角动量例 3]
+质量为 $m$ 的小球系在轻绳一端，绳穿过桌面中央的铅直光滑套管，使小球限制在光滑水平面上运动。先使小球以速率 $v_0$ 绕管心 $O$ 作半径为 $r_0$ 的圆周运动，然后向下缓慢拉绳，使小球的圆周运动半径变为 $r_1$。求此时小球的速率 $v_1$。
+\end{example}
+
+\begin{proof}[解]
+竖直方向重力与桌面支持力平衡；水平方向小球仅受绳子拉力，该拉力始终指向管心 $O$（有心力），对 $O$ 点力矩为零。因此，小球对管心 $O$ 的角动量守恒。
+
+在半径为 $r_0$ 与 $r_1$ 的圆周运动状态下，速度均垂直于位矢，故
+\[
+  m v_0 r_0 = m v_1 r_1 \implies v_1 = v_0\frac{r_0}{r_1}.
+\]
+（注：拉绳过程中，小球既有切向运动又有向内的径向运动，指向管心的拉力仅与元位移的径向分量同向，所作元功为 $\dd A = -T\,\dd r > 0$，故小球动能增加、机械能不守恒；且因存在指向管心的外力，水平动量也不守恒，但对管心 $O$ 的角动量严格守恒。）
+\end{proof}
+
+\begin{proposition}[开普勒第二定律的证明，课件角动量例 4]
+在太阳的万有引力作用下，行星与太阳的连线（矢径）在相等时间内扫过相等的面积，即掠面速度 $\dfrac{\dd S}{\dd t}$ 为恒量。
+\end{proposition}
+
+\begin{proof}
+设质量为 $m$ 的行星在微小时间 $\dd t$ 内从 $a$ 点运动到 $b$ 点，相对太阳 $O$ 的位矢由 $\boldsymbol{r}$ 变为 $\boldsymbol{r}+\dd\boldsymbol{r}$。由叉积的几何意义，矢径 $\boldsymbol{r}$ 在 $\dd t$ 时间内扫过的微小三角形面积为
+\[
+  \dd S=\frac{1}{2}|\boldsymbol{r}\times\dd\boldsymbol{r}|.
+\]
+另一方面，行星对太阳的角动量为
+\[
+  \boldsymbol{L}=\boldsymbol{r}\times m\boldsymbol{v}
+  =m\left(\boldsymbol{r}\times\frac{\dd\boldsymbol{r}}{\dd t}\right)
+  =m\frac{\boldsymbol{r}\times\dd\boldsymbol{r}}{\dd t}.
+\]
+两边取模得 $|\boldsymbol{r}\times\dd\boldsymbol{r}|=\dfrac{L}{m}\,\dd t$，代入面积元表达式得
+\[
+  \dd S=\frac{L}{2m}\,\dd t \implies \frac{\dd S}{\dd t}=\frac{L}{2m}.
+\]
+由于太阳对行星的万有引力是有心力（$\boldsymbol{r}\parallel\boldsymbol{F}$），行星对太阳的合外力矩为零，故运动过程中角动量 $\boldsymbol{L}$ 守恒（大小 $L$ 为恒量且轨道保持在同一平面内），于是
+\[
+  \frac{\dd S}{\dd t}=\frac{L}{2m}=\text{恒量}.
+\]
+开普勒第二定律得证。
+\end{proof}
+
+\section{质点系角动量定理与守恒定律}
+
+\subsection{质点系角动量定理与守恒定律}
+
+设质点系由 $N$ 个质点 $\{m_i:i=1,\dots,N\}$ 组成，定义系统对固定参考点 $O$ 的总角动量为各质点对 $O$ 点角动量的矢量和：
+\[
+  \boldsymbol{L}=\sum_{i=1}^{N}\boldsymbol{r}_i\times m_i\boldsymbol{v}_i.
+\]
+
+\begin{theorem}[质点系角动量定理与守恒定律]
+在惯性系中，若质点系内任意两质点之间的相互作用内力大小相等、方向相反且作用在同一直线上（中心内力），则质点系对固定参考点 $O$ 所受的合外力矩等于系统总角动量对时间的变化率：
+\[
+  \boldsymbol{M}_{\text{合外}}=\sum_{i=1}^{N}\boldsymbol{r}_i\times\boldsymbol{F}_{i\text{外}}=\frac{\dd\boldsymbol{L}}{\dd t}.
+\]
+当 $\boldsymbol{M}_{\text{合外}}=\boldsymbol{0}$ 时，系统对参考点 $O$ 的总角动量守恒（$\boldsymbol{L}=\text{常矢量}$）。类似地，若对某固定轴的合外力矩分量为零，则系统对该轴的总角动量分量守恒。
+\end{theorem}
+
+\begin{proof}
+对 $\boldsymbol{L}=\sum_{i=1}^{N}\boldsymbol{r}_i\times m_i\boldsymbol{v}_i$ 关于时间求导，得
+\[
+  \frac{\dd\boldsymbol{L}}{\dd t}
+  =\sum_{i=1}^{N}\frac{\dd\boldsymbol{r}_i}{\dd t}\times m_i\boldsymbol{v}_i
+   +\sum_{i=1}^{N}\boldsymbol{r}_i\times m_i\frac{\dd\boldsymbol{v}_i}{\dd t}
+  =\sum_{i=1}^{N}\boldsymbol{v}_i\times m_i\boldsymbol{v}_i+\sum_{i=1}^{N}\boldsymbol{r}_i\times m_i\boldsymbol{a}_i.
+\]
+第一项恒为零；由 $m_i\boldsymbol{a}_i=\boldsymbol{F}_i=\boldsymbol{F}_{i\text{外}}+\boldsymbol{F}_{i\text{内}}$，展开第二项得
+\[
+  \frac{\dd\boldsymbol{L}}{\dd t}
+  =\sum_{i=1}^{N}\boldsymbol{r}_i\times\boldsymbol{F}_{i\text{外}}
+   +\sum_{i=1}^{N}\boldsymbol{r}_i\times\boldsymbol{F}_{i\text{内}}.
+\]
+对任意一对质点 $m_i,m_j$，其内力满足 $\boldsymbol{f}_{ij}=-\boldsymbol{f}_{ji}$ 且沿两质点连线方向（与 $\boldsymbol{r}_i-\boldsymbol{r}_j$ 共线），因此它们对参考点 $O$ 的力臂 $d$ 相同、转向相反，内力矩成对抵消：
+\[
+  \boldsymbol{r}_i\times\boldsymbol{f}_{ij}+\boldsymbol{r}_j\times\boldsymbol{f}_{ji}
+  =(\boldsymbol{r}_i-\boldsymbol{r}_j)\times\boldsymbol{f}_{ij}=\boldsymbol{0}.
+\]
+于是全部内力矩之和 $\sum_{i=1}^{N}\boldsymbol{r}_i\times\boldsymbol{F}_{i\text{内}}=\boldsymbol{0}$，立即得到 $\dfrac{\dd\boldsymbol{L}}{\dd t}=\boldsymbol{M}_{\text{合外}}$。当 $\boldsymbol{M}_{\text{合外}}=\boldsymbol{0}$ 时，$\dfrac{\dd\boldsymbol{L}}{\dd t}=\boldsymbol{0}$，即 $\boldsymbol{L}$ 为常矢量。
+\end{proof}
+
+\subsection{动量守恒与角动量守恒条件的辨析}
+
+动量守恒与角动量守恒是两条彼此独立的守恒律，满足其一并不必然满足另一条（详见表~\ref{tab:conservation}）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{动量守恒与角动量守恒的对比辨析}
+  \label{tab:conservation}
+  \begin{tabular}{@{}lp{6.0cm}p{6.0cm}@{}}
+    \toprule
+    比较维度 & 动量守恒 & 角动量守恒 \\
+    \midrule
+    核心条件 & 合外力 $\boldsymbol{F}_{\text{外}}=\boldsymbol{0}$（或某方向 $F_{\text{外},l}=0$） & 合外力矩 $\boldsymbol{M}_{\text{合外}}=\boldsymbol{0}$（或某轴 $M_z=0$） \\
+    内力抵消前提 & 牛顿第三定律（$\boldsymbol{f}_{ij}=-\boldsymbol{f}_{ji}$） & 中心内力（等大反向且共线） \\
+    参考点依赖 & 与参考点选择无关 & 强依赖于参考点 $O$（或转轴）的选取 \\
+    仅满足本例 & 受力偶作用的自由体（$\boldsymbol{P}$ 守恒，$\boldsymbol{L}$ 不守恒） & 有心力运动、定轴碰撞（$\boldsymbol{L}$ 守恒，$\boldsymbol{P}$ 不守恒） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{example}[小球水平撞击轻杆中部并粘合，课件角动量例 5]
+一长为 $l$ 的轻质细杆上端可绕固定光滑水平轴 $O$ 自由转动，下端固结一质量为 $m_1$ 的小球，静止下垂。另一质量为 $m_2$ 的小球以水平速度 $v_0$ 垂直撞击杆的中部（距 $O$ 点 $l/2$ 处）并与杆粘合。
+\begin{enumerate}
+  \item 求碰撞后杆的角速度 $\omega$；
+  \item \textbf{思考：}碰撞过程中系统的水平动量是否守恒？为什么？
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+\begin{enumerate}
+  \item 选 $m_1$（含轻杆）与 $m_2$ 为系统，以转轴 $O$ 为参考点。在极短的碰撞瞬间，杆仍处于竖直位置，重力与转轴 $O$ 施加的约束力（轴力）的作用线均通过 $O$ 点，故系统对 $O$ 点的合外力矩为零，系统对 $O$ 点的角动量守恒。
+
+  取垂直纸面向外（对应逆时针转向）为正方向。碰撞前系统对 $O$ 点的角动量大小为
+  \[
+    L_0=\frac{l}{2}m_2 v_0.
+  \]
+  碰撞后两球随杆以角速度 $\omega$ 绕 $O$ 转动，$m_1$ 的线速率为 $\omega l$，$m_2$ 的线速率为 $\omega\frac{l}{2}$，系统对 $O$ 点的角动量大小为
+  \[
+    L=l\cdot m_1(\omega l)+\frac{l}{2}\cdot m_2\left(\omega\frac{l}{2}\right)
+     =\left(m_1+\frac{1}{4}m_2\right)l^2\omega.
+  \]
+  由 $L_0=L$ 得
+  \[
+    \frac{l}{2}m_2 v_0=\left(m_1+\frac{1}{4}m_2\right)l^2\omega
+    \implies \omega=\frac{2m_2}{4m_1+m_2}\cdot\frac{v_0}{l}.
+  \]
+
+  \item \textbf{水平动量不守恒。}原因在于：碰撞瞬间固定转轴 $O$ 对杆施加了未知的水平方向约束冲力（外力），使系统在水平方向合外力不为零；该力虽然过 $O$ 点而不产生对 $O$ 的力矩，却会直接改变系统的水平总动量。
+
+  事实上，可定量验证碰撞前后的水平总动量变化：碰前 $P_{x0}=m_2 v_0$，碰后
+  \[
+    P_x=m_1(\omega l)+m_2\left(\omega\frac{l}{2}\right)
+       =\left(m_1+\frac{1}{2}m_2\right)\frac{2m_2}{4m_1+m_2}v_0
+       =\frac{2m_1+m_2}{4m_1+m_2}m_2 v_0.
+  \]
+  故水平动量增量为
+  \[
+    \Delta P_x=P_x-P_{x0}=-\frac{2m_1 m_2}{4m_1+m_2}v_0\ne 0,
+  \]
+  即转轴 $O$ 在碰撞瞬间对系统施加了与 $\boldsymbol{v}_0$ 反向的水平冲量 $I_{Ox}=-\dfrac{2m_1 m_2}{4m_1+m_2}v_0$。
+\end{enumerate}
+\end{proof}
+
+\section{本章配套作业与复习要点}
+
+\subsection{课件配套习题出处与题号}
+
+以下习题出处与题号逐字摘录自本章课件末页（\textbf{p.153}）：
+\begin{itemize}
+  \item \textbf{习题 p.65}：\texttt{1, 3, 5, 7 ; 9, 11, 13, 15; 19, 21.}（共 10 题）
+\end{itemize}
+
+\subsection{高频考点与易错点提示}
+
+\begin{enumerate}
+  \item \textbf{动量与冲量的矢量性}：涉及二维折返碰撞（如乒乓球撞板、斜抛等）时，切勿用速率直接相减代替矢量差 $\Delta\boldsymbol{p}=m\boldsymbol{v}_2-m\boldsymbol{v}_1$；建议优先建立直角坐标系投影或画出封闭矢量三角形。
+  \item \textbf{相对速度与对地速度的区分}：在炮车反冲、人船模型、摆球与小车等题目中，动量守恒定律中的一切速度必须相对\textbf{同一惯性系（通常为地面）}；若已知的是相对车体/炮身的出口速度，必须先通过速度合成转换为对地速度。
+  \item \textbf{多阶段过程的守恒律拆分}：含非弹性碰撞的复合过程（如泥球撞弹簧盘、子弹打木块后压缩弹簧或上摆）不能跨碰撞过程直接套用机械能守恒，必须拆分为“碰前（机械能守恒）$\to$ 碰撞瞬间（动量或角动量守恒，机械能有损失）$\to$ 碰后（机械能守恒）”三段处理。
+  \item \textbf{动量守恒与角动量守恒的独立判别}：遇到带固定转轴或指向固定中心的约束力（如拉绳小球、定轴轻杆碰撞、行星运动）时，外力不为零导致动量不守恒，但只要恰当选取转轴或力心为参考点使外力矩为零，即可直接利用角动量守恒求解。
+  \item \textbf{质心不变法的巧用}：当系统初始静止且某方向合外力为零（如光滑平面上两人拉绳、人船模型）时，直接利用该方向质心坐标不变 $\sum m_i\Delta x_i=0$，往往比对速度积分求位移更加简洁且不易出错。
+\end{enumerate}
+
+\end{document}

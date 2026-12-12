@@ -1,0 +1,602 @@
+% !TeX program = lualatex
+% halo:begin
+% {
+%   "version": 1,
+%   "publish": true,
+%   "course": "mechanics",
+%   "section": "2.1",
+%   "title": "大学物理（力学）2.1：运动与力",
+%   "categories": [
+%     "study-notes"
+%   ],
+%   "tags": [
+%     "physics"
+%   ],
+%   "excerpt": "牛顿运动定律、惯性参考系与适用范围，万有引力、重力、弹力与摩擦力，平动非惯性系与惯性力，以及恒力连结体、变力微积分和微元法在牛顿定律解题中的应用。"
+% }
+% halo:end
+% 编译：lualatex 02-01-motion-and-force.tex（建议运行两次）
+% 来源：上海大学《大学物理（力学）》第二章《运动与力》课件（p.53–78）。
+% LuaLaTeX 嵌入中文字体及 Unicode 映射，兼容 PDF 预览与文字复制。
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[UTF8,fontset=fandol,a4paper,12pt]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem,fancyhdr,booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\dd}{\mathrm{d}}
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{example}[definition]{例题}
+\renewcommand{\proofname}{证明}
+\setlist[enumerate]{leftmargin=2em,itemsep=0.3em,topsep=0.3em}
+\setlist[itemize]{leftmargin=1.8em,itemsep=0.25em,topsep=0.25em}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 大学物理（力学）}
+\fancyhead[R]{\small 2.1\quad 运动与力}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+
+\title{运动与力}
+\author{Yuchen Zhang}
+\date{整理日期：2026年12月12日}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}\vspace{0.6em}
+    \@author\par\vspace{0.2em}
+    {\small\@date\par}
+  \end{center}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+动力学研究物体运动状态的变化与相互作用（力）之间的定量关系。三百年前，牛顿在前人研究的基础上建立了力学三大定律与万有引力定律，首次将地面物体的运动规律与天体运动规律统一起来。本章围绕牛顿运动定律、常见力、平动非惯性系中的惯性力，以及牛顿定律在恒力连结体与变力微积分问题中的应用展开。
+
+\section{牛顿运动定律与惯性参考系}
+
+\subsection{牛顿第一定律与惯性参考系}
+
+\begin{theorem}[牛顿第一定律（惯性定律）]
+任何物体都保持静止或匀速直线运动的状态，直到受到外力的作用迫使它改变这种状态为止。
+\end{theorem}
+
+牛顿第一定律并非第二定律在 $\boldsymbol{F}=\boldsymbol{0}$ 时的简单特例，它独立确立了力学的两项基础：
+\begin{enumerate}
+  \item \textbf{确立了惯性与力两个基本概念}：惯性是物体维持原有运动状态不变的固有属性；力是改变物体运动状态（即产生加速度）的原因，而非维持运动的原因。
+  \item \textbf{定义了惯性参考系}：指明了牛顿运动定律得以成立的参考系前提。
+\end{enumerate}
+
+\begin{definition}[惯性参考系]
+牛顿第一定律（进而整个牛顿运动定律）严格成立的参考系，称为\textbf{惯性参考系}（简称\textbf{惯性系}）。
+\end{definition}
+
+实际问题中并不存在绝对理想的惯性系，通常按所研究现象的精度要求选取近似程度合适的惯性参考系：
+\begin{itemize}
+  \item \textbf{地面参照系}：适用于一般的地面力学现象；
+  \item \textbf{地球参照系}（地心参考系）：用于分析地面上较大尺度或较长时间的物体运动；
+  \item \textbf{太阳参照系}（日心参考系）：用于分析与地球自转或公转效应有关的力学现象。
+\end{itemize}
+
+\subsection{牛顿第二定律}
+
+\begin{theorem}[牛顿第二定律（牛顿运动方程）]
+在惯性参考系中，对于物质组成固定的质点（或封闭质点系），物体所受的合外力 $\boldsymbol{F}$ 等于其动量 $\boldsymbol{p}=m\boldsymbol{v}$ 的瞬时变化率，即
+\[
+  \boldsymbol{F}=\frac{\dd\boldsymbol{p}}{\dd t}=\frac{\dd(m\boldsymbol{v})}{\dd t}.
+\]
+当质量 $m$ 保持不变时，方程化为
+\[
+  \boldsymbol{F}=m\boldsymbol{a}.
+\]
+（若开放系统存在质量流入或流出，直接列式还须计入进出物质携带的动量通量。）
+\end{theorem}
+
+理解和应用牛顿第二定律时，需要把握以下四条核心性质：
+\begin{enumerate}
+  \item \textbf{瞬时性}：合外力 $\boldsymbol{F}$ 与加速度 $\boldsymbol{a}$ 之间存在瞬时一一对应关系；力变化（或消失），加速度立即随之变化（或消失）。
+  \item \textbf{叠加性}：物体同时受到 $N$ 个力 $\boldsymbol{F}_1,\boldsymbol{F}_2,\dots,\boldsymbol{F}_N$ 作用时，其总效果等同于合力
+  \[
+    \boldsymbol{F}=\boldsymbol{F}_1+\boldsymbol{F}_2+\dots+\boldsymbol{F}_N=\sum_{i=1}^{N}\boldsymbol{F}_i
+  \]
+  单独作用时的效果，各个力独立产生各自的分加速度。
+  \item \textbf{矢量性}：$\boldsymbol{F}=m\boldsymbol{a}$ 是矢量方程，具体计算时需沿选定坐标系投影为分量式。
+  \begin{itemize}
+    \item \textbf{直角坐标系}：
+    \[
+      \begin{cases}
+        \displaystyle\sum F_x=m a_x=m\frac{\dd v_x}{\dd t},\\[0.6em]
+        \displaystyle\sum F_y=m a_y=m\frac{\dd v_y}{\dd t},\\[0.6em]
+        \displaystyle\sum F_z=m a_z=m\frac{\dd v_z}{\dd t}.
+      \end{cases}
+    \]
+    \item \textbf{自然坐标系}（沿轨道切向 $t$ 与指向曲率中心的法向 $n$，$\rho$ 为曲率半径）：
+    \[
+      \begin{cases}
+        \displaystyle\sum F_t=m a_t=m\frac{\dd v}{\dd t},\\[0.6em]
+        \displaystyle\sum F_n=m a_n=m\frac{v^2}{\rho}.
+      \end{cases}
+    \]
+  \end{itemize}
+  \item \textbf{质量的惯性度量意义}：将方程改写为
+  \[
+    \boldsymbol{a}=\frac{\boldsymbol{F}}{m},
+  \]
+  可见在相同合外力作用下，质量越大则加速度越小、运动状态越难改变，因此质量是度量物体平动惯性大小的物理量。
+\end{enumerate}
+
+\subsection{牛顿第三定律与适用范围}
+
+\begin{theorem}[牛顿第三定律]
+两个物体之间的作用力 $\boldsymbol{F}$ 与反作用力 $\boldsymbol{F}'$ 沿同一直线，大小相等、方向相反，分别作用在这两个物体上：
+\[
+  \boldsymbol{F}=-\boldsymbol{F}'.
+\]
+\end{theorem}
+
+应用牛顿第三定律时应注意两点：
+\begin{enumerate}
+  \item 作用力与反作用力分别作用在两个不同物体上，各自产生相应的力学效果，不能相互抵消；
+  \item 作用力与反作用力必然是性质相同的力（如弹力与弹力成对、万有引力与万有引力成对）。
+\end{enumerate}
+
+\begin{proposition}[牛顿运动定律的适用范围]
+经典牛顿力学有明确的适用边界：
+\begin{enumerate}
+  \item 仅适用于\textbf{惯性参考系}；
+  \item 仅适用于\textbf{低速运动}（$v\ll c$），是相对论力学的低速近似；
+  \item 仅适用于\textbf{宏观物体}，是量子力学的宏观近似；
+  \item 仅适用于\textbf{实物}，不完全适用于电磁场等物质形态（例如相互作用以有限光速通过场传播时，牛顿第三定律的瞬时形式不再直接成立）。
+\end{enumerate}
+\end{proposition}
+
+\section{力学中常见的力}
+
+在经典力学解题中，物体所受的力主要归结为万有引力（含重力）、弹性力与摩擦力三大类。
+
+\subsection{万有引力与重力}
+
+\begin{theorem}[万有引力定律]
+自然界中任意两个质点之间都存在相互吸引的引力，其大小与两质点质量 $m_1,m_2$ 的乘积成正比，与它们之间距离 $r$ 的平方成反比，方向沿两质点连线：
+\[
+  F=G\frac{m_1 m_2}{r^2},
+\]
+其中引力常量 $G=6.672\times 10^{-11}\,\mathrm{N\cdot m^2\cdot kg^{-2}}$；国际现行精密测量推荐值约为 $6.674\times 10^{-11}\,\mathrm{N\cdot m^2\cdot kg^{-2}}$。
+\end{theorem}
+
+若在地球表面附近沿水平方向抛出质量为 $m$ 的物体，当抛射速率大到万有引力恰好提供绕地球表面作匀速圆周运动的向心力时，物体将绕地球转动而永不落地。设地球质量为 $M$、半径为 $R$，由
+\[
+  G\frac{mM}{R^2}=\frac{mv^2}{R}
+\]
+解得近地环绕速度（第一宇宙速度）：
+\[
+  v=\sqrt{G\frac{M}{R}}.
+\]
+
+\begin{definition}[重力]
+地球表面物体因地球吸引而受到的铅直向下的力称为\textbf{重力}。严格而言，\textbf{重力是物体所受地球万有引力的一个分量}（万有引力的另一小分量提供物体随地球自转所需的向心力）。
+\end{definition}
+
+设地球质量为 $M_E$、半径为 $R$，距地面高度为 $h$ 处质量为 $m$ 的物体所受地球引力大小为
+\[
+  F=G\frac{mM_E}{(R+h)^2}.
+\]
+在地面附近（$h\ll R$）并忽略地球自转影响时，令重力加速度
+\[
+  g=G\frac{M_E}{R^2}\approx 9.81\,\mathrm{m\cdot s^{-2}},
+\]
+则重力大小写为 $F=mg$。
+
+\subsection{弹性力与摩擦力}
+
+\begin{enumerate}
+  \item \textbf{弹性力}：物体发生弹性形变后，因试图恢复原状而对接触物体施加的力。常见形式包括：
+  \begin{itemize}
+    \item \textbf{弹簧弹力（胡克定律）}：在弹性限度内，弹簧沿一维轴线的弹力与形变量 $x$ 成正比且方向相反，
+    \[
+      F=-kx,
+    \]
+    其中 $k$ 为弹簧的劲度系数；
+    \item \textbf{正压力}（支持力 $N$）：垂直于接触面指向被压（或被支持）物体；
+    \item \textbf{拉力}（绳索张力 $T$）：沿绳索收缩方向作用在所连物体上。
+  \end{itemize}
+  \item \textbf{摩擦力}：相互接触的粗糙表面间存在相对滑动趋势或相对滑动时，沿接触面切向产生、阻碍相对运动趋势或相对运动的力。
+  \begin{itemize}
+    \item \textbf{静摩擦力}：无相对滑动但有相对滑动趋势时出现，大小随驱动外力在 $0\le f\le f_{\max}$ 间自动调节（如水平推静止物体时 $f=F_{\text{推}}$）；其上限为最大静摩擦力
+    \[
+      f_{\max}=\mu_0 N,
+    \]
+    其中 $\mu_0$ 为静摩擦系数，$N$ 为接触面间的正压力。
+    \item \textbf{滑动摩擦力}：两接触面存在相对滑动时出现，方向与相对滑动速度方向相反，大小为
+    \[
+      f=\mu N,
+    \]
+    其中 $\mu$ 为滑动摩擦系数。
+  \end{itemize}
+\end{enumerate}
+
+表~\ref{tab:forces} 汇总了本章常见力的基本表达与关键特征。
+
+\begin{table}[htbp]
+  \centering
+  \caption{力学中常见力的基本表达与特征汇总}
+  \label{tab:forces}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    力的名称 & 大小 / 表达式 & 方向 & 备注 \\
+    \midrule
+    万有引力 & $F=G\dfrac{m_1 m_2}{r^2}$ & 沿两质点连线互相吸引 & $G=6.672\times 10^{-11}\,\mathrm{N\cdot m^2\cdot kg^{-2}}$ \\
+    重力 & $G_{\text{重}}=mg$ & 铅直向下 & 地球万有引力的一个分量 \\
+    弹簧弹力 & $F=-kx$ & 指向原长（与形变反向） & 适用于弹性限度内 \\
+    静摩擦力 & $0\le f\le \mu_0 N$ & 与相对运动趋势相反 & 由平衡或动力学方程确定 \\
+    滑动摩擦力 & $f=\mu N$ & 与相对滑动速度相反 & 一般有 $\mu<\mu_0$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{平动非惯性系与惯性力}
+
+\begin{definition}[非惯性参考系]
+相对于惯性参考系作加速运动的参考系称为\textbf{非惯性参考系}（简称\textbf{非惯性系}）。若该参考系相对惯性系仅作加速平动而无转动，则称为\textbf{平动非惯性系}。
+\end{definition}
+
+考虑一辆在水平地面上向右以加速度 $\boldsymbol{a}_0$ 匀加速行驶的小车，车厢顶部用轻绳悬挂一质量为 $m$ 的小球。当小球相对小车静止时，细绳向后偏离竖直方向一定角度。
+\begin{itemize}
+  \item 在\textbf{地面惯性系}中，小球随小车一起具有向右的加速度 $\boldsymbol{a}=\boldsymbol{a}_0$，绳子拉力 $\boldsymbol{F}_T$ 与重力 $m\boldsymbol{g}$ 的合力 $\boldsymbol{F}=\boldsymbol{F}_T+m\boldsymbol{g}$ 恰好水平向右，满足 $\boldsymbol{F}=m\boldsymbol{a}_0$。
+  \item 在\textbf{小车非惯性系}中，小球相对小车的加速度 $\boldsymbol{a}'=\boldsymbol{0}$，但小球所受真实合力 $\boldsymbol{F}=\boldsymbol{F}_T+m\boldsymbol{g}\neq\boldsymbol{0}$，从而 $\boldsymbol{F}\neq m\boldsymbol{a}'$，牛顿第二定律的原始形式不再成立。
+\end{itemize}
+
+为了在平动非惯性系中继续借用牛顿第二定律的形式分析问题，利用伽利略加速度变换：设平动非惯性系相对惯性系的加速度为 $\boldsymbol{a}_0$，质点相对惯性系的加速度为 $\boldsymbol{a}$，相对非惯性系的加速度为 $\boldsymbol{a}'$，则
+\[
+  \boldsymbol{a}=\boldsymbol{a}'+\boldsymbol{a}_0.
+\]
+将其代入惯性系中的牛顿第二定律 $\boldsymbol{F}=m\boldsymbol{a}$，得
+\[
+  \boldsymbol{F}=m(\boldsymbol{a}'+\boldsymbol{a}_0)\implies \boldsymbol{F}-m\boldsymbol{a}_0=m\boldsymbol{a}'.
+\]
+
+\begin{definition}[平动惯性力]
+在相对惯性系以加速度 $\boldsymbol{a}_0$ 平动的非惯性参考系中，对质量为 $m$ 的物体定义\textbf{惯性力}（有时也记为 $\boldsymbol{f}^*$）：
+\[
+  \boldsymbol{F}_R\equiv -m\boldsymbol{a}_0.
+\]
+其大小为 $F_R=m a_0$，方向与非惯性系的平动加速度 $\boldsymbol{a}_0$ 相反。引入惯性力后，平动非惯性系中的动力学方程写作
+\[
+  \boldsymbol{F}+\boldsymbol{F}_R=m\boldsymbol{a}'.
+\]
+\end{definition}
+
+回到上述加速小车中的悬球，在小车系内小球除受真实力 $\boldsymbol{F}_T$ 和 $m\boldsymbol{g}$ 外，还受水平向左的惯性力 $\boldsymbol{F}_R=-m\boldsymbol{a}_0$，三力满足 $\boldsymbol{F}_T+m\boldsymbol{g}+\boldsymbol{F}_R=m\boldsymbol{a}'=\boldsymbol{0}$，形式上恢复了静力平衡。
+
+\noindent\textbf{注：}惯性力是为了使牛顿第二定律的形式在非惯性系中成立而引入的\textbf{虚拟力}，它源于参考系本身的加速运动而非其他物体施加的相互作用，因此惯性力\textbf{没有施力物体，也不存在反作用力}。
+
+\section{牛顿运动定律的应用}
+
+牛顿运动定律的解题可分为两类典型情形：
+\begin{enumerate}
+  \item \textbf{恒力作用下的连结体问题}：各物体受恒力作用且彼此由绳、杆、接触面牵连约束，通常用初等代数即可求解。标准解题步骤为：
+  \begin{enumerate}
+    \item 确定研究对象，明确隔离哪些物体；
+    \item 分析运动情况，判断加速度方向及物体间的运动学约束关系；
+    \item 使用隔离法逐一分析受力情况，作出受力图；
+    \item 建立合适的坐标系（直角坐标系或自然坐标系），列写牛顿第二定律分量方程；
+    \item 联立求解，并在必要时对结果进行量纲、极限情形与物理合理性讨论。
+  \end{enumerate}
+  \item \textbf{变力作用下的单体或连续体问题}：当力随时间 $t$、速度 $v$ 或位置 $x$ 变化，或研究对象为质量不可忽略的连续体（如绳索、链条）时，需列出微分方程并利用分离变量、换元积分或微元法求解。
+\end{enumerate}
+
+下面通过六道典型例题演示各类问题的完整分析与计算过程。
+
+\begin{example}[水中沉降小球的速度与极限速度]
+计算一小球在水中竖直沉降的速度。已知小球的质量为 $m$，水对小球的浮力为恒力 $B$（且 $mg>B$），水对小球的粘性阻力为 $R=-Kv$（其中 $K>0$ 是与水的粘性及小球半径有关的常量），小球由静止开始下沉。求小球速率随时间的变化规律 $v(t)$ 及极限速度。
+\end{example}
+
+\begin{proof}[解]
+取竖直向下为正方向。小球在沉降过程中受到向下的重力 $mg$、向上的浮力 $B$ 以及与速度反向（向上）的粘性阻力，阻力大小为 $|R|=Kv$。由牛顿第二定律得
+\[
+  mg-B-Kv=ma=m\frac{\dd v}{\dd t},
+\]
+即
+\[
+  \frac{\dd v}{\dd t}=\frac{mg-B-Kv}{m}.
+\]
+随着速度 $v$ 增大，阻力 $Kv$ 增大，加速度逐渐减小。当加速度 $\frac{\dd v}{\dd t}=0$ 时，小球达到\textbf{极限速度}（收尾速度）$v_T$：
+\[
+  mg-B-Kv_T=0\implies v_T=\frac{mg-B}{K}.
+\]
+将 $mg-B=Kv_T$ 代回动力学方程，化简为
+\[
+  \frac{\dd v}{\dd t}=\frac{K(v_T-v)}{m}.
+\]
+分离变量，利用初始条件 $t=0$ 时 $v=0$ 对两端定积分（令积分哑变量分别为 $v',t'$）：
+\[
+  \int_0^v \frac{\dd v'}{v_T-v'}=\int_0^t \frac{K}{m}\,\dd t'.
+\]
+左端积分得
+\[
+  -\ln(v_T-v')\Big|_0^v=-\ln\frac{v_T-v}{v_T},
+\]
+故有
+\[
+  -\ln\frac{v_T-v}{v_T}=\frac{K}{m}t
+  \implies \frac{v_T-v}{v_T}=e^{-\frac{K}{m}t}
+  \implies v(t)=v_T\left(1-e^{-\frac{K}{m}t}\right).
+\]
+
+\textbf{物理讨论：}
+\begin{itemize}
+  \item 当 $t\to\infty$ 时，$e^{-\frac{K}{m}t}\to 0$，故 $v(t)\to v_T$，速度以指数规律渐近趋于极限速度 $v_T$；
+  \item 当经过特征时间 $t=\dfrac{m}{K}$ 时，速度达到
+  \[
+    v=v_T(1-e^{-1})\approx 0.632\,v_T.
+  \]
+\end{itemize}
+\end{proof}
+
+\begin{example}[二次方阻力下列车加速的时间与路程]
+已知列车的质量为 $m$，受恒定牵引力 $F$，运动阻力大小为 $f=kv^2$（$k>0$ 为常量）。求列车从静止出发，达到最大速率 $v_m$ 一半时所需的时间和走过的路程。
+\end{example}
+
+\begin{proof}[解]
+沿列车运动方向建立一维坐标轴。由牛顿第二定律：
+\[
+  F-kv^2=ma=m\frac{\dd v}{\dd t}.
+\]
+当列车达到最大速率 $v_m$ 时，加速度 $a=\frac{\dd v}{\dd t}=0$，有
+\[
+  F-kv_m^2=0\implies k=\frac{F}{v_m^2}\qquad\left(v_m=\sqrt{\frac{F}{k}}\right).
+\]
+将 $k=\frac{F}{v_m^2}$ 代入运动方程，得
+\[
+  m\frac{\dd v}{\dd t}=F\left(1-\frac{v^2}{v_m^2}\right)
+  \implies \dd t=\frac{m\,\dd v}{F\left(1-\dfrac{v^2}{v_m^2}\right)}.
+\]
+
+\begin{enumerate}
+  \item \textbf{求达到 $v=\dfrac{v_m}{2}$ 所需的时间 $t$：}对上述微分式从 $v=0$ 积分至 $v=\dfrac{v_m}{2}$。令无量纲变量 $u=\dfrac{v}{v_m}$，则 $\dd v=v_m\,\dd u$，积分限变为 $u\in[0,\frac{1}{2}]$：
+  \begin{align*}
+    t&=\int_0^{v_m/2}\frac{m\,\dd v}{F\left(1-\dfrac{v^2}{v_m^2}\right)}
+      =\frac{m v_m}{F}\int_0^{1/2}\frac{\dd u}{1-u^2}\\
+     &=\frac{m v_m}{2F}\int_0^{1/2}\left(\frac{1}{1+u}+\frac{1}{1-u}\right)\dd u\\
+     &=\frac{m v_m}{2F}\left[\ln\frac{1+u}{1-u}\right]_0^{1/2}
+      =\frac{m v_m}{2F}\ln\frac{1+\frac{1}{2}}{1-\frac{1}{2}}
+      =\frac{m v_m}{2F}\ln 3.
+  \end{align*}
+
+  \item \textbf{求达到 $v=\dfrac{v_m}{2}$ 时走过的路程 $s$：}由 $\dd x=v\,\dd t$（等价于将加速度写为 $a=v\frac{\dd v}{\dd x}$），得
+  \[
+    \dd x=\frac{mv\,\dd v}{F\left(1-\dfrac{v^2}{v_m^2}\right)}.
+  \]
+  从 $x=0$ 积分至 $x=s$（对应 $v$ 从 $0$ 增至 $\frac{v_m}{2}$）。令 $w=\dfrac{v^2}{v_m^2}$，则 $\dd w=\dfrac{2v\,\dd v}{v_m^2}$，即 $v\,\dd v=\dfrac{v_m^2}{2}\,\dd w$，积分限变为 $w\in[0,\frac{1}{4}]$：
+  \begin{align*}
+    s&=\int_0^s\dd x
+      =\int_0^{v_m/2}\frac{mv\,\dd v}{F\left(1-\dfrac{v^2}{v_m^2}\right)}
+      =\frac{m v_m^2}{2F}\int_0^{1/4}\frac{\dd w}{1-w}\\
+     &=-\frac{m v_m^2}{2F}\Big[\ln(1-w)\Big]_0^{1/4}
+      =-\frac{m v_m^2}{2F}\ln\frac{3}{4}
+      =\frac{m v_m^2}{2F}\ln\frac{4}{3}.
+  \end{align*}
+\end{enumerate}
+\end{proof}
+
+\begin{example}[光滑圆弧面下滑小球的速度与压力]
+质量为 $m$ 的小球最初由静止位于半径为 $R$ 的竖直光滑圆弧面的水平左端点 $A$ 处（圆心为 $O$），随后沿圆弧面下滑。求小球滑至半径与水平方向 $OA$ 成夹角 $\alpha$（$0\le\alpha\le\pi/2$）的任一位置时的速率，以及小球对圆弧面的作用力。
+\end{example}
+
+\begin{proof}[解]
+以小球为研究对象，在位置角 $\alpha$ 处建立自然坐标系：切向沿小球下滑方向，法向指向圆心 $O$。小球仅受竖直向下的重力 $m\boldsymbol{g}$ 与沿法向指向圆心的圆弧面支持力 $\boldsymbol{F}_N$。
+
+将重力沿切向与法向分解：切向分量为 $mg\cos\alpha$（沿运动方向），法向分量为 $mg\sin\alpha$（背离圆心）。列自然坐标系下的牛顿第二定律分量方程：
+\begin{align*}
+  \text{切向：}&\qquad mg\cos\alpha=m\frac{\dd v}{\dd t},\\
+  \text{法向：}&\qquad F_N-mg\sin\alpha=m\frac{v^2}{R}.
+\end{align*}
+
+由弧长微元 $\dd s=R\,\dd\alpha$，利用链式法则将切向加速度转化为对角度 $\alpha$ 的导数：
+\[
+  \frac{\dd v}{\dd t}=\frac{\dd v}{\dd s}\frac{\dd s}{\dd t}=v\frac{\dd v}{R\,\dd\alpha}.
+\]
+代入切向方程并约去 $m$，分离变量得
+\[
+  v\,\dd v=Rg\cos\alpha\,\dd\alpha.
+\]
+初始位置 $\alpha=0$ 时 $v=0$，对两端积分：
+\[
+  \int_0^v v'\,\dd v'=\int_0^\alpha Rg\cos\alpha'\,\dd\alpha'
+  \implies \frac{1}{2}v^2=Rg\sin\alpha
+  \implies v=\sqrt{2Rg\sin\alpha}.
+\]
+
+将 $v^2=2Rg\sin\alpha$ 代入法向方程，解得圆弧面对小球的支持力大小：
+\[
+  F_N=mg\sin\alpha+m\frac{2Rg\sin\alpha}{R}=3mg\sin\alpha.
+\]
+由牛顿第三定律可知，小球对圆弧面的作用力（压力）大小同样为
+\[
+  F_N'=F_N=3mg\sin\alpha,
+\]
+方向沿半径背离圆心 $O$（垂直于圆弧面向外）。
+\end{proof}
+
+\begin{example}[转动有质量绳索中的张力分布]
+设长度为 $l$、质量为 $m$ 的均匀绳索，一端系在转轴 $O$ 上，另一端固结一质量为 $M$ 的质点。它们在光滑水平面上以匀角速度 $\omega$ 绕轴 $O$ 转动，求绳索中距离轴心为 $r$（$0\le r\le l$）处的张力 $T(r)$。
+\end{example}
+
+\begin{proof}[解]
+由于绳索自身的质量不能忽略，绳上不同位置处的速度与向心加速度均不相同，因此不能把整段绳索当作质点，从而张力也不是恒等于 $M\omega^2 l$，而必须用微元法求解。
+
+在距轴心 $r$ 处截取长度为 $\dd r$ 的一段绳微元，其质量为
+\[
+  \dd m=\frac{m}{l}\,\dd r.
+\]
+该微元在光滑水平面内作半径为 $r$、速率为 $v=\omega r$ 的匀速圆周运动，其向心加速度大小为 $a_n=\omega^2 r$，方向指向轴心 $O$。
+
+分析微元在水平径向的受力：内侧（$r$ 处）受指向轴心的张力 $T(r)$，外侧（$r+\dd r$ 处）受背离轴心的张力 $T(r+\dd r)=T(r)+\dd T$。取指向轴心为正方向，由牛顿第二定律：
+\[
+  T-(T+\dd T)=\dd m\cdot a_n=\left(\frac{m}{l}\,\dd r\right)\omega^2 r,
+\]
+化简得张力满足的微分方程：
+\[
+  \dd T=-\frac{m}{l}\omega^2 r\,\dd r.
+\]
+
+在绳索外端 $r=l$ 处，绳索对质量为 $M$ 的物体提供全部向心力，故端点边界条件为
+\[
+  T_l=T(l)=M\omega^2 l.
+\]
+将微分方程从 $r$ 积分至 $l$：
+\[
+  \int_{T(r)}^{T_l}\dd T'=-\int_r^l \frac{m}{l}\omega^2 r'\,\dd r',
+\]
+得
+\[
+  T_l-T(r)=-\frac{m}{l}\omega^2\cdot\frac{l^2-r^2}{2}
+  \implies T(r)=T_l+m\omega^2\frac{l^2-r^2}{2l}.
+\]
+代入 $T_l=M\omega^2 l$，即得距轴心 $r$ 处的张力分布：
+\[
+  T(r)=M\omega^2 l+m\omega^2\frac{l^2-r^2}{2l}.
+\]
+
+\textbf{物理讨论：}
+\begin{itemize}
+  \item 当绳索质量可忽略（$m=0$）时，$T(r)=M\omega^2 l$，各处张力相等，退化为轻绳情形；
+  \item 随着 $r$ 减小，张力单调增大，在转轴处（$r=0$）达到最大值 $T(0)=\left(M+\dfrac{m}{2}\right)\omega^2 l$，因为转轴处不仅要拉住外端质点 $M$，还要提供整段绳索所需的向心力。
+\end{itemize}
+\end{proof}
+
+\begin{example}[滑轮底板系统的恒力连结体分析]
+一个人站在一块用绳子和滑轮组相连接的水平底板上：天花板下方固定一定滑轮，绕过定滑轮的绳子（张力记为 $T_1$）左端连接底板左侧，右端系在一动滑轮的轮轴上；另一根绳子（张力记为 $T_2$）绕过该动滑轮，其右端连接底板右侧，左端由站在底板上的人竖直向下拉住。绳子不可伸长，滑轮、绳的质量及轴承摩擦均可忽略不计。已知人与底板的质量分别为 $m_1=60\,\mathrm{kg}$ 和 $m_2=20\,\mathrm{kg}$，欲使人和底板一起以 $a=1\,\mathrm{m\cdot s^{-2}}$ 的加速度竖直向上运动，求：
+\begin{enumerate}
+  \item 人对绳子的拉力 $T_2$；
+  \item 人对底板的压力 $N'$。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+取竖直向上为正方向，分别隔离人、底板与动滑轮进行受力分析：
+\begin{itemize}
+  \item \textbf{对人（$m_1$）}：受绳子向上的拉力 $T_2$、底板向上的支持力 $N$ 以及向下的重力 $m_1 g$，运动方程为
+  \[
+    T_2+N-m_1 g=m_1 a.
+  \]
+  \item \textbf{对底板（$m_2$）}：受左端绳子向上的拉力 $T_1$、右端绳子向上的拉力 $T_2$、人向下的压力 $N'$ 以及向下的重力 $m_2 g$，运动方程为
+  \[
+    T_1+T_2-N'-m_2 g=m_2 a.
+  \]
+  \item \textbf{对无质量无摩擦动滑轮}：轮轴受向上拉力 $T_1$，两侧绕绳各施加向下拉力 $T_2$，因滑轮质量忽略不计，有
+  \[
+    T_1=2T_2.
+  \]
+  \item \textbf{牛顿第三定律}：人对底板的压力与底板对人的支持力大小相等，即
+  \[
+    N'=N.
+  \]
+\end{itemize}
+
+将人与底板的运动方程相加消去 $N$ 与 $N'$，得
+\[
+  T_1+2T_2-(m_1+m_2)g=(m_1+m_2)a.
+\]
+代入 $T_1=2T_2$，有 $4T_2=(m_1+m_2)(g+a)$，从而
+\[
+  T_2=\frac{(m_1+m_2)(g+a)}{4}.
+\]
+将其代回人的运动方程，得人对底板的压力大小：
+\[
+  N'=N=m_1(g+a)-T_2.
+\]
+
+按课件数值取 $g=10\,\mathrm{m\cdot s^{-2}}$，代入 $m_1=60\,\mathrm{kg}, m_2=20\,\mathrm{kg}, a=1\,\mathrm{m\cdot s^{-2}}$：
+\begin{align*}
+  T_2&=\frac{(60+20)\times(10+1)}{4}=220\,\mathrm{N},\\
+  N'&=60\times(10+1)-220=440\,\mathrm{N}.
+\end{align*}
+（注：若取 $g=9.8\,\mathrm{m\cdot s^{-2}}$，对应结果为 $T_2=216\,\mathrm{N}$，$N'=432\,\mathrm{N}$。）
+\end{proof}
+
+\begin{example}[加速上升电梯中的滑轮重物系统]
+升降电梯相对于地面以加速度 $\boldsymbol{a}$ 沿铅直方向向上运动；电梯顶部悬挂一轻滑轮并绕过一轻绳，绳两端悬挂质量分别为 $m_1$ 和 $m_2$ 的重物（$m_1>m_2$）。求：
+\begin{enumerate}
+  \item 物体相对于电梯的加速度大小 $a_r$；
+  \item 绳子的张力 $T$。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+本题分别在地面惯性系与电梯平动非惯性系中求解，借以对比两种方法。因 $m_1>m_2$ 且绳不可伸长，两物体相对电梯的加速度大小相等，记为 $a_r$，其中 $m_1$ 相对电梯向下加速、$m_2$ 相对电梯向上加速。
+
+\medskip
+\noindent\textbf{方法一（地面惯性系）：}设地面系中 $m_1$ 向下的加速度为 $a_1$，$m_2$ 向上的加速度为 $a_2$。对 $m_1$ 取向下为正，对 $m_2$ 取向上为正，由牛顿第二定律：
+\begin{align*}
+  m_1 g-T&=m_1 a_1,\\
+  T-m_2 g&=m_2 a_2.
+\end{align*}
+电梯相对地面向上加速 $a$，由绝对加速度与相对加速度的关系 $\boldsymbol{a}_{\text{绝对}}=\boldsymbol{a}_{\text{相对}}+\boldsymbol{a}_{\text{牵连}}$，在各自正方向上投影得
+\[
+  a_1=a_r-a,\qquad a_2=a_r+a.
+\]
+代入动力学方程：
+\begin{align*}
+  m_1 g-T&=m_1(a_r-a),\\
+  T-m_2 g&=m_2(a_r+a).
+\end{align*}
+两式相加消去 $T$，得
+\[
+  (m_1-m_2)g=(m_1+m_2)a_r-(m_1-m_2)a
+  \implies (m_1+m_2)a_r=(m_1-m_2)(g+a),
+\]
+解得
+\[
+  a_r=\frac{m_1-m_2}{m_1+m_2}(g+a).
+\]
+将 $a_r$ 代回第二式求绳子张力 $T$：
+\[
+  T=m_2(g+a+a_r)=m_2(g+a)\left(1+\frac{m_1-m_2}{m_1+m_2}\right)=\frac{2m_1 m_2}{m_1+m_2}(g+a).
+\]
+
+\medskip
+\noindent\textbf{方法二（电梯平动非惯性系）：}以向上加速 $a$ 的电梯为参考系，两物体除受真实力（重力、绳张力）外，还分别受到竖直向下（与电梯加速度 $\boldsymbol{a}$ 反向）的惯性力 $F_{R1}=m_1 a$ 与 $F_{R2}=m_2 a$。
+
+在电梯参考系中，对 $m_1$ 取向下为正、对 $m_2$ 取向上为正，直接列出非惯性系动力学方程：
+\begin{align*}
+  m_1 g+m_1 a-T&=m_1 a_r,\\
+  T-m_2 g-m_2 a&=m_2 a_r.
+\end{align*}
+两式相加消去 $T$，立即解得
+\[
+  a_r=\frac{m_1-m_2}{m_1+m_2}(g+a),
+  \qquad
+  T=\frac{2m_1 m_2}{m_1+m_2}(g+a).
+\]
+
+\textbf{物理直观：}在匀加速上升的电梯系中，重力与向下的惯性力合并为等效重力 $m g_{\text{eff}}=m(g+a)$，因此全部结果只需将静止阿特伍德机公式中的 $g$ 替换为等效重力加速度 $g+a$ 即可。
+\end{proof}
+
+\section{本章配套作业与复习要点}
+
+\subsection{配套习题}
+课件第 78 页给出的本章课后习题安排如下（逐字摘录自课件）：
+\begin{itemize}
+  \item \textbf{课件 p.78}：\textbf{习题(P.33)}：1, 3, 5, 7, 9, 11, 13, 15.
+\end{itemize}
+
+\subsection{高频考点与易错点}
+\begin{enumerate}
+  \item \textbf{作用力、反作用力与平衡力的区分}：涉及“求物体对接触面/底板的压力”（如圆弧面例题与滑轮底板例题）时，动力学方程直接解出的是支持力 $F_N$ 或 $N$，必须通过牛顿第三定律说明压力大小相等、方向相反，避免漏交代方向或混淆施力与受力对象。
+  \item \textbf{变力微分方程的变量转换技巧}：当阻力或合力仅显含速度 $v$ 或位置坐标时，灵活选用链式法则换元——例如直线运动中 $a=\dfrac{\dd v}{\dd t}=v\dfrac{\dd v}{\dd x}$，圆弧轨道切向运动（弧长 $\dd s=R\,\dd\alpha$）中 $a_\tau=\dfrac{\dd v}{\dd t}=v\dfrac{\dd v}{\dd s}=\dfrac{v}{R}\dfrac{\dd v}{\dd\alpha}$——可以避开求时间中间量而直接建立速度与位置的关系；定积分时务必检查上下限的一一对应关系，并对量纲与极限情形（如 $t\to\infty$、$v=0$）作交叉验证。
+  \item \textbf{连续体不可直接当质点处理}：质量不可忽略的转动绳索、下滑链条等问题，各微元加速度不同、内部张力随位置变化，必须选取微元 $\dd m$ 列微分方程，再结合自由端或连接端边界条件积分求解。
+  \item \textbf{非惯性系与惯性力的使用纪律}：惯性力 $\boldsymbol{F}_R=-m\boldsymbol{a}_0$ 仅在非惯性系中引入，方向始终与参考系相对惯性系的平动加速度相反；切忌在惯性系分析中误加惯性力，也切忌为惯性力寻找反作用力。
+  \item \textbf{重力与万有引力的概念区分及 $g$ 的取值}：牢记重力是地球万有引力的一个分量（而非全部）；在具体数值题中留意题目与教材对重力加速度 $g$ 的默认取值（$9.8\,\mathrm{m\cdot s^{-2}}$、$9.81\,\mathrm{m\cdot s^{-2}}$ 或 $10\,\mathrm{m\cdot s^{-2}}$），避免无谓的数值偏差。
+\end{enumerate}
+
+\end{document}

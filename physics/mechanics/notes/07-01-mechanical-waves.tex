@@ -1,0 +1,811 @@
+% !TeX program = lualatex
+% halo:begin
+% {
+%   "version": 1,
+%   "publish": true,
+%   "course": "mechanics",
+%   "section": "7.1",
+%   "title": "大学物理（力学）7.1：机械波",
+%   "categories": [
+%     "study-notes"
+%   ],
+%   "tags": [
+%     "physics"
+%   ],
+%   "excerpt": "机械波的产生与几何描述、平面简谐波波函数与动力学波动方程、行波能量与波强、惠更斯原理、波的叠加与干涉、驻波与半波损失、简正模式以及机械波与电磁波的多普勒效应。"
+% }
+% halo:end
+% 编译：lualatex 07-01-mechanical-waves.tex（运行两次以更新交叉引用）
+% 来源：上海大学《大学物理（力学）》第 7 章《机械波》课件（p.248–358）。
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[UTF8,fontset=fandol,a4paper,12pt]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem,fancyhdr,booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\dd}{\mathrm{d}}
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{example}[definition]{例题}
+\renewcommand{\proofname}{证明}
+\setlist[enumerate]{leftmargin=2em,itemsep=0.3em,topsep=0.3em}
+\setlist[itemize]{leftmargin=1.8em,itemsep=0.25em,topsep=0.25em}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 大学物理（力学）}
+\fancyhead[R]{\small 7.1\quad 机械波}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+
+\title{机械波}
+\author{Yuchen Zhang}
+\date{整理日期：2026年12月12日}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}\vspace{0.6em}
+    \@author\par\vspace{0.2em}
+    {\small\@date\par}
+  \end{center}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\section{机械波的基本概念}
+机械波是机械振动在连续弹性介质中的传播过程。理解机械波的核心在于区分“介质质点的局部振动”与“振动状态（相位和能量）的整体传播”：波传播时，介质中各质点只在各自的平衡位置附近振动，并不随波前进。
+
+\subsection{机械波的产生与分类}
+\begin{definition}[机械波的产生条件与分类]
+机械波的产生需要两个基本条件：
+\begin{enumerate}
+  \item 有作机械振动的物体，即\textbf{波源}；
+  \item 有能够传播振动的连续弹性\textbf{介质}（媒质）。
+\end{enumerate}
+按照质点振动方向与波的传播方向之间的关系，机械波分为两类：
+\begin{enumerate}
+  \item \textbf{横波}：参与波动的质点振动方向与波的传播方向\textbf{垂直}（如抖动张紧绳索产生的绳波）。横波依赖介质的剪切弹性，只能在固体中或液体表面传播。
+  \item \textbf{纵波}：参与波动的质点振动方向与波的传播方向\textbf{平行}（如空气中的声波、弹簧上的疏密波）。纵波依赖介质的体弹性，可在固、液、气三态介质中传播。
+\end{enumerate}
+\end{definition}
+
+\subsection{波的几何描述}
+\begin{definition}[简谐波、波面、波前与波线]
+若波源和介质中各质点所作的都是简谐振动，则所传播的波称为\textbf{简谐波}。描述波在空间传播的几何概念如下：
+\begin{itemize}
+  \item \textbf{同相面（波面）}：同一时刻介质中振动相位相同的各点所组成的曲面。
+  \item \textbf{波前（波阵面）}：同一时刻处于最前方的波面，即波刚刚传到的各点组成的面。
+  \item \textbf{波线（波射线）}：表示波的传播方向的曲线。在各向同性的均匀介质中，波线处处与波面垂直。
+\end{itemize}
+按波面的几何形状，常见波形分为\textbf{平面波}（波面为一族平行平面）和\textbf{球面波}（波面为一系列同心球面）。本章主要讨论\textbf{平面简谐波}。
+\end{definition}
+
+\subsection{波长、周期、频率与波速}
+\begin{definition}[波的四个基本特征量]
+设一平面简谐波以波速 $u$ 在均匀介质中传播：
+\begin{enumerate}
+  \item \textbf{周期 $T$}：波传播一个波长距离所用的时间，也等于介质中任一质点完成一次全振动所需的时间。
+  \item \textbf{频率 $\nu$}：单位时间内通过观察点的完整波数目，即周期的倒数：
+  \[
+    \nu = \frac{1}{T} = \frac{\omega}{2\pi},
+  \]
+  其中 $\omega = 2\pi\nu = \frac{2\pi}{T}$ 为角频率。
+  \item \textbf{波长 $\lambda$}：波在一个周期内传播的距离，即同一条波线上相位差为 $2\pi$ 的两相邻质点间的距离（两个相邻同相点之间的距离）。
+  \item \textbf{波速 $u$}（相速度）：单位时间内波的某一相位（如波峰）在介质中向前传播的距离。
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[波动特征量的关系与决定因素]
+波速 $u$、波长 $\lambda$、周期 $T$ 与频率 $\nu$ 满足关系：
+\[
+  \lambda = uT,\qquad \nu = \frac{1}{T},\qquad u = \lambda\nu.
+\]
+波动传播具有以下两条核心规律：
+\begin{enumerate}
+  \item \textbf{状态依次滞后}：沿波的传播方向，相距为 $\Delta x$ 的两点，下游质点的振动状态比上游质点滞后时间 $\Delta t = \frac{\Delta x}{u}$，相位落后
+  \[
+    |\Delta\varphi| = \frac{2\pi}{T}\Delta t = \frac{2\pi}{\lambda}\Delta x.
+  \]
+  \item \textbf{物理决定因素}：在无色散弹性介质中，波速 $u$ 只取决于\textbf{介质}的性质，与波源无关；当波源相对介质静止时，介质中波的频率 $\nu$ 和周期 $T$ 只取决于\textbf{波源}，与介质无关（若波源相对介质运动，介质中波的频率将发生多普勒频移，见第 7 节）；波长 $\lambda = u/\nu$ 同时与\textbf{波源和介质}有关。
+\end{enumerate}
+\end{proposition}
+
+\begin{example}[课件例 1，p.254]
+一个平面简谐波沿 $x$ 轴正方向传播，波速 $u = 100\,\mathrm{m/s}$。已知 $t=0$ 时的波形曲线在 $x=0$ 处达到正向最大值 $y = 0.2\,\mathrm{m}$，依次经过零点 $x=0.2\,\mathrm{m}$、波谷（$x=0.4\,\mathrm{m}, y=-0.2\,\mathrm{m}$）、零点 $x=0.6\,\mathrm{m}$、波峰（$x=0.8\,\mathrm{m}, y=0.2\,\mathrm{m}$）与零点 $x=1.0\,\mathrm{m}$。求该波的波长 $\lambda$、振幅 $A$ 和频率 $\nu$。
+\end{example}
+\begin{proof}[解]
+由 $t=0$ 时刻的波形曲线直接读出：
+\begin{itemize}
+  \item 质点偏离平衡位置的最大位移即振幅：$A = 0.2\,\mathrm{m}$；
+  \item 相邻两波峰（$x=0$ 与 $x=0.8\,\mathrm{m}$）或相邻两同相零点（$x=0.2\,\mathrm{m}$ 与 $x=1.0\,\mathrm{m}$）之间的距离即波长：$\lambda = 0.8\,\mathrm{m}$；
+  \item 由 $u = \lambda\nu$ 得频率：
+  \[
+    \nu = \frac{u}{\lambda} = \frac{100}{0.8} = 125\,\mathrm{Hz}.
+  \]
+\end{itemize}
+\end{proof}
+
+\begin{example}[课件例 2，p.255]
+某时刻绳上横波形成一个完整正弦波形，从左至右依次标记九个质点：$A$（左端平衡位置）、$B$（上升段）、$C$（波峰）、$D$（下降段）、$E$（中部平衡位置）、$F$（下降段）、$G$（波谷）、$H$（上升段）、$I$（右端平衡位置）。已知该波沿水平方向\textbf{向左}传播，判断此时刻各质点的运动方向，并说明经过 $\frac{1}{4}$ 周期后的波形位置。
+\end{example}
+\begin{proof}[解]
+使用\textbf{波形微移法}：因波向左传播，将当前波形曲线整体向左微移一小段距离，对比微移前后同一横坐标处纵坐标的增减，即可判断各质点此刻的瞬时速度方向：
+\begin{itemize}
+  \item $A, B, H, I$ 位于波形的“上升沿”（右侧质点纵坐标高于该点），波向左传时右侧更高的位置将移至该处，故 $A, B, H, I$ 此刻均\textbf{向上}运动；
+  \item $D, E, F$ 位于波形的“下降沿”（右侧质点纵坐标低于该点），故 $D, E, F$ 此刻均\textbf{向下}运动；
+  \item $C$ 处于波峰、$G$ 处于波谷，此刻瞬时速度均\textbf{为零}（即将分别向下、向上折返）。
+\end{itemize}
+经过 $\frac{T}{4}$ 时间，波形整体向左平移 $\frac{\lambda}{4}$：原来在平衡位置向上运动的 $A, I$ 到达波峰，原来向下运动的 $E$ 到达波谷，$C$ 与 $G$ 回到平衡位置，$B, H$ 位于平衡位置上方（分别向下、向上运动），$D, F$ 位于平衡位置下方（分别向下、向上运动）。
+\end{proof}
+
+\section{平面简谐波的波动方程}
+\subsection{波函数的建立与等价形式}
+描述波线上任意位置 $x$ 处质点在任意时刻 $t$ 的位移 $y(x,t)$ 的函数称为\textbf{波函数}（也称平面简谐波的波动方程）。
+
+\begin{theorem}[平面简谐波的波函数]
+设平面简谐波沿 $x$ 轴\textbf{正方向}以波速 $u$ 传播，坐标原点 $O$（$x=0$）处的振动方程为
+\[
+  y_O(t) = A\cos(\omega t + \varphi).
+\]
+由于任意 $x$ 处质点的振动状态比原点 $O$ 滞后时间 $\Delta t = \frac{x}{u}$，即 $x$ 处在时刻 $t$ 的位移等于原点 $O$ 在时刻 $t - \frac{x}{u}$ 的位移，故该波的波函数为
+\[
+  y(x,t) = A\cos\!\left[\omega\!\left(t - \frac{x}{u}\right) + \varphi\right].
+\]
+利用 $\frac{\omega}{u} = \frac{2\pi}{uT} = \frac{2\pi}{\lambda}$、$\omega = \frac{2\pi}{T}$ 及\textbf{角波数} $k = \frac{2\pi}{\lambda}$（数值上等于 $2\pi$ 长度内包含的完整波数目），上述波函数可等价地改写为以下四种常用形式：
+\begin{align*}
+  y(x,t) &= A\cos\!\left[\omega\!\left(t - \frac{x}{u}\right) + \varphi\right] \\
+         &= A\cos\!\left(\omega t - \frac{2\pi}{\lambda}x + \varphi\right) \\
+         &= A\cos\!\left[2\pi\!\left(\frac{t}{T} - \frac{x}{\lambda}\right) + \varphi\right] \\
+         &= A\cos(\omega t - kx + \varphi).
+\end{align*}
+\end{theorem}
+
+\begin{proposition}[一般前提下的波函数写法]
+\begin{enumerate}
+  \item \textbf{沿 $x$ 轴负方向传播}：若 $y|_{x=0} = A\cos(\omega t + \varphi)$，则 $x>0$ 处的质点比原点超前 $\frac{x}{u}$，$x<0$ 处的质点比原点滞后 $\frac{|x|}{u} = -\frac{x}{u}$，两种情形统一将 $t$ 替换为 $t + \frac{x}{u}$：
+  \[
+    y(x,t) = A\cos\!\left[\omega\!\left(t + \frac{x}{u}\right) + \varphi\right] = A\cos(\omega t + kx + \varphi).
+  \]
+  \item \textbf{已知参考点 $x_a$ 的振动方程}：设 $x = x_a$ 处的振动方程为 $y_a(t) = A\cos(\omega t + \varphi)$，则：
+  \begin{itemize}
+    \item 沿 $x$ 轴正方向传播时，任意点 $x$ 相对 $x_a$ 滞后 $\Delta t = \frac{x - x_a}{u}$，故
+    \[
+      y(x,t) = A\cos\!\left[\omega\!\left(t - \frac{x - x_a}{u}\right) + \varphi\right] = A\cos\!\left[\omega t - \frac{2\pi(x - x_a)}{\lambda} + \varphi\right];
+    \]
+    \item 沿 $x$ 轴负方向传播时，将减号改为加号：
+    \[
+      y(x,t) = A\cos\!\left[\omega\!\left(t + \frac{x - x_a}{u}\right) + \varphi\right] = A\cos\!\left[\omega t + \frac{2\pi(x - x_a)}{\lambda} + \varphi\right].
+    \]
+  \end{itemize}
+\end{enumerate}
+\end{proposition}
+
+\noindent\textbf{注（区分波速与质点振动速度）：}波速 $u$ 是恒定传播速度（由介质决定）；而位置 $x$ 处质点的振动速度和加速度是对时间 $t$ 的偏导数：
+\[
+  v_y(x,t) = \frac{\partial y}{\partial t} = -A\omega\sin\!\left[\omega\!\left(t \mp \frac{x}{u}\right) + \varphi\right],\qquad
+  a_y(x,t) = \frac{\partial^2 y}{\partial t^2} = -\omega^2 y(x,t).
+\]
+
+\subsection{由波形图与参考点条件写波函数}
+实际问题中常给出某时刻的波形曲线或某参考点的振动方程，求解波函数可遵循三步法：
+\begin{enumerate}
+  \item 从波形图或已知条件读出振幅 $A$、波长 $\lambda$、周期 $T$（或角频率 $\omega$）及传播方向；
+  \item 选定参考点（通常取 $x=0$），由该时刻的纵坐标 $y_0$ 及波形微移法判定的速度方向 $v_0$，结合 $y_0 = A\cos\varphi_0$ 与 $v_0 = -A\omega\sin\varphi_0$ 唯一确定初相 $\varphi_0 \in (-\pi, \pi]$，写出该参考点的振动方程；
+  \item 根据传播方向（沿 $x$ 正向取减、沿 $x$ 负向取加）推广为任意点 $x$ 的波函数，并代回原波形图检验边界点与斜率符号。
+\end{enumerate}
+
+\begin{example}[课件例 3，p.259–260]
+一条长线用水平力张紧，其上产生一列简谐横波\textbf{向左}传播，波速 $u = 20\,\mathrm{m/s}$。已知 $t=0$ 时刻的波形曲线满足：$x=0$ 处 $y=0$，$x=0.1\,\mathrm{m}$ 处为波峰 $y = 4.0\times 10^{-2}\,\mathrm{m}$，$x=0.2\,\mathrm{m}$ 处 $y=0$，$x=0.3\,\mathrm{m}$ 处为波谷 $y = -4.0\times 10^{-2}\,\mathrm{m}$。求：
+\begin{enumerate}
+  \item 波的振幅、波长和周期；
+  \item 波函数；
+  \item 质点振动速度表达式。
+\end{enumerate}
+\end{example}
+\begin{proof}[解]
+(1) 由 $t=0$ 时的波形图直接得振幅 $A = 4.0\times 10^{-2}\,\mathrm{m}$。从 $x=0.1\,\mathrm{m}$（波峰）到 $x=0.3\,\mathrm{m}$（波谷）为半个波长，故 $\lambda = 0.4\,\mathrm{m}$，周期为
+\[
+  T = \frac{\lambda}{u} = \frac{0.4}{20} = \frac{1}{50}\,\mathrm{s} = 0.02\,\mathrm{s}.
+\]
+
+(2) 考察原点 $O$（$x=0$）在 $t=0$ 时的运动状态：$y_0(0) = 0$；因波形在 $x=0$ 处向右上升且波向左传播，由波形微移法知原点质点此刻向上运动，即 $v_0(0) > 0$。设 $y_0(t) = A\cos\left(\frac{2\pi}{T}t + \varphi_0\right)$，则
+\[
+  \begin{cases}
+    y_0(0) = A\cos\varphi_0 = 0,\\
+    v_0(0) = -\dfrac{2\pi}{T}A\sin\varphi_0 > 0 \implies \sin\varphi_0 < 0,
+  \end{cases}
+  \implies \varphi_0 = -\frac{\pi}{2}.
+\]
+因此原点振动方程为 $y_0(t) = A\cos\!\left(\frac{2\pi}{T}t - \frac{\pi}{2}\right)$。由于波沿 $x$ 轴负方向传播，波函数为
+\[
+  y(x,t) = A\cos\!\left(\frac{2\pi}{T}t + \frac{2\pi}{\lambda}x - \frac{\pi}{2}\right).
+\]
+代入 $\frac{2\pi}{T} = 100\pi\,\mathrm{rad/s}$、$\frac{2\pi}{\lambda} = 5\pi\,\mathrm{rad/m}$ 和 $A = 4.0\times 10^{-2}\,\mathrm{m}$，得
+\[
+  y(x,t) = 4.0\times 10^{-2}\cos\!\left(100\pi t + 5\pi x - \frac{\pi}{2}\right)\quad (\mathrm{SI}).
+\]
+
+(3) 位于 $x$ 处的介质质点振动速度为
+\begin{align*}
+  v_y(x,t) = \frac{\partial y}{\partial t}
+  &= -4.0\times 10^{-2}\times 100\pi \sin\!\left(100\pi t + 5\pi x - \frac{\pi}{2}\right) \\
+  &= 4\pi\cos(100\pi t + 5\pi x) \approx 12.6\cos(100\pi t + 5\pi x)\quad (\mathrm{m/s}).
+\end{align*}
+\end{proof}
+
+\begin{example}[课件例 4，p.261]
+一平面简谐波在介质中以速度 $u = 20\,\mathrm{m/s}$ 沿 $x$ 轴负方向传播，已知 $A$ 点的振动方程为 $y_A = 3\cos(4\pi t)$（SI）。点 $B$ 位于 $A$ 点左侧 $5\,\mathrm{m}$ 处。求：
+\begin{enumerate}
+  \item 以 $A$ 点为坐标原点写出波动方程；
+  \item 以 $B$ 点为坐标原点写出波动方程。
+\end{enumerate}
+\end{example}
+\begin{proof}[解]
+(1) 以 $A$ 为原点，因波沿 $x$ 轴负方向传播，将 $t$ 替换为 $t + \frac{x}{u}$：
+\[
+  y(x,t) = 3\cos\!\left[4\pi\!\left(t + \frac{x}{20}\right)\right]\quad (\mathrm{SI}).
+\]
+
+(2) 以 $B$ 为原点且保持 $x$ 轴正方向向右，则 $A$ 点坐标为 $x_A = +5\,\mathrm{m}$。沿 $x$ 轴负方向传播时将 $x$ 换为 $x - x_A = x - 5$：
+\[
+  y(x,t) = 3\cos\!\left[4\pi\!\left(t + \frac{x - 5}{20}\right)\right] = 3\cos\!\left[4\pi\!\left(t + \frac{x}{20}\right) - \pi\right]\quad (\mathrm{SI}).
+\]
+（检验：波向左传先经 $A$ 后经 $B$，$B$ 点相位比 $A$ 落后 $\Delta\varphi = \omega\frac{5}{20} = \pi$，代入 $x=0$ 得 $y_B = 3\cos(4\pi t - \pi)$，结果无误。）
+\end{proof}
+
+\begin{example}[课件例 5，p.262]
+一平面简谐波沿 $x$ 轴正方向传播，振幅为 $A$，频率为 $\nu$，波速为 $u$。已知在 $t = t'$ 时刻的波形曲线呈正弦形状，即 $x=0$ 处 $y=0$ 且向右先上升后下降。求：(1) $x=0$ 处质点的振动方程；(2) 该波的波动方程。
+\end{example}
+\begin{proof}[解]
+(1) 设 $x=0$ 处质点的振动方程为 $y_0(t) = A\cos[2\pi\nu(t - t') + \varphi]$。在 $t = t'$ 时刻，$x=0$ 处 $y_0(t') = 0$；因波形在 $x=0$ 处向右上升且波沿 $x$ 轴正方向传播，由波形微移法知该质点此时向下运动，即 $v_0(t') < 0$。故
+\[
+  \begin{cases}
+    A\cos\varphi = 0,\\
+    -2\pi\nu A\sin\varphi < 0 \implies \sin\varphi > 0,
+  \end{cases}
+  \implies \varphi = \frac{\pi}{2}.
+\]
+因此 $x=0$ 处的振动方程为
+\[
+  y_0(t) = A\cos\!\left[2\pi\nu(t - t') + \frac{\pi}{2}\right] = A\cos\!\left(2\pi\nu t - 2\pi\nu t' + \frac{\pi}{2}\right).
+\]
+
+(2) 波沿 $x$ 轴正方向传播，将 $t$ 替换为 $t - \frac{x}{u}$，得波动方程：
+\[
+  y(x,t) = A\cos\!\left[2\pi\nu\!\left(t - t' - \frac{x}{u}\right) + \frac{\pi}{2}\right].
+\]
+（检验：$t=t'$ 时 $y(x,t') = A\cos\!\left(-\frac{2\pi\nu}{u}x + \frac{\pi}{2}\right) = A\sin\!\left(\frac{2\pi}{\lambda}x\right)$，与给定波形完全一致。）
+\end{proof}
+
+\begin{example}[课件例 6，p.263]
+一列沿 $x$ 轴正方向传播的平面简谐波在 $t=0$ 时刻的波形满足：原点 $x=0$ 处 $y_O = \frac{A}{\sqrt{2}}$ 且波形向右上升；越过一个波峰后，在 $x = 12\,\mathrm{m}$ 处的 $P$ 点首次下降至 $y_P = 0$。求该波的波长 $\lambda$。
+\end{example}
+\begin{proof}[解]
+波沿 $x$ 轴正方向传播，考察 $t=0$ 时刻 $O$ 点与 $P$ 点的振动状态及相位：
+\begin{itemize}
+  \item 在 $O$ 点（$x=0$）：$y_O = \frac{A}{\sqrt{2}}$，曲线向右上升，波向右传故 $v_O < 0$，从而 $\cos\varphi_O = \frac{1}{\sqrt{2}}$、$\sin\varphi_O > 0$，得 $\varphi_O = \frac{\pi}{4}$；
+  \item 在 $P$ 点（$x=12\,\mathrm{m}$）：$y_P = 0$，曲线向右下降，波向右传故 $v_P > 0$，从而 $\cos\varphi_P = 0$、$\sin\varphi_P < 0$，得 $\varphi_P = -\frac{\pi}{2}$。
+\end{itemize}
+因为 $O$ 到 $P$ 之间不足一个波长，且下游 $P$ 点相位落后于 $O$ 点，故两点的相位差为
+\[
+  \Delta\varphi = \varphi_P - \varphi_O = -\frac{\pi}{2} - \frac{\pi}{4} = -\frac{3\pi}{4}.
+\]
+又沿 $x$ 轴正向传播时 $\Delta\varphi = -\frac{2\pi}{\lambda}\Delta x$，由此解得
+\[
+  \lambda = -\frac{2\pi}{\Delta\varphi}\Delta x = -\frac{2\pi}{-3\pi/4}\times 12 = 32\,\mathrm{m}.
+\]
+\end{proof}
+
+\subsection{动力学波动方程与弹性介质中的波速}
+对平面简谐波函数 $y(x,t) = A\cos\!\left[\omega\!\left(t - \frac{x}{u}\right) + \varphi_0\right]$ 分别求关于 $t$ 和 $x$ 的二阶偏导数：
+\[
+  \frac{\partial^2 y}{\partial t^2} = -\omega^2 A\cos\!\left[\omega\!\left(t - \frac{x}{u}\right) + \varphi_0\right],\qquad
+  \frac{\partial^2 y}{\partial x^2} = -\frac{\omega^2}{u^2}A\cos\!\left[\omega\!\left(t - \frac{x}{u}\right) + \varphi_0\right].
+\]
+比较两式即得一维\textbf{动力学波动方程}（经典波动偏微分方程）：
+\[
+  \frac{\partial^2 y}{\partial x^2} = \frac{1}{u^2}\frac{\partial^2 y}{\partial t^2}.
+\]
+
+在弹性限度内，长为 $l$、截面积为 $S$ 的弹性棒受拉力 $F$ 产生伸长量 $\Delta l$ 时，遵循\textbf{胡克定律}：
+\[
+  \frac{F}{S} = E\frac{\Delta l}{l}\qquad\text{（应力 $=$ 杨氏模量 $E \times$ 应变）},
+\]
+等效劲度系数 $k = \frac{ES}{l}$。材料发生线应变时的总弹性势能与\textbf{弹性势能密度}（单位体积内的弹性势能）分别为
+\[
+  W_p = \frac{1}{2}k(\Delta l)^2 = \frac{1}{2}ESl\!\left(\frac{\Delta l}{l}\right)^2,\qquad
+  w_p = \frac{W_p}{Sl} = \frac{1}{2}E\!\left(\frac{\Delta l}{l}\right)^2.
+\]
+
+\begin{theorem}[拉紧细弦的横波波速与固体棒的纵波波速]
+\begin{enumerate}
+  \item 在张力为 $F$、质量线密度为 $\rho_l$ 的拉紧绳索或细线中，横波波速为
+  \[
+    u = \sqrt{\frac{F}{\rho_l}}.
+  \]
+  \item 在杨氏模量为 $E$、体密度为 $\rho$ 的固体细棒中，纵波波速为
+  \[
+    u = \sqrt{\frac{E}{\rho}}.
+  \]
+\end{enumerate}
+一般地，弹性介质的弹性模量越大，波速越大；介质密度越大，波速越小。
+\end{theorem}
+
+\begin{proof}[细弦横波波速的牛顿定律证明]
+考察在张力 $F$ 作用下张紧的无限长均匀细弦，取水平投影长度为 $\Delta x$ 的一段微元 $ab$（质量 $\Delta m = \rho_l\Delta x$）。在小振幅扰动下，弦内张力大小近似不变（$|F_a| = |F_b| = F$），切线倾角 $\theta_a, \theta_b$ 很小，满足 $\sin\theta \approx \tan\theta = \frac{\partial y}{\partial x}$。微元所受竖直方向合力为
+\[
+  \sum F_y = F\sin\theta_b - F\sin\theta_a \approx F\!\left[\left(\frac{\partial y}{\partial x}\right)_b - \left(\frac{\partial y}{\partial x}\right)_a\right] = F\frac{\partial^2 y}{\partial x^2}\Delta x.
+\]
+另一方面，由牛顿第二定律，$\sum F_y = (\Delta m)a_y = \rho_l\Delta x\frac{\partial^2 y}{\partial t^2}$。联立两式并消去 $\Delta x$，得
+\[
+  \frac{\partial^2 y}{\partial x^2} = \frac{\rho_l}{F}\frac{\partial^2 y}{\partial t^2}.
+\]
+与一维动力学波动方程 $\frac{\partial^2 y}{\partial x^2} = \frac{1}{u^2}\frac{\partial^2 y}{\partial t^2}$ 对比，即得 $\frac{1}{u^2} = \frac{\rho_l}{F}$，故 $u = \sqrt{\frac{F}{\rho_l}}$。
+\end{proof}
+
+\section{波的能量与波的强度}
+\subsection{行波的能量与能量密度}
+设密度为 $\rho$ 的均匀弹性介质中有一列平面简谐行波 $y(x,t) = A\cos\!\left[\omega\!\left(t - \frac{x}{u}\right)\right]$。下面以固体细棒中的弹性\textbf{纵波}为例推导能量密度（对拉紧的细弦横波，微元长度 $\dd x$ 的线弹性势能为 $\dd W_p = \frac{1}{2}F\left(\frac{\partial y}{\partial x}\right)^2\dd x$，代入 $F = \rho_l u^2$ 同样得到 $\dd W_p = \dd W_k = \frac{1}{2}\rho_l\,\dd x\,A^2\omega^2\sin^2\!\left[\omega\!\left(t - \frac{x}{u}\right)\right]$，故行波动能与势能同相相等的结论普适）。考察固体棒中体积元 $\dd V$，其质量为 $\dd m = \rho\,\dd V$。
+
+\begin{enumerate}
+  \item \textbf{体积元的动能}：质点振动速度 $v = \frac{\partial y}{\partial t} = -A\omega\sin\!\left[\omega\!\left(t - \frac{x}{u}\right)\right]$，故动能为
+  \[
+    \dd W_k = \frac{1}{2}\,\dd m\,v^2 = \frac{1}{2}\rho\,\dd V\,A^2\omega^2\sin^2\!\left[\omega\!\left(t - \frac{x}{u}\right)\right].
+  \]
+  \item \textbf{体积元的势能}：固体棒纵波微元的相对纵向伸长（轴向应变）为 $\frac{\partial y}{\partial x} = \frac{A\omega}{u}\sin\!\left[\omega\!\left(t - \frac{x}{u}\right)\right]$。由胡克定律与纵波波速关系 $E = \rho u^2$，弹性势能为
+  \begin{align*}
+    \dd W_p = \frac{1}{2}E\!\left(\frac{\partial y}{\partial x}\right)^2\dd V
+    &= \frac{1}{2}(\rho u^2)\frac{A^2\omega^2}{u^2}\sin^2\!\left[\omega\!\left(t - \frac{x}{u}\right)\right]\dd V \\
+    &= \frac{1}{2}\rho\,\dd V\,A^2\omega^2\sin^2\!\left[\omega\!\left(t - \frac{x}{u}\right)\right].
+  \end{align*}
+\end{enumerate}
+
+由此得到行波能量的核心特征：
+\begin{proposition}[行波的能量特征与能量密度]
+\begin{enumerate}
+  \item \textbf{动能与势能同相且相等}：在平面简谐行波传播过程中，任一体积元任意时刻均有
+  \[
+    \dd W_k = \dd W_p.
+  \]
+  这与孤立弹簧振子（动能大则势能小、总机械能守恒）有本质区别：波动中势能取决于相邻质点的\textbf{相对位移}（斜率 $\frac{\partial y}{\partial x}$），而非绝对位移 $y$。当质点位于波峰或波谷时，$v=0$ 且 $\frac{\partial y}{\partial x}=0$，动能与势能同时为零；当质点通过平衡位置时，$|v|$ 与 $\left|\frac{\partial y}{\partial x}\right|$ 同时最大，动能与势能同时达到最大。
+  \item \textbf{体积元总机械能与能量传播}：
+  \[
+    \dd W = \dd W_k + \dd W_p = 2\,\dd W_k = \rho\,\dd V\,A^2\omega^2\sin^2\!\left[\omega\!\left(t - \frac{x}{u}\right)\right].
+  \]
+  体积元的总机械能随时空作周期性变化（不守恒），不断从上游吸收能量并向下游放出能量，这正是波动传递能量的体现。
+  \item \textbf{能量密度与平均能量密度}：单位体积介质内的波能量称为\textbf{能量密度} $w$：
+  \[
+    w = \frac{\dd W}{\dd V} = \rho A^2\omega^2\sin^2\!\left[\omega\!\left(t - \frac{x}{u}\right)\right].
+  \]
+  在一个周期 $T$（或一个波长 $\lambda$）内取平均，利用 $\frac{1}{T}\int_0^T \sin^2\!\left[\omega\!\left(t-\frac{x}{u}\right)\right]\dd t = \frac{1}{2}$，得\textbf{平均能量密度}：
+  \[
+    \bar{w} = \frac{1}{T}\int_0^T w\,\dd t = \frac{1}{2}\rho A^2\omega^2\qquad (\text{单位：}\mathrm{J/m^3}).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\subsection{能流与波的强度}
+\begin{definition}[能流、平均能流与波的强度]
+设平面简谐波以波速 $u$ 垂直穿过面积为 $S$ 的截面：
+\begin{enumerate}
+  \item \textbf{能流（功率）$P$}：单位时间内垂直通过面积 $S$ 的能量。在 $\dd t$ 时间内，柱体体积 $uS\,\dd t$ 内的能量全部穿过该截面，故
+  \[
+    P = wuS\qquad (\text{单位：}\mathrm{W}).
+  \]
+  \item \textbf{平均能流 $\bar{P}$}：能流在一个周期内的平均值：
+  \[
+    \bar{P} = \bar{w}uS = \frac{1}{2}\rho A^2\omega^2 uS.
+  \]
+  \item \textbf{波的强度（平均能流密度）$I$}：单位时间内垂直通过单位面积的平均能流：
+  \[
+    I = \frac{\bar{P}}{S} = \bar{w}u = \frac{1}{2}\rho A^2\omega^2 u\qquad (\text{单位：}\mathrm{W/m^2}).
+  \]
+\end{enumerate}
+\end{definition}
+
+\noindent\textbf{注：}波强 $I$ 与振幅的平方 $A^2$ 成正比（$I \propto A^2$）。在无吸收的各向同性介质中，点波源发出的球面波通过半径为 $r$ 的球面的平均能流 $\bar{P} = 4\pi r^2 I$ 守恒，因此球面波强度满足 $I \propto \frac{1}{r^2}$，振幅满足 $A \propto \frac{1}{r}$。
+
+\begin{example}[课件例 7，p.276]
+用聚焦超声波的方法，可以在水中产生强度高达 $I = 120\,\mathrm{kW/cm^2}$ 的超声波。设波源作简谐振动，频率 $\nu = 500\,\mathrm{kHz}$，水的密度 $\rho = 10^3\,\mathrm{kg/m^3}$，水中声速 $u = 1500\,\mathrm{m/s}$。求此时液体质点振动的振幅 $A$。
+\end{example}
+\begin{proof}[解]
+先统一化为国际单位制：$I = 120\,\mathrm{kW/cm^2} = \frac{120\times 10^3\,\mathrm{W}}{10^{-4}\,\mathrm{m^2}} = 1.2\times 10^9\,\mathrm{W/m^2}$，$\nu = 500\times 10^3\,\mathrm{Hz}$。由波强公式 $I = \frac{1}{2}\rho\omega^2 A^2 u$ 解出振幅：
+\begin{align*}
+  A = \frac{1}{\omega}\sqrt{\frac{2I}{\rho u}}
+  &= \frac{1}{2\pi\nu}\sqrt{\frac{2I}{\rho u}} \\
+  &= \frac{1}{2\pi\times 500\times 10^3}\sqrt{\frac{2\times 1.2\times 10^9}{10^3\times 1500}} \\
+  &= \frac{40}{\pi\times 10^6} \approx 1.27\times 10^{-5}\,\mathrm{m}.
+\end{align*}
+可见即使在极高声强下，水中声振动的宏观振幅也极小（约 $12.7\,\mu\mathrm{m}$），但仍远大于水分子间距（约 $10^{-10}\,\mathrm{m}$）。
+\end{proof}
+
+\section{惠更斯原理与波的衍射}
+\begin{theorem}[惠更斯原理]
+介质中波动所到达的每一点，都可以看作发射次级球面子波的新波源；在后一时刻，这些子波波面的\textbf{包迹面}就是新的波阵面。
+\end{theorem}
+
+根据惠更斯原理，由 $t$ 时刻已知的波阵面，以波面上各点为球心、以 $u\Delta t$ 为半径作球面子波，其共同切面（包迹）便确定了 $t + \Delta t$ 时刻的波阵面：平面波的波阵面推进后仍为平行平面，球面波的波阵面推进后仍为同心球面。
+
+\textbf{波的衍射解释：}当平面波遇到障碍物（或狭缝）时，波阵面在障碍物边缘处被截断；根据惠更斯原理，到达障碍物边缘的介质质点成为新的子波波源，所发出的球面子波会传播到障碍物后方的几何阴影区域内，使波阵面发生弯曲，这就是\textbf{波的衍射}现象。此外，波在两种介质交界面处的反射定律与折射定律亦可由惠更斯原理通过作图导出。
+
+\section{波的叠加原理与波的干涉}
+\subsection{波的叠加原理}
+\begin{theorem}[波的叠加原理 / 独立性原理]
+在线性介质（或小振幅线性近似，满足线性波动方程）中，当几列波同时传播并相遇时：
+\begin{enumerate}
+  \item \textbf{独立传播}：每列波都保持各自的振幅、频率、波长、波速和波形独立传播，互不干扰；
+  \item \textbf{矢量叠加}：在相遇区域内，任一质点的合位移等于各列波单独传播到该点时所引起的位移的矢量和。
+\end{enumerate}
+\end{theorem}
+
+例如，沿相反方向传播的一个矩形脉冲波与一个三角形脉冲波相遇时，重叠区域的合成波形逐点等于两脉冲纵坐标之和；两者完全穿过后各自恢复原有形状继续传播。
+
+\subsection{波的干涉}
+\begin{definition}[干涉现象与相干条件]
+当两列（或多列）波在空间叠加时，合振动的振幅 $A$（及波强 $I$）在空间形成稳定分布——某些点振动始终加强、某些点振动始终减弱的现象，称为\textbf{波的干涉}。产生稳定干涉必须满足\textbf{相干条件}：
+\begin{enumerate}
+  \item 频率相同（$\omega_1 = \omega_2$）；
+  \item 振动方向相同（更一般地，振动方向不相互正交；夹角为 $\psi$ 时干涉交叉项含 $\cos\psi$，本课程重点讨论同方向情形）；
+  \item 相位差恒定。
+\end{enumerate}
+满足相干条件的波称为\textbf{相干波}，产生相干波的波源称为\textbf{相干波源}。
+\end{definition}
+
+\begin{theorem}[双源干涉规律]
+设两相干波源 $S_1, S_2$ 的振动方程分别为
+\[
+  y_{01} = A_{10}\cos(\omega t + \varphi_1),\qquad y_{02} = A_{20}\cos(\omega t + \varphi_2).
+\]
+两列波传到距它们分别为 $r_1, r_2$ 的同一点 $P$ 时，引起的分振动分别为
+\[
+  y_1 = A_1\cos\!\left(\omega t - 2\pi\frac{r_1}{\lambda} + \varphi_1\right),\qquad
+  y_2 = A_2\cos\!\left(\omega t - 2\pi\frac{r_2}{\lambda} + \varphi_2\right).
+\]
+则 $P$ 点的合振动为 $y = y_1 + y_2 = A\cos(\omega t + \varphi)$，其合振幅 $A$ 满足
+\[
+  A^2 = A_1^2 + A_2^2 + 2A_1 A_2\cos\Delta\varphi.
+\]
+当以与振幅平方成正比的标量波强（例如两列同向或近同向传播行波的能流密度，满足 $I \propto A^2$）度量干涉强弱时，有
+\[
+  I = I_1 + I_2 + 2\sqrt{I_1 I_2}\cos\Delta\varphi.
+\]
+（注：对于两列相向传播的行波叠加形成驻波的情形，波腹处虽有 $A_{\max}^2 = 4A_1^2$，但两列波的定向能流相反抵消，净平均能流密度为零，不可将上式 $I$ 误解为驻波的净定向能流。）
+其中两列波在 $P$ 点的\textbf{相位差}为
+\[
+  \Delta\varphi = \left(\varphi_2 - 2\pi\frac{r_2}{\lambda}\right) - \left(\varphi_1 - 2\pi\frac{r_1}{\lambda}\right)
+  = (\varphi_2 - \varphi_1) - 2\pi\frac{r_2 - r_1}{\lambda}.
+\]
+\end{theorem}
+
+\begin{proposition}[干涉相长与相消条件]
+记 $k = 0, 1, 2, \dots$，由 $\cos\Delta\varphi$ 的极值立得：
+\begin{enumerate}
+  \item \textbf{干涉相长}（加强）：当
+  \[
+    \Delta\varphi = (\varphi_2 - \varphi_1) - 2\pi\frac{r_2 - r_1}{\lambda} = \pm 2k\pi
+  \]
+  时，$\cos\Delta\varphi = 1$，合振幅与合波强取最大值：
+  \[
+    A_{\max} = A_1 + A_2,\qquad I_{\max} = I_1 + I_2 + 2\sqrt{I_1 I_2} = \left(\sqrt{I_1} + \sqrt{I_2}\right)^2.
+  \]
+  \item \textbf{干涉相消}（减弱）：当
+  \[
+    \Delta\varphi = (\varphi_2 - \varphi_1) - 2\pi\frac{r_2 - r_1}{\lambda} = \pm(2k+1)\pi
+  \]
+  时，$\cos\Delta\varphi = -1$，合振幅与合波强取最小值：
+  \[
+    A_{\min} = |A_1 - A_2|,\qquad I_{\min} = I_1 + I_2 - 2\sqrt{I_1 I_2} = \left(\sqrt{I_1} - \sqrt{I_2}\right)^2.
+  \]
+  \item \textbf{波程差判据（同相波源特例）}：当两波源初相相同（$\varphi_1 = \varphi_2$）时，定义\textbf{波程差} $\delta = r_2 - r_1$，上述条件简化为：
+  \[
+    \delta = r_2 - r_1 =
+    \begin{cases}
+      \pm k\lambda & \text{（相长干涉）},\\
+      \pm(2k+1)\dfrac{\lambda}{2} & \text{（相消干涉）},
+    \end{cases}
+    \qquad k = 0, 1, 2, \dots
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{example}[课件例 8，p.330]
+两同位相相干波源 $S_1, S_2$ 相距为 $L$，$P$ 点位于线段 $S_1 S_2$ 之间且距 $S_1$ 为 $r$（$0\le r\le L$）。波源 $S_1, S_2$ 在 $P$ 点引起的分振动振幅分别为 $A_1, A_2$，两波波长均为 $\lambda$，求 $P$ 点的合振幅 $A$。
+\end{example}
+\begin{proof}[解]
+依题意，$S_1, S_2$ 同位相即 $\varphi_2 = \varphi_1$，且 $r_1 = r$，$r_2 = L - r$。两波在 $P$ 点的相位差为
+\[
+  \Delta\varphi = -\frac{2\pi}{\lambda}(r_2 - r_1) = -\frac{2\pi}{\lambda}(L - 2r).
+\]
+由合振幅公式及余弦函数的偶性 $\cos(-\alpha) = \cos\alpha$，得
+\[
+  A = \sqrt{A_1^2 + A_2^2 + 2A_1 A_2\cos\Delta\varphi}
+    = \sqrt{A_1^2 + A_2^2 + 2A_1 A_2\cos\!\left(2\pi\frac{L - 2r}{\lambda}\right)}.
+\]
+\end{proof}
+
+\section{驻波与波的反射}
+\subsection{驻波方程与基本特点}
+\begin{definition}[驻波]
+在同一介质中，两列振幅相同、频率相同、振动方向相同的简谐波沿同一直线相向传播并叠加时，形成的波形不随时间向前移动的合成波称为\textbf{驻波}。驻波是波的干涉的一种特殊情形。
+\end{definition}
+
+\begin{theorem}[驻波方程]
+设沿 $x$ 轴正、负方向传播的两列等幅同频简谐波分别为
+\[
+  y_1 = A\cos\!\left(\omega t - \frac{2\pi x}{\lambda} + \varphi_1\right),\qquad
+  y_2 = A\cos\!\left(\omega t + \frac{2\pi x}{\lambda} + \varphi_2\right).
+\]
+应用和差化积公式 $\cos\alpha + \cos\beta = 2\cos\frac{\beta - \alpha}{2}\cos\frac{\alpha + \beta}{2}$，得一般形式的\textbf{驻波方程}：
+\[
+  y = y_1 + y_2 = 2A\cos\!\left(\frac{2\pi x}{\lambda} + \phi_0\right)\cos(\omega t + \varphi_0),
+\]
+其中 $\phi_0 = \frac{\varphi_2 - \varphi_1}{2}$，$\varphi_0 = \frac{\varphi_1 + \varphi_2}{2}$。特别地，当 $\varphi_1 = \varphi_2 = 0$ 时，化为标准形式：
+\[
+  y(x,t) = 2A\cos\!\left(\frac{2\pi x}{\lambda}\right)\cos(\omega t).
+\]
+\end{theorem}
+
+驻波方程是关于位置 $x$ 的因子与关于时间 $t$ 的因子的乘积（不含 $\omega t \mp kx$ 组合），这直接决定了驻波的四大特征（以标准形式 $y = 2A\cos\frac{2\pi x}{\lambda}\cos\omega t$ 为例）：
+\begin{enumerate}
+  \item \textbf{振幅分布与波腹、波节}：各质点以相同频率 $\omega$ 作简谐振动，但振幅随位置变化，$A(x) = \left|2A\cos\frac{2\pi x}{\lambda}\right|$。
+  \begin{itemize}
+    \item \textbf{波腹}（振幅最大 $A(x) = 2A$）：满足 $\left|\cos\frac{2\pi x}{\lambda}\right| = 1$，即
+    \[
+      \frac{2\pi x}{\lambda} = \pm k\pi \implies x = \pm k\frac{\lambda}{2}\qquad (k = 0, 1, 2, \dots).
+    \]
+    \item \textbf{波节}（振幅恒为零 $A(x) = 0$）：满足 $\left|\cos\frac{2\pi x}{\lambda}\right| = 0$，即
+    \[
+      \frac{2\pi x}{\lambda} = \pm\!\left(k + \frac{1}{2}\right)\pi \implies x = \pm\!\left(k + \frac{1}{2}\right)\frac{\lambda}{2} = \pm(2k+1)\frac{\lambda}{4}\qquad (k = 0, 1, 2, \dots).
+    \]
+  \end{itemize}
+  无论初相 $\phi_0$ 取何值，相邻两波腹间距恒为 $\frac{\lambda}{2}$，相邻两波节间距恒为 $\frac{\lambda}{2}$，相邻波腹与波节间距恒为 $\frac{\lambda}{4}$。
+  \item \textbf{相位分布（“同节同相，邻节反相”）}：驻波各点的相位由 $\cos\frac{2\pi x}{\lambda}$ 的正负号决定，每跨越一个波节便变号一次（相位突变 $\pi$）。因此，\textbf{相邻两波节之间的所有质点振动相位相同}（同时达最大位移、同时回到平衡位置）；\textbf{波节两侧的质点振动相位相反}（位移方向和速度方向始终相反）。
+  \item \textbf{能量特征（无定向能量传播）}：
+  \begin{itemize}
+    \item 当各质点同时到达最大位移处时，速度全为零（动能为零），全部能量表现为势能；此时波节处斜率 $\left|\frac{\partial y}{\partial x}\right|$ 最大而波腹处斜率为零，故\textbf{势能集中在波节附近}。
+    \item 当各质点同时回到平衡位置时，各处形变为零（势能为零），全部能量表现为动能；此时波腹处速度最大而波节处速度为零，故\textbf{动能集中在波腹附近}。
+  \end{itemize}
+  可见，驻波的动能与势能并不同相，而是在波腹与波节之间周期性地来回转换；由于两列反向行波的平均能流等大反向，\textbf{驻波没有能量的定向传播}。
+\end{enumerate}
+
+\subsection{波的反射与半波损失}
+当行波传到两种介质的分界面（或绳的端点）时，入射波与反射波叠加往往形成驻波，反射端的相位变化取决于界面性质：
+\begin{proposition}[半波损失]
+\begin{enumerate}
+  \item \textbf{波疏介质 $\to$ 波密介质（及理想固定端）}：波由波疏介质（特性阻抗较小）垂直入射到波密介质（特性阻抗较大）分界面时，反射波在界面处发生 $\pm\pi$ 的相位突变（等价于波程多走或少走了半个波长 $\frac{\lambda}{2}$），称为\textbf{半波损失}。特别地，在理想\textbf{固定端}（波密介质阻抗趋于无穷、无透射，反射振幅等于入射振幅 $A_{\text{反}}=A_{\text{入}}$）处，入射波与反射波完全反相抵消，必然形成\textbf{波节}。（一般有限阻抗界面存在部分透射，$A_{\text{反}} < A_{\text{入}}$，界面处仅为振幅极小点而不完全静止。）
+  \item \textbf{波密介质 $\to$ 波疏介质（及理想自由端）}：波由波密介质入射到波疏介质分界面时，反射波与入射波在界面处相位相同，\textbf{无半波损失}。特别地，在理想\textbf{自由端}（无透射，$A_{\text{反}}=A_{\text{入}}$）处，入射波与反射波同相叠加，必然形成\textbf{波腹}。
+\end{enumerate}
+\end{proposition}
+
+\subsection{两端固定弦的驻波（简正模式）}
+设长为 $L$、张力为 $F$、质量线密度为 $\rho_l$（有时亦记作 $\mu$）的弦两端固定。由于两个端点均为波节，弦长 $L$ 必须是半波长的整数倍：
+\[
+  L = n\frac{\lambda_n}{2} \implies \lambda_n = \frac{2L}{n}\qquad (n = 1, 2, 3, \dots).
+\]
+对应的容许振动频率（\textbf{简正频率}，体现了受限波动的频率量子化）为
+\[
+  \nu_n = \frac{u}{\lambda_n} = n\frac{u}{2L} = \frac{n}{2L}\sqrt{\frac{F}{\rho_l}}\qquad (n = 1, 2, 3, \dots).
+\]
+其中 $n=1$ 对应的最低频率 $\nu_1 = \frac{u}{2L}$ 称为\textbf{基频}；$n=2, 3, \dots$ 分别称为二次、三次……\textbf{谐频}（泛音）。
+
+\begin{example}[课件例 9，p.338]
+一只二胡的“千斤”（上方固定点）与“码子”（下方固定点）之间弦长 $L = 0.3\,\mathrm{m}$，弦的质量线密度 $\rho_l = 3.8\times 10^{-4}\,\mathrm{kg/m}$，张力 $F = 9.4\,\mathrm{N}$。求该弦发声的基频，以及三次谐频振动时所有节点（波节）的位置。
+\end{example}
+\begin{proof}[解]
+由两端固定弦的基频公式得：
+\[
+  \nu_1 = \frac{u}{2L} = \frac{1}{2L}\sqrt{\frac{F}{\rho_l}}
+  = \frac{1}{2\times 0.3}\sqrt{\frac{9.4}{3.8\times 10^{-4}}}
+  \approx 262\,\mathrm{Hz}.
+\]
+作三次谐频（$n=3$）振动时，弦长 $L = 3\cdot\frac{\lambda_3}{2}$，故相邻两波节间距为 $\frac{\lambda_3}{2} = \frac{L}{3} = 0.1\,\mathrm{m} = 10\,\mathrm{cm}$。从“千斤”算起，所有波节分别位于 $0,\ 10,\ 20,\ 30\,\mathrm{cm}$ 处。
+\end{proof}
+
+\begin{example}[课件例 10 / 小结例 1，p.339–340、p.355–356]
+一列沿 $x$ 轴正方向传播的入射波，波函数为 $y_1 = A\cos\!\left[2\pi\!\left(\frac{t}{T} - \frac{x}{\lambda}\right)\right]$，在 $x=0$ 处发生反射，且反射点为一波节（驻波存在于 $x \le 0$ 区域）。求：
+\begin{enumerate}
+  \item 反射波的波函数；
+  \item 合成波（驻波）的波函数；
+  \item 各波腹和波节的位置坐标。
+\end{enumerate}
+\end{example}
+\begin{proof}[解]
+(1) 入射波传到反射点 $O$（$x=0$）时的振动方程为
+\[
+  y_O(t) = A\cos\!\left(2\pi\frac{t}{T}\right).
+\]
+因反射点为波节，存在半波损失（相位突变 $+\pi$ 或 $-\pi$），故反射波在 $O$ 点的振动方程为
+\[
+  y_O'(t) = A\cos\!\left(2\pi\frac{t}{T} + \pi\right).
+\]
+反射波沿 $x$ 轴\textbf{负方向}传播，对 $x \le 0$ 处任一点，距 $O$ 点距离为 $-x$，比 $O$ 点滞后 $\Delta t = \frac{-x}{u}$，即把 $t$ 替换为 $t - \frac{-x}{u} = t + \frac{x}{u}$（等价于 $\frac{t}{T} \to \frac{t}{T} + \frac{x}{\lambda}$），故反射波波函数为
+\[
+  y_2(x,t) = A\cos\!\left[2\pi\!\left(\frac{t}{T} + \frac{x}{\lambda}\right) + \pi\right].
+\]
+
+(2) 合成波由入射波与反射波叠加而成，应用和差化积公式：
+\begin{align*}
+  y(x,t) = y_1 + y_2
+  &= A\left\{\cos\!\left[2\pi\!\left(\frac{t}{T} - \frac{x}{\lambda}\right)\right] + \cos\!\left[2\pi\!\left(\frac{t}{T} + \frac{x}{\lambda}\right) + \pi\right]\right\} \\
+  &= 2A\cos\!\left(\frac{2\pi x}{\lambda} + \frac{\pi}{2}\right)\cos\!\left(\frac{2\pi t}{T} + \frac{\pi}{2}\right) \\
+  &= 2A\sin\!\left(\frac{2\pi x}{\lambda}\right)\sin\!\left(\frac{2\pi t}{T}\right).
+\end{align*}
+（检验：$x=0$ 时 $y(0,t) \equiv 0$，确为波节。）
+
+(3) 由驻波方程知各点振幅为 $A(x) = \left|2A\sin\left(\frac{2\pi x}{\lambda}\right)\right|$，且驻波仅存在于 $x \le 0$ 区域：
+\begin{itemize}
+  \item \textbf{波腹}：$\left|\sin\left(\frac{2\pi x}{\lambda}\right)\right| = 1 \implies \frac{2\pi x}{\lambda} = -(2k+1)\frac{\pi}{2}$，解得
+  \[
+    x = -(2k+1)\frac{\lambda}{4}\qquad (k = 0, 1, 2, \dots).
+  \]
+  \item \textbf{波节}：$\left|\sin\left(\frac{2\pi x}{\lambda}\right)\right| = 0 \implies \frac{2\pi x}{\lambda} = -k\pi$，解得
+  \[
+    x = -k\frac{\lambda}{2}\qquad (k = 0, 1, 2, \dots).
+  \]
+\end{itemize}
+\end{proof}
+
+\begin{example}[课件小结例 2，p.357–358]
+入射波 $y_{\text{入}}(x,t) = A\cos\!\left[\omega\!\left(t - \frac{x}{u}\right) + \varphi\right]$ 沿 $x$ 轴正方向传播，并在 $x_a = L$ 处的 $a$ 点发生反射（合成波存在于 $x \le L$ 区域）。分别在以下两种边界条件下求合成波的驻波方程：
+\begin{enumerate}
+  \item $a$ 点是自由端；
+  \item $a$ 点是固定端。
+\end{enumerate}
+\end{example}
+\begin{proof}[解]
+入射波传到 $a$ 点（$x = L$）时的振动方程为
+\[
+  y_a^{\text{入}}(t) = A\cos\!\left[\omega\!\left(t - \frac{L}{u}\right) + \varphi\right].
+\]
+反射波自 $a$ 点沿 $x$ 轴\textbf{负方向}传播，对任意 $x \le L$，该点距 $a$ 点距离为 $L - x$，比 $a$ 点滞后 $\Delta t = \frac{L - x}{u}$，故求反射波波函数时一律将 $y_a^{\text{反}}(t)$ 中的 $t$ 替换为 $t - \frac{L - x}{u} = t + \frac{x - L}{u}$。
+
+\medskip
+\noindent (1) \textbf{$a$ 点为自由端}：无半波损失，反射波在 $a$ 点的振动方程与入射波相同：
+\[
+  y_a^{\text{反}}(t) = A\cos\!\left[\omega\!\left(t - \frac{L}{u}\right) + \varphi\right].
+\]
+将 $t$ 替换为 $t + \frac{x - L}{u}$，并利用 $\frac{2\omega L}{u} = \frac{4\pi L}{\lambda}$，得反射波波函数：
+\begin{align*}
+  y_{\text{反}}(x,t)
+  &= A\cos\!\left[\omega\!\left(t - \frac{L}{u} + \frac{x - L}{u}\right) + \varphi\right] \\
+  &= A\cos\!\left[\omega\!\left(t + \frac{x}{u}\right) - \frac{4\pi L}{\lambda} + \varphi\right].
+\end{align*}
+将 $y_{\text{入}} = A\cos\!\left(\omega t - \frac{2\pi x}{\lambda} + \varphi\right)$ 与 $y_{\text{反}} = A\cos\!\left(\omega t + \frac{2\pi x}{\lambda} - \frac{4\pi L}{\lambda} + \varphi\right)$ 相加，应用和差化积：
+\begin{align*}
+  y(x,t) = y_{\text{入}} + y_{\text{反}}
+  &= 2A\cos\!\left(\frac{2\pi x}{\lambda} - \frac{2\pi L}{\lambda}\right)\cos\!\left(\omega t - \frac{2\pi L}{\lambda} + \varphi\right).
+\end{align*}
+代入 $x = L$ 时空间因子 $\cos(0) = 1$，故 $a$ 点确为波腹。
+
+\medskip
+\noindent (2) \textbf{$a$ 点为固定端}：存在半波损失（相位突变 $+\pi$），反射波在 $a$ 点的振动方程为
+\[
+  y_a^{\text{反}}(t) = A\cos\!\left[\omega\!\left(t - \frac{L}{u}\right) + \varphi + \pi\right].
+\]
+同样将 $t$ 替换为 $t + \frac{x - L}{u}$，得反射波波函数：
+\begin{align*}
+  y_{\text{反}}(x,t)
+  &= A\cos\!\left[\omega\!\left(t - \frac{L}{u} + \frac{x - L}{u}\right) + \varphi + \pi\right] \\
+  &= A\cos\!\left[\omega\!\left(t + \frac{x}{u}\right) - \frac{4\pi L}{\lambda} + \varphi + \pi\right].
+\end{align*}
+与入射波叠加并应用和差化积，得合成波的驻波方程：
+\begin{align*}
+  y(x,t) = y_{\text{入}} + y_{\text{反}}
+  &= 2A\cos\!\left(\frac{2\pi x}{\lambda} - \frac{2\pi L}{\lambda} + \frac{\pi}{2}\right)\cos\!\left(\omega t - \frac{2\pi L}{\lambda} + \varphi + \frac{\pi}{2}\right) \\
+  &= 2A\sin\!\left[\frac{2\pi(x - L)}{\lambda}\right]\sin\!\left(\omega t - \frac{2\pi L}{\lambda} + \varphi\right).
+\end{align*}
+代入 $x = L$ 时空间因子 $\sin(0) = 0$，故 $a$ 点确为波节。
+\end{proof}
+
+\section{多普勒效应}
+\subsection{机械波的多普勒效应}
+当波源 $S$ 或接收器（观察者）$R$ 相对介质运动，或两者同时相对介质运动时，接收器接收到的波频率 $\nu_R$ 与波源发出的频率 $\nu_S$ 不同的现象，称为\textbf{多普勒效应}。
+
+记波速为 $u$（相对介质），波源和接收器相对介质的速率分别为 $v_S$ 和 $v_R$（假设二者沿连线运动，且满足 $v_S < u$；当接收器背离波源运动时，亦须满足 $v_R < u$，否则波无法追上接收器），介质中波的实际频率为 $\nu = u/\lambda$。
+
+\begin{theorem}[机械波多普勒效应公式]
+\begin{enumerate}
+  \item \textbf{波源静止（$v_S = 0$），接收器以 $v_R$ 运动}：介质中波长不变（$\lambda = \lambda_0 = u/\nu_S$），接收器单位时间内迎面遇上的完整波数目发生改变：
+  \begin{itemize}
+    \item 接收器迎向波源运动：$\nu_R = \dfrac{u + v_R}{\lambda} = \dfrac{u + v_R}{u}\nu_S = \left(1 + \dfrac{v_R}{u}\right)\nu_S > \nu_S$；
+    \item 接收器背离波源运动：$\nu_R = \dfrac{u - v_R}{\lambda} = \dfrac{u - v_R}{u}\nu_S = \left(1 - \dfrac{v_R}{u}\right)\nu_S < \nu_S$。
+  \end{itemize}
+  \item \textbf{接收器静止（$v_R = 0$），波源以 $v_S$ 运动}：波源运动会压缩（前方）或拉长（后方）介质中的波长。以波源迎向接收器运动为例，一个周期 $T_S = 1/\nu_S$ 内波前前进 $uT_S$，波源同向前进 $v_S T_S$，故介质中实际波长变为
+  \[
+    \lambda = \lambda_0 - v_S T_S = (u - v_S)T_S = \frac{u - v_S}{\nu_S}.
+  \]
+  因接收器静止，接收频率等于介质中波的频率 $\nu = u/\lambda$：
+  \begin{itemize}
+    \item 波源迎向接收器运动：$\nu_R = \dfrac{u}{u - v_S}\nu_S > \nu_S$；
+    \item 波源背离接收器运动：$\nu_R = \dfrac{u}{u + v_S}\nu_S < \nu_S$（此时后方波长拉长为 $\lambda = \dfrac{u + v_S}{\nu_S}$）。
+  \end{itemize}
+  \item \textbf{波源与接收器同时沿连线运动}：综合上述两种机制，先由波源运动得介质中实际波长 $\lambda = \frac{u \mp v_S}{\nu_S}$，再由接收器运动得接收频率 $\nu_R = \frac{u \pm v_R}{\lambda}$，统一写为
+  \[
+    \nu_R = \frac{u \pm v_R}{u \mp v_S}\nu_S.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\noindent\textbf{符号判定法则：}在\textbf{介质参考系}中，沿波由波源传向接收器的射线方向，分步独立判断分子（接收器）与分母（波源）：
+\begin{itemize}
+  \item 接收器相对介质迎向来波（运动方向指向波源所在一侧）时，分子取 $+v_R$；顺着波传播方向背离来波运动时，分子取 $-v_R$；
+  \item 波源相对介质朝向接收器所在一侧运动（顺着传向接收器的波运动、压缩波长）时，分母取 $-v_S$；背离接收器所在一侧运动（逆着传向接收器的波运动、拉长波长）时，分母取 $+v_S$。
+\end{itemize}
+简记为：“各自相对介质的运动方向朝向对方所在一侧（靠近趋势）使频率升高（分子加、分母减），背离对方所在一侧（远离趋势）使频率降低（分子减、分母加）”。
+
+\subsection{电磁波的多普勒效应与红移}
+与机械波不同，电磁波（如光波）的传播不需要介质，根据狭义相对论，接收频率仅取决于光源与接收器之间的\textbf{相对速度} $v$（沿二者连线方向，$c$ 为真空光速）：
+\begin{itemize}
+  \item 光源与接收器\textbf{相互接近}：
+  \[
+    \nu_R = \sqrt{\frac{1 + v/c}{1 - v/c}}\,\nu_S > \nu_S;
+  \]
+  \item 光源与接收器\textbf{相互远离}：
+  \[
+    \nu_R = \sqrt{\frac{1 - v/c}{1 + v/c}}\,\nu_S < \nu_S.
+  \]
+\end{itemize}
+当光源远离接收器运动时，接收到的光频率变小、波长变长（向光谱红端移动），这种现象称为\textbf{红移}，是天文学中观测星系退行与宇宙膨胀的重要依据。
+
+\begin{example}[课件例 11，p.347]
+一警笛发出频率为 $\nu_S = 1500\,\mathrm{Hz}$ 的声波，并以 $v_S = 22\,\mathrm{m/s}$ 的速度向某方向运动，一个人以 $v_R = 6\,\mathrm{m/s}$ 的速度跟踪在其后方。设无风，空气中声速 $u = 330\,\mathrm{m/s}$。求此人听到的警笛声音频率，以及警笛后方空气中声波的波长。
+\end{example}
+\begin{proof}[解]
+在静止空气（介质参考系）中，警笛向后方传向此人的声波沿“警笛 $\to$ 人”方向传播：此人相对空气朝警笛方向追赶，即\textbf{迎向来波}，分子取 $+v_R$；警笛相对空气向前驶离，即\textbf{背离后传声波}（拉长后方波长），分母取 $+v_S$。（注意两人实际间距在以 $22-6=16\,\mathrm{m/s}$ 增大，分子取 $+v_R$ 取决于接收器在介质系中是否迎向来波，而非两者的相对距离变化。）故此人听到的频率为
+\[
+  \nu_R = \frac{u + v_R}{u + v_S}\nu_S = \frac{330 + 6}{330 + 22}\times 1500 = \frac{336}{352}\times 1500 \approx 1432\,\mathrm{Hz}.
+\]
+警笛后方空气中声波的频率与波长分别为：
+\[
+  \nu = \frac{u}{u + v_S}\nu_S = \frac{330}{330 + 22}\times 1500 \approx 1406\,\mathrm{Hz},
+\]
+\[
+  \lambda = \frac{u}{\nu} = \frac{u + v_S}{\nu_S} = \frac{330 + 22}{1500} \approx 0.23\,\mathrm{m}.
+\]
+\end{proof}
+
+\section{本章配套作业与复习要点}
+\subsection{课件标注的配套习题}
+本章课件共在三处明确标注了教材习题出处与题号（以下逐字录自课件原页）：
+\begin{itemize}
+  \item \textbf{课件 p.264}（紧接 7.2 平面简谐波例 6）：\textbf{习题 p.119：1，3，5，7，9，11，13，17.}
+  \item \textbf{课件 p.279}（紧接 7.4 惠更斯原理）：\textbf{习题 p.119：17.}（与 p.264 中第 17 题重复提示）
+  \item \textbf{课件 p.341}（紧接 7.6 驻波例 10）：\textbf{习题 p.122：19，21，23，25，26，27.}
+\end{itemize}
+
+\subsection{核心公式速览}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{ll}
+\toprule
+物理内容 & 核心公式 \\
+\midrule
+基本关系与波速 & $u = \lambda\nu = \dfrac{\lambda}{T}$；弦横波 $u = \sqrt{\dfrac{F}{\rho_l}}$；棒纵波 $u = \sqrt{\dfrac{E}{\rho}}$ \\
+平面简谐波（$x$ 正/负向） & $y(x,t) = A\cos\!\left[\omega\!\left(t \mp \dfrac{x - x_a}{u}\right) + \varphi_a\right] = A\cos(\omega t \mp kx + \varphi_0)$ \\
+一维动力学波动方程 & $\dfrac{\partial^2 y}{\partial x^2} = \dfrac{1}{u^2}\dfrac{\partial^2 y}{\partial t^2}$ \\
+能量密度与波强 & $\bar{w} = \dfrac{1}{2}\rho A^2\omega^2$；$\bar{P} = \bar{w}uS$；$I = \bar{w}u = \dfrac{1}{2}\rho A^2\omega^2 u$ \\
+双源干涉相位差与波强 & $\Delta\varphi = (\varphi_2 - \varphi_1) - \dfrac{2\pi(r_2 - r_1)}{\lambda}$；$I = I_1 + I_2 + 2\sqrt{I_1 I_2}\cos\Delta\varphi$ \\
+一般驻波方程 & $y = 2A\cos\!\left(\dfrac{2\pi x}{\lambda} + \dfrac{\varphi_2 - \varphi_1}{2}\right)\cos\!\left(\omega t + \dfrac{\varphi_1 + \varphi_2}{2}\right)$ \\
+两端固定弦简正频率 & $\lambda_n = \dfrac{2L}{n}$，$\nu_n = n\dfrac{u}{2L} = \dfrac{n}{2L}\sqrt{\dfrac{F}{\rho_l}}$（$n = 1,2,3,\dots$） \\
+多普勒效应 & 机械波 $\nu_R = \dfrac{u \pm v_R}{u \mp v_S}\nu_S$；电磁波 $\nu_R = \sqrt{\dfrac{1 \pm v/c}{1 \mp v/c}}\,\nu_S$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{高频考点与易错点提醒}
+\begin{enumerate}
+  \item \textbf{写波方程时的符号与初相判定}：沿 $x$ 正向传播为 $\omega t - kx$，沿 $x$ 负向传播为 $\omega t + kx$；由波形图求参考点初相时，必须同时结合纵坐标 $y$ 与波形微移法给出的速度方向 $v = \partial y/\partial t$（仅凭位移无法区分 $\pm\varphi_0$），注意波向右传时“上坡质点向下运动、下坡质点向上运动”，波向左传则恰好相反。
+  \item \textbf{行波与驻波能量的本质区别}：行波中任一体积元 $\dd W_k = \dd W_p$ 同相变化，总机械能不守恒、存在定向能流；驻波中动能与势能反相转换（势能集中于波节、动能集中于波腹），没有能量的定向传播。切勿把孤立弹簧振子的“位移最大处势能最大”套用到行波上。
+  \item \textbf{反射波方程与半波损失的严谨推导}：当波在 $x_a = L$ 处全反射（理想固定端或自由端，$A_{\text{反}}=A_{\text{入}}$）时，切忌直接把 $x$ 换成 $-x$，必须严格按“先求入射波在反射点 $x_a$ 的振动方程 $\to$ 判断是否加 $\pi$（固定端有半波损失，自由端无）$\to$ 沿反射方向将 $t$ 替换为 $t - \frac{|x - x_a|}{u}$”三步写出反射波，再与入射波和差化积，最后代入 $x = x_a$ 检验是否确为波节或波腹（一般有限阻抗介质界面因存在部分透射，反射振幅小于入射振幅，界面处仅现极小或极大振幅而非严格波节/波腹）。
+  \item \textbf{干涉相长/相消的波程差条件适用前提}：$\delta = \pm k\lambda$（相长）与 $\delta = \pm(2k+1)\frac{\lambda}{2}$（相消）仅在两波源\textbf{同相}（$\varphi_1 = \varphi_2$）时成立；若两波源初相不同，必须回归一般相位差条件 $\Delta\varphi = (\varphi_2 - \varphi_1) - \frac{2\pi(r_2 - r_1)}{\lambda}$。
+  \item \textbf{多普勒效应的追及与介质系方向判定}：接收器与波源同向运动（如人追警笛）时，切勿按二者间距是增是减来套符号，必须在\textbf{介质参考系}中分别判定：接收器是否迎向传来的波（决定分子 $\pm v_R$），以及波源是否顺着传向接收器的波运动（决定分母 $\mp v_S$）；同时注意机械波中“波源动”与“观察者动”物理机制不对等（前者改变波长，后者不改变波长），而电磁波只取决于两者的相对速度。
+\end{enumerate}
+
+\end{document}

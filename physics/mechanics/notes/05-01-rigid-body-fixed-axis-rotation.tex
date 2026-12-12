@@ -1,0 +1,953 @@
+% !TeX program = lualatex
+% halo:begin
+% {
+%   "version": 1,
+%   "publish": true,
+%   "course": "mechanics",
+%   "section": "5.1",
+%   "title": "大学物理（力学）5.1：刚体的定轴转动",
+%   "categories": [
+%     "study-notes"
+%   ],
+%   "tags": [
+%     "physics"
+%   ],
+%   "excerpt": "刚体定轴转动的运动学描述、力矩与转动定律、转动惯量计算与平行轴定理、角动量定理与守恒、力矩的功与转动动能定理，以及滑轮系统、细杆下落、粗糙圆盘减速与刚体碰撞等核心例题。"
+% }
+% halo:end
+% 编译：lualatex 05-01-rigid-body-fixed-axis-rotation.tex（运行两次）
+% 来源：上海大学《大学物理（力学）》第五章课件（p.154--196）。
+% LuaLaTeX 嵌入中文字体及 Unicode 映射，兼容 PDF 预览与文字复制。
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[UTF8,fontset=fandol,a4paper,12pt]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem,fancyhdr,booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\dd}{\mathrm{d}}
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{example}[definition]{例题}
+\renewcommand{\proofname}{证明}
+\setlist[enumerate]{leftmargin=2em,itemsep=0.3em,topsep=0.3em}
+\setlist[itemize]{leftmargin=2em,itemsep=0.25em,topsep=0.25em}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 大学物理（力学）}
+\fancyhead[R]{\small 5.1\quad 刚体的定轴转动}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+
+\title{刚体的定轴转动}
+\author{Yuchen Zhang}
+\date{整理日期：2026年12月12日}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}\vspace{0.6em}
+    \@author\par\vspace{0.2em}
+    {\small\@date\par}
+  \end{center}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\section{刚体运动的描述}
+
+\subsection{刚体模型与基本运动}
+前面讨论质点与质点系时，忽略了物体的形状与大小，或允许质点间相对位置变化。研究门扉开合、飞轮旋转、摆杆摆动等实际物体的转动时，需引入刚体模型。
+
+\begin{definition}[刚体]
+在任何外力作用下形状和大小都保持不变的物体称为\textbf{刚体}。从质点系观点看，刚体是质量连续分布、且任意两质量元之间的距离始终保持不变的特殊质点系。
+\end{definition}
+
+刚体的两种基本运动形式为\textbf{平动}与\textbf{转动}：
+\begin{itemize}
+  \item \textbf{平动}：刚体在运动过程中，其上任意两点的连线始终保持平行。此时刚体上各点的位移、速度和加速度完全相同，整个刚体的运动可用质心的运动来代表。
+  \item \textbf{定轴转动}：刚体运动时，有一条直线（称为\textbf{转轴}）固定不动，刚体上其余各点都在垂直于转轴的平面内绕转轴作圆周运动。
+  \item \textbf{一般运动}：刚体的任意运动都可以分解为随质心的平动与绕质心的转动之和。
+\end{itemize}
+
+本章重点研究\textbf{刚体的定轴转动}。
+
+\subsection{描述定轴转动的角量与线量关系}
+刚体作定轴转动时，所有质元在相同时间内转过相同的角度，因此用角坐标 $\theta(t)$ 即可完整描述整个刚体的位置。
+
+\begin{definition}[角速度与角加速度]
+设刚体绕固定轴转动，在时刻 $t$ 相对参考平面的角坐标为 $\theta(t)$。
+\begin{enumerate}
+  \item \textbf{角速度}：大小定义为
+  \[
+    \omega = \frac{\dd\theta}{\dd t},
+  \]
+  矢量 $\boldsymbol{\omega}$ 的方向沿转轴，由\textbf{右手螺旋法则}确定（四指弯曲指向转动方向，大拇指指向 $\boldsymbol{\omega}$ 的方向）。
+  \item \textbf{角加速度}：定义为角速度对时间的变化率，
+  \[
+    \boldsymbol{\alpha} = \frac{\dd\boldsymbol{\omega}}{\dd t},\qquad
+    \alpha = \frac{\dd\omega}{\dd t} = \frac{\dd^2\theta}{\dd t^2}.
+  \]
+  在定轴转动中，$\boldsymbol{\omega}$ 与 $\boldsymbol{\alpha}$ 均沿转轴方向，选定转轴正向后可用带正负号的标量 $\omega,\alpha$ 表示。
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[角量与线量的关系]
+设刚体上某质点 $P$ 相对转轴上任一参考点的位矢为 $\boldsymbol{r}$，到转轴的垂直距离（即在垂直于转轴的平面内的圆周运动半径）为 $r_\perp = |\boldsymbol{r}|\sin\theta$（其中 $\theta$ 为 $\boldsymbol{r}$ 与转轴的夹角），则该点的速度与加速度满足：
+\begin{enumerate}
+  \item 速度矢量关系：$\boldsymbol{v} = \boldsymbol{\omega}\times\boldsymbol{r}$，带符号的切向速度分量为 $v_\tau = \omega r_\perp$，速率为 $v = |\boldsymbol{v}| = |\omega| r_\perp$；
+  \item 切向加速度（沿正向切线的带符号分量）：$a_t = \dfrac{\dd v_\tau}{\dd t} = \alpha r_\perp$；
+  \item 法向加速度（指向轴心）：$a_n = \dfrac{v^2}{r_\perp} = \omega^2 r_\perp$；
+  \item 总加速度大小：$a = \sqrt{a_t^2 + a_n^2} = r_\perp\sqrt{\alpha^2 + \omega^4}$。
+\end{enumerate}
+当参考点取在质点所在圆周的圆心（即垂直于转轴平面内）时，$|\boldsymbol{r}| = r_\perp$，下文在不引起混淆时直接记该半径为 $r$。
+\end{proposition}
+
+当角加速度 $\alpha$ 为恒量时，刚体作\textbf{匀变速定轴转动}，积分立得与匀变速直线运动完全平行的三个运动学公式（取 $t=0$ 时 $\theta_0=0$，$\omega(0)=\omega_0$）：
+\[
+  \omega = \omega_0 + \alpha t,\qquad
+  \theta = \omega_0 t + \frac{1}{2}\alpha t^2,\qquad
+  \omega^2 - \omega_0^2 = 2\alpha\theta.
+\]
+
+\begin{example}[飞轮匀减速制动，课件 §5-1 例1]
+一飞轮转速 $n = 1500\,\mathrm{r/min}$，受到制动后均匀地减速，经 $t = 50\,\mathrm{s}$ 后静止。
+\begin{enumerate}
+  \item 求角加速度 $\alpha$ 和飞轮从制动开始到静止所转过的转数 $N$；
+  \item 求制动开始后 $t = 25\,\mathrm{s}$ 时飞轮的角速度 $\omega$；
+  \item 设飞轮的半径 $r = 1\,\mathrm{m}$，求在 $t = 25\,\mathrm{s}$ 时边缘上一点的速度和加速度。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+取初始转动方向为正方向。
+\begin{enumerate}
+  \item 将转速换算为初始角速度：
+  \[
+    \omega_0 = \frac{2\pi n}{60} = \frac{2\pi\times 1500}{60} = 50\pi\,\mathrm{rad/s}.
+  \]
+  在 $t = 50\,\mathrm{s}$ 时 $\omega = 0$，由匀变速转动公式得角加速度
+  \[
+    \alpha = \frac{\omega - \omega_0}{t} = \frac{0 - 50\pi}{50} = -\pi \approx -3.14\,\mathrm{rad/s^2}.
+  \]
+  制动到静止共转过的角度为
+  \[
+    \Delta\theta = \omega_0 t + \frac{1}{2}\alpha t^2
+    = 50\pi\times 50 - \frac{1}{2}\pi\times 50^2
+    = 1250\pi\,\mathrm{rad},
+  \]
+  故所转过的转数为
+  \[
+    N = \frac{\Delta\theta}{2\pi} = \frac{1250\pi}{2\pi} = 625\text{ 转}.
+  \]
+  \item 当 $t = 25\,\mathrm{s}$ 时，角速度为
+  \[
+    \omega = \omega_0 + \alpha t = 50\pi - \pi\times 25 = 25\pi \approx 78.5\,\mathrm{rad/s},
+  \]
+  方向与 $\boldsymbol{\omega}_0$ 相同。
+  \item 在 $t = 25\,\mathrm{s}$ 时，边缘上一点 $P$ 的速度大小为
+  \[
+    v = \omega r = 25\pi\times 1 \approx 78.5\,\mathrm{m/s},
+  \]
+  方向沿圆周切线指向转动方向。切向加速度与法向加速度分别为
+  \begin{align*}
+    a_t &= \alpha r = -\pi\times 1 \approx -3.14\,\mathrm{m/s^2}\quad(\text{与速度反向}),\\
+    a_n &= \omega^2 r = (25\pi)^2\times 1 = 625\pi^2 \approx 6.17\times 10^3\,\mathrm{m/s^2}.
+  \end{align*}
+  （注：若直接代近似值 $\omega\approx 78.5\,\mathrm{rad/s}$ 计算，则得 $a_n \approx 6.16\times 10^3\,\mathrm{m/s^2}$，与课件结果一致。）总加速度大小为
+  \[
+    a = \sqrt{a_t^2 + a_n^2}
+    = \sqrt{(-3.14)^2 + (6.17\times 10^3)^2}
+    \approx 6.17\times 10^3\,\mathrm{m/s^2},
+  \]
+  由于 $|a_t|\ll a_n$，总加速度 $\boldsymbol{a}$ 的方向几乎与法向加速度 $\boldsymbol{a}_n$ 相同（指向轴心）。
+\end{enumerate}
+\end{proof}
+
+\section{力矩与刚体定轴转动定律}
+
+\subsection{力对定轴的力矩}
+改变刚体转动状态的物理量不是力本身，而是力对转轴的\textbf{力矩}。
+
+\begin{definition}[力矩]
+设力 $\boldsymbol{F}$ 作用在刚体上 $P$ 点，$P$ 点相对参考点 $O$ 的位矢为 $\boldsymbol{r}$，则力 $\boldsymbol{F}$ 对点 $O$ 的力矩定义为
+\[
+  \boldsymbol{M} = \boldsymbol{r}\times\boldsymbol{F}.
+\]
+对固定转轴 $z$ 而言，将 $\boldsymbol{F}$ 分解为平行于转轴的分力 $\boldsymbol{F}_\parallel$ 与垂直于转轴的分力 $\boldsymbol{F}_\perp$：$\boldsymbol{F}_\parallel$ 仅企图使刚体沿轴滑动，不引起绕轴转动；只有 $\boldsymbol{F}_\perp$ 产生对转轴的力矩，其沿转轴的分量大小为
+\[
+  M = r_\perp F_\perp\sin\phi = F_\perp d,
+\]
+其中 $r_\perp$ 为作用点到转轴的垂直距离，$\phi$ 为 $\boldsymbol{r}_\perp$ 与 $\boldsymbol{F}_\perp$ 的夹角，$d = r_\perp\sin\phi$ 为\textbf{力臂}（转轴到 $\boldsymbol{F}_\perp$ 作用线的垂直距离）。习惯上规定：使刚体向逆时针方向加速（或按右手螺旋法则与转轴正向一致）的力矩为正，反之为负。
+\end{definition}
+
+\subsection{定轴转动定律的推导}
+考虑绕固定轴 $OO'$ 转动的刚体，将其分割为大量微小质量元 $\Delta m_i$，第 $i$ 个质量元到转轴的垂直距离为 $r_i$，所受外力为 $\boldsymbol{F}_i$，内力为 $\boldsymbol{f}_i$。
+
+各质量元都在垂直于转轴的平面内作圆周运动，带符号的切向速度分量为 $v_{\tau i} = r_i\omega$（速率为 $r_i|\omega|$），且垂直位矢 $\boldsymbol{r}_{\perp i}$ 与速度 $\boldsymbol{v}_i$ 相互垂直，因此整个刚体对转轴的角动量分量为
+\[
+  L = \sum_i (\boldsymbol{r}_{\perp i}\times \Delta m_i\boldsymbol{v}_i)_z
+  = \sum_i \Delta m_i r_i v_{\tau i}
+  = \left(\sum_i \Delta m_i r_i^2\right)\omega.
+\]
+引入\textbf{转动惯量}
+\[
+  J \equiv \sum_i \Delta m_i r_i^2 = \int r^2\,\dd m,
+\]
+则刚体绕定轴的角动量写为
+\[
+  L = J\omega.
+\]
+（当转轴为刚体的对称轴时，矢量关系 $\boldsymbol{L} = J\boldsymbol{\omega}$ 直接成立；对一般定轴，严格成立的是沿转轴的分量式 $L_z = J\omega$。）
+
+对整个刚体应用质点系角动量定理：由于刚体内部任意两质元间的内力成对出现、大小相等、方向相反且作用在同一直线上，其对转轴的力矩两两抵消（$\sum M_{\text{内}} = 0$）；固定转轴对刚体的约束反力 $\boldsymbol{F}_{\text{轴}}$ 作用线通过转轴，力臂为零（$M_{\text{轴}} = 0$）。于是只有其他外力对转轴的合外力矩 $M = M_{\text{合外}}$ 改变角动量：
+\[
+  M = \frac{\dd L}{\dd t} = \frac{\dd(J\omega)}{\dd t}.
+\]
+对刚体而言，各质元到定轴的距离 $r_i$ 不变，故转动惯量 $J$ 为常数，遂得到刚体定轴转动的基本动力学方程。
+
+\begin{theorem}[刚体定轴转动定律]
+在惯性参考系中，绕固定轴转动的刚体所受的合外力矩 $M$，等于刚体对该转轴的转动惯量 $J$ 与角加速度 $\alpha$ 的乘积：
+\[
+  M = J\alpha = J\frac{\dd\omega}{\dd t}.
+\]
+\end{theorem}
+
+\noindent\textbf{物理意义与说明：}
+\begin{enumerate}
+  \item $M$ 为作用在刚体上的合外力矩（不含过轴的轴反力，且内力矩之和为零）；
+  \item 转动惯量 $J$ 对应于平动中的质量 $m$，是刚体\textbf{转动惯性}大小的量度；
+  \item 该定律具有瞬时性，同一瞬时的 $M$、$J$ 与 $\alpha$ 必须取自\textbf{同一转轴}。
+\end{enumerate}
+
+在处理重物绕水平轴摆动时，还需要用到如下常用的重力矩性质。
+
+\begin{proposition}[重力矩的质心等效性]
+在均匀重力场中，刚体所受重力对任意固定水平轴的力矩，等于将刚体全部质量集中于质心 $C$ 时重力对该轴的力矩。
+\end{proposition}
+
+\begin{proof}
+在垂直于水平转轴的竖直平面内，取过转轴 $O$ 的水平方向为 $x$ 轴。质量元 $\dd m$ 的水平坐标为 $x$，重力 $g\,\dd m$ 竖直向下，其对轴 $O$ 的力矩为 $g x\,\dd m$。对整个刚体积分得
+\[
+  M_G = \int g x\,\dd m = g\int x\,\dd m.
+\]
+由质心坐标定义 $x_C = \dfrac{1}{m}\int x\,\dd m$，即 $\int x\,\dd m = m x_C$，故
+\[
+  M_G = mg x_C,
+\]
+这正是总重力 $mg$ 集中作用在质心 $C$ 处产生的力矩。
+\end{proof}
+
+\section{转动惯量的计算与平行轴定理}
+
+\subsection{定义与可加性}
+对离散质点系和质量连续分布的刚体，绕给定转轴的转动惯量分别定义为
+\[
+  J = \sum_i m_i r_i^2,\qquad
+  J = \int r^2\,\dd m,
+\]
+其中 $r_i$ 或 $r$ 为质量元到\textbf{转轴的垂直距离}，国际单位为 $\mathrm{kg\cdot m^2}$。
+
+由积分的线性性质，转动惯量满足\textbf{可加性（组合定理）}：若刚体由若干部分组成，则总转动惯量等于各部分对\textbf{同一转轴}的转动惯量之和，即
+\[
+  J_{\text{组}} = J_1 + J_2 + \cdots.
+\]
+
+\subsection{常见均匀刚体转动惯量的积分推导}
+
+\begin{example}[均匀圆环与薄圆筒，课件 §5-2 例1]
+求质量为 $m$、半径为 $R$ 的均匀细圆环对通过圆心且垂直于环面的转轴的转动惯量。
+\end{example}
+
+\begin{proof}[解]
+圆环上所有质量元到转轴的距离均为常数 $r = R$，直接积分得
+\[
+  J = \int r^2\,\dd m = \int R^2\,\dd m = R^2\int\dd m = mR^2.
+\]
+由转动惯量的可加性，不计厚度的均匀薄圆筒可视为许多相同圆环沿轴向叠加而成，故其对中心对称轴的转动惯量同样为 $J = mR^2$。
+\end{proof}
+
+\begin{example}[均匀圆盘与实心圆柱，课件 §5-2 例2]
+求质量为 $m$、半径为 $R$ 的均匀圆盘对通过中心并与盘面垂直的转轴的转动惯量。
+\end{example}
+
+\begin{proof}[解]
+设圆盘的质量面密度为 $\sigma = \dfrac{m}{\pi R^2}$。在圆盘上取半径为 $r$、宽度为 $\dd r$ 的同心细圆环，其面积为 $\dd S = 2\pi r\,\dd r$，质量为 $\dd m = \sigma\cdot 2\pi r\,\dd r$。该细环上各点到转轴距离均为 $r$，积分得
+\[
+  J = \int r^2\,\dd m
+  = \int_0^R r^2\cdot 2\pi\sigma r\,\dd r
+  = 2\pi\sigma\int_0^R r^3\,\dd r
+  = \frac{\pi\sigma R^4}{2}
+  = \frac{1}{2}mR^2.
+\]
+由可加性，均匀实心圆柱对中心对称轴的转动惯量同样为 $J = \dfrac{1}{2}mR^2$。
+\end{proof}
+
+\begin{example}[均匀细棒对三种转轴的转动惯量，课件 §5-2 例3]
+求质量为 $m$、长为 $l$ 的均匀细棒对下面三种转轴的转动惯量：
+\begin{enumerate}
+  \item 转轴通过棒的中心并与棒垂直；
+  \item 转轴通过棒的一端并与棒垂直；
+  \item 转轴通过棒上距中心为 $h$ 的一点并与棒垂直。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+细棒的线密度为 $\lambda = \dfrac{m}{l}$。沿棒建立 $x$ 轴，取原点在转轴处，距轴 $x$ 处宽为 $\dd x$ 的质量元为 $\dd m = \dfrac{m}{l}\,\dd x$。
+\begin{enumerate}
+  \item 转轴过棒中心时，棒占据 $[-l/2,\, l/2]$，故
+  \[
+    J = \int_{-l/2}^{l/2} x^2\frac{m}{l}\,\dd x
+    = \frac{m}{l}\left[\frac{x^3}{3}\right]_{-l/2}^{l/2}
+    = \frac{m}{3l}\cdot\frac{l^3}{4}
+    = \frac{1}{12}ml^2.
+  \]
+  \item 转轴过棒一端时，棒占据 $[0,\, l]$，故
+  \[
+    J = \int_0^l x^2\frac{m}{l}\,\dd x
+    = \frac{m}{l}\left[\frac{x^3}{3}\right]_0^l
+    = \frac{1}{3}ml^2.
+  \]
+  \item 转轴过棒上距中心为 $h$ 的一点时，棒占据 $[-l/2+h,\, l/2+h]$，故
+  \begin{align*}
+    J &= \int_{-l/2+h}^{l/2+h} x^2\frac{m}{l}\,\dd x
+    = \frac{m}{3l}\left[\left(\frac{l}{2}+h\right)^3 - \left(-\frac{l}{2}+h\right)^3\right]\\
+    &= \frac{m}{3l}\left(\frac{l^3}{4} + 3lh^2\right)
+    = \frac{1}{12}ml^2 + mh^2.
+  \end{align*}
+\end{enumerate}
+\end{proof}
+
+\subsection{常见均匀刚体转动惯量汇总与影响因素}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{llc}
+\toprule
+刚体形状（质量 $m$，均匀） & 转轴位置 & 转动惯量 $J$ \\
+\midrule
+细圆环 / 薄圆筒（半径 $R$） & 过中心且垂直环面（对称轴） & $mR^2$ \\
+圆盘 / 实心圆柱（半径 $R$） & 过中心且垂直盘面（对称轴） & $\dfrac{1}{2}mR^2$ \\
+圆盘（半径 $R$） & 过边缘且垂直盘面 & $\dfrac{3}{2}mR^2$ \\
+均匀细棒（长 $l$） & 过中心且与棒垂直 & $\dfrac{1}{12}ml^2$ \\
+均匀细棒（长 $l$） & 过一端且与棒垂直 & $\dfrac{1}{3}ml^2$ \\
+均匀实心球（半径 $R$，参考） & 任意直径 & $\dfrac{2}{5}mR^2$ \\
+均匀薄球壳（半径 $R$，参考） & 任意直径 & $\dfrac{2}{3}mR^2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{影响刚体转动惯量的三个因素：}
+\begin{enumerate}
+  \item \textbf{刚体的质量}：形状、大小相同的均匀刚体，总质量越大，转动惯量越大；
+  \item \textbf{质量分布}：总质量相同的刚体，质量分布离转轴越远，转动惯量越大（例如圆环 $mR^2$ 大于同质量、同半径圆盘 $\frac{1}{2}mR^2$）；
+  \item \textbf{转轴的位置}：同一刚体绕不同转轴转动时，质量相对轴的分布不同，转动惯量也不同（例如细棒绕中心轴为 $\frac{1}{12}ml^2$，绕端轴则为 $\frac{1}{3}ml^2$）。
+\end{enumerate}
+
+\subsection{平行轴定理}
+前文细棒例题的第 (3) 问给出了 $J = \frac{1}{12}ml^2 + mh^2 = J_C + mh^2$。这一规律对任意刚体普遍成立。
+
+\begin{theorem}[平行轴定理]
+设刚体质量为 $m$，绕通过质心 $C$ 的某转轴的转动惯量为 $J_C$，则刚体绕任意一根与该质心轴\textbf{平行}、且相距为 $d$ 的转轴的转动惯量为
+\[
+  J = J_C + md^2.
+\]
+\end{theorem}
+
+\begin{proof}
+在垂直于转轴的截面内，设质心轴交截面于 $C$，平行轴交截面于 $A$，$|AC| = d$。以质心 $C$ 为原点、沿 $\overrightarrow{AC}$ 方向建立 $x$ 轴。设任一质量元 $\dd m$ 投影到该截面后，到质心轴 $C$ 的距离为 $r'$，与 $x$ 轴正向夹角为 $\varphi$（水平坐标 $x = r'\cos\varphi$），到平行轴 $A$ 的距离为 $r$。由余弦定理有
+\[
+  r^2 = r'^2 + d^2 + 2d r'\cos\varphi = r'^2 + d^2 + 2d x.
+\]
+对整个刚体积分，得
+\[
+  J = \int r^2\,\dd m
+  = \int r'^2\,\dd m + d^2\int\dd m + 2d\int x\,\dd m
+  = J_C + md^2 + 2d(m x_C).
+\]
+由于原点取在质心 $C$，故 $x_C = 0$，交叉项消失，证得 $J = J_C + md^2$。
+\end{proof}
+
+\noindent\textbf{推论与提醒：}
+\begin{itemize}
+  \item 在所有相互平行的转轴中，\textbf{绕质心轴的转动惯量最小}；
+  \item 应用平行轴定理时，公式中的 $J_C$ 必须对应\textbf{质心轴}，不能直接在两根非质心平行轴之间直接套用 $J_2 = J_1 + md^2$；
+  \item 例如，圆盘绕边缘垂直于盘面的轴的转动惯量为 $J = J_C + mR^2 = \frac{1}{2}mR^2 + mR^2 = \frac{3}{2}mR^2$。
+\end{itemize}
+
+\begin{example}[计算钟摆的转动惯量，课件 §5-2 例4]
+一钟摆由一根质量为 $m$、长度为 $2r$ 的均匀细摆杆和一个质量为 $m$、半径为 $r$ 的均匀圆盘摆锤固连而成：摆杆下端接于圆盘边缘，且摆杆沿圆盘半径延长线与盘心共线（悬点 $O$、接点与圆盘中心在同一直线上，圆心位于接点正下方）。求钟摆绕顶端悬点 $O$（垂直于摆面的水平轴）的转动惯量。
+\end{example}
+
+\begin{proof}[解]
+分别求摆杆和摆锤对悬点轴 $O$ 的转动惯量，再利用可加性求和。
+\begin{itemize}
+  \item \textbf{摆杆对 $O$ 的转动惯量}（绕端点转动）：
+  \[
+    J_1 = \frac{1}{3}m(2r)^2 = \frac{4}{3}mr^2.
+  \]
+  \item \textbf{摆锤对 $O$ 的转动惯量}：摆锤质心（圆心）到悬点 $O$ 的距离为 $d = 2r + r = 3r$，由平行轴定理得
+  \[
+    J_2 = J_C + md^2 = \frac{1}{2}mr^2 + m(3r)^2 = \frac{19}{2}mr^2.
+  \]
+\end{itemize}
+因此，钟摆对轴 $O$ 的总转动惯量为
+\[
+  J = J_1 + J_2 = \frac{4}{3}mr^2 + \frac{19}{2}mr^2 = \frac{65}{6}mr^2.
+\]
+\end{proof}
+
+\section{定轴转动定律的典型应用}
+
+解决同时包含平动质点与转动刚体的动力学问题时，标准思路是\textbf{隔离体分析}：对平动物体列牛顿第二定律 $F=ma$，对转动刚体列定轴转动定律 $M=J\alpha$，再补充绳不可伸长、无相对滑动等\textbf{运动学约束}（如 $a = R\alpha$）联立求解。
+
+\begin{example}[飞轮制动与操纵杆力矩平衡，课件 §5-2 例5]
+一个飞轮的质量为 $M = 60\,\mathrm{kg}$，半径为 $R = 0.25\,\mathrm{m}$（设质量主要集中在轮缘，按圆环模型处理，即 $J = MR^2$），正在以每分 $1000$ 转的转速转动。现在用闸瓦制动飞轮，摩擦系数为 $\mu = 0.8$，要求在 $t = 5.0\,\mathrm{s}$ 内使其均匀减速而最后停下来。
+\begin{enumerate}
+  \item 求闸瓦对轮子的正压力 $N$ 为多大？
+  \item 制动闸瓦装在长为 $L$ 的操纵杆上，铰链支点到闸瓦的距离为 $l$（摩擦力作用线过支点），问此时在操纵杆末端垂直施加的力 $F$ 为多大？
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+\begin{enumerate}
+  \item 取初转动方向为正方向，初角速度为
+  \[
+    \omega_0 = \frac{2\pi\times 1000}{60} = \frac{100\pi}{3} \approx 104.7\,\mathrm{rad/s}.
+  \]
+  经 $t = 5.0\,\mathrm{s}$ 匀减速至 $\omega = 0$，角加速度为
+  \[
+    \alpha = \frac{\omega - \omega_0}{t} = -\frac{20\pi}{3} \approx -20.9\,\mathrm{rad/s^2}.
+  \]
+  制动时飞轮所受合外力矩为摩擦阻力矩 $M_{\text{合外}} = -f_r R = -\mu N R$。由定轴转动定律 $M_{\text{合外}} = J\alpha = MR^2\alpha$（此处 $M$ 为飞轮质量）得
+  \[
+    -\mu N R = MR^2\alpha
+    \implies N = -\frac{MR\alpha}{\mu}.
+  \]
+  代入数据（按课件取 $\alpha \approx -20.9\,\mathrm{rad/s^2}$）：
+  \[
+    N = \frac{60\times 0.25\times 20.9}{0.8} \approx 392\,\mathrm{N}
+  \]
+  （若保留 $\alpha = -20\pi/3$ 精确值计算，则 $N \approx 392.7\,\mathrm{N}$）。
+  \item 对操纵杆取支点处力矩平衡。轮子对闸瓦的支持力 $N$ 产生力矩 $Nl$，外力 $F$ 产生反方向力矩 $-FL$，摩擦力 $f_r$ 的作用线通过支点、力臂为零，因此
+  \[
+    Nl - FL = 0 \implies F = N\frac{l}{L}.
+  \]
+\end{enumerate}
+\end{proof}
+
+\begin{example}[实心滑轮挂重物，课件 §5-2 例6]
+质量为 $M = 16\,\mathrm{kg}$ 的均匀实心滑轮，半径为 $R = 0.15\,\mathrm{m}$，一根轻质细绳绕在滑轮上且与滑轮无滑动，一端挂一质量为 $m = 8\,\mathrm{kg}$ 的物体（注：原课件题干漏印 $m$ 的数值，据其解答步骤补全为 $m = 8\,\mathrm{kg}$ 并取 $g = 10\,\mathrm{m/s^2}$）。求从静止开始 $t = 1\,\mathrm{s}$ 后物体下降的距离及绳子的张力。
+\end{example}
+
+\begin{proof}[解]
+设物体向下加速度为 $a$，滑轮角加速度为 $\alpha$，绳对物体向上的拉力为 $T'$，绳对滑轮切向拉力为 $T$。由于细绳轻质，$T' = T$。分别对物体与实心滑轮（$J = \frac{1}{2}MR^2$）列方程，并结合无滑动条件：
+\[
+  \begin{cases}
+    mg - T = ma,\\
+    TR = J\alpha = \dfrac{1}{2}MR^2\alpha,\\
+    a = R\alpha.
+  \end{cases}
+\]
+由第二、三式得 $T = \dfrac{1}{2}Ma$，代入第一式解得
+\[
+  a = \frac{mg}{m + \dfrac{1}{2}M} = \frac{8\times 10}{8 + 8} = 5\,\mathrm{m/s^2}.
+\]
+由此可得 $t = 1\,\mathrm{s}$ 内物体下降的距离与绳子张力分别为
+\[
+  h = \frac{1}{2}at^2 = \frac{1}{2}\times 5\times 1^2 = 2.5\,\mathrm{m},\qquad
+  T = \frac{1}{2}Ma = \frac{1}{2}\times 16\times 5 = 40\,\mathrm{N}.
+\]
+\end{proof}
+
+\begin{example}[三类常见滑轮连接体模型，课件 p.174--175]
+忽略轴承摩擦与轻绳质量，且绳与滑轮间无滑动，写出以下三种典型系统的动力学方程并求加速度（角加速度）：
+\begin{enumerate}
+  \item \textbf{有质量滑轮的阿特伍德机}：均匀实心滑轮（质量 $M$、半径 $R$）两侧悬挂 $m_1, m_2$（$m_2 > m_1$）；
+  \item \textbf{光滑桌面滑轮系统}：$m_1$ 置于光滑水平桌面，通过绕过桌边实心滑轮（质量 $M$、半径 $R$）的轻绳与悬挂的 $m_2$ 相连；
+  \item \textbf{同轴双轮（轮轴）系统}：两均匀实心圆盘（质量 $M_1,M_2$，半径 $R_1,R_2$）固连同轴，分别绕绳悬挂 $m_1$（绕于 $R_1$ 轮，向下运动）与 $m_2$（绕于 $R_2$ 轮，向上运动），设 $m_1 R_1 > m_2 R_2$。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+注意当单滑轮质量不可忽略且无轴摩擦时，由 $(T_2 - T_1)R = J\alpha$ 可知：只要滑轮具有角加速度（$\alpha \ne 0$），两侧绳的张力必然不等（$T_1 \ne T_2$），正是张力之差提供转动合力矩；对同轴双轮系统，则按力矩之差 $T_1 R_1 - T_2 R_2 = J\alpha$ 列式。
+\begin{enumerate}
+  \item 设 $m_2$ 向下、$m_1$ 向上加速度为 $a$，滑轮角加速度为 $\alpha$，有
+  \[
+    m_2 g - T_2 = m_2 a,\qquad
+    T_1 - m_1 g = m_1 a,\qquad
+    (T_2 - T_1)R = J\alpha,
+  \]
+  其中 $J = \frac{1}{2}MR^2$，$a = R\alpha$。消去 $T_1, T_2$ 得
+  \[
+    a = \frac{(m_2 - m_1)g}{m_1 + m_2 + \frac{1}{2}M}.
+  \]
+  \item 设 $m_1$ 水平向右、$m_2$ 竖直向下加速度为 $a$，有
+  \[
+    m_2 g - T_2 = m_2 a,\qquad
+    T_1 = m_1 a,\qquad
+    (T_2 - T_1)R = J\alpha,
+  \]
+  其中 $J = \frac{1}{2}MR^2$，$a = R\alpha$。联立解得
+  \[
+    a = \frac{m_2 g}{m_1 + m_2 + \frac{1}{2}M}.
+  \]
+  \item 设双轮共同角加速度为 $\alpha$，两物体线加速度分别为 $a_1 = R_1\alpha$、$a_2 = R_2\alpha$，总转动惯量 $J = \frac{1}{2}M_1 R_1^2 + \frac{1}{2}M_2 R_2^2$。动力学方程为
+  \[
+    m_1 g - T_1 = m_1 a_1,\qquad
+    T_2 - m_2 g = m_2 a_2,\qquad
+    T_1 R_1 - T_2 R_2 = J\alpha.
+  \]
+  将 $T_1 = m_1(g - R_1\alpha)$ 与 $T_2 = m_2(g + R_2\alpha)$ 代入第三式，整理得
+  \[
+    \alpha = \frac{(m_1 R_1 - m_2 R_2)g}{J + m_1 R_1^2 + m_2 R_2^2}.
+  \]
+\end{enumerate}
+\end{proof}
+
+\begin{example}[均质细棒从水平位置静止下摆，课件 §5-2 例7]
+长为 $l$、质量为 $m$ 的均匀细棒可绕其一端的光滑水平轴 $O$ 在竖直面内转动。最初棒静止在水平位置，求它由此下摆 $\theta$ 角时的角加速度 $\alpha$ 和角速度 $\omega$。
+\end{example}
+
+\begin{proof}[解]
+细棒绕端点的转动惯量为 $J = \dfrac{1}{3}ml^2$。下摆至与水平方向成 $\theta$ 角时，质心 $C$ 到转轴 $O$ 的水平距离为 $x_C = \dfrac{l}{2}\cos\theta$，由重力矩的质心等效性得
+\[
+  M = mg x_C = \frac{1}{2}mgl\cos\theta.
+\]
+由定轴转动定律得此时角加速度为
+\[
+  \alpha = \frac{M}{J} = \frac{\frac{1}{2}mgl\cos\theta}{\frac{1}{3}ml^2} = \frac{3g\cos\theta}{2l}.
+\]
+注意 $\alpha$ 随 $\theta$ 变化，此为\textbf{变加速转动}，不可直接套用匀变速公式。求角速度 $\omega$ 有两种等价方法：
+
+\textbf{方法一（分离变量积分）：}利用链式法则 $\alpha = \dfrac{\dd\omega}{\dd t} = \dfrac{\dd\omega}{\dd\theta}\dfrac{\dd\theta}{\dd t} = \omega\dfrac{\dd\omega}{\dd\theta}$，有
+\[
+  \omega\,\dd\omega = \frac{3g}{2l}\cos\theta\,\dd\theta.
+\]
+从初态 $(\theta=0,\omega=0)$ 积分至 $(\theta,\omega)$：
+\[
+  \int_0^\omega \omega\,\dd\omega = \int_0^\theta \frac{3g}{2l}\cos\theta\,\dd\theta
+  \implies \frac{1}{2}\omega^2 = \frac{3g}{2l}\sin\theta
+  \implies \omega = \sqrt{\frac{3g\sin\theta}{l}}.
+\]
+
+\textbf{方法二（机械能守恒）：}下摆 $\theta$ 角过程中，只有重力做功，质心下降高度 $\Delta h = \dfrac{l}{2}\sin\theta$，故
+\[
+  \frac{1}{2}J\omega^2 = mg\cdot\frac{l}{2}\sin\theta
+  \implies \frac{1}{2}\left(\frac{1}{3}ml^2\right)\omega^2 = \frac{1}{2}mgl\sin\theta
+  \implies \omega = \sqrt{\frac{3g\sin\theta}{l}}.
+\]
+\end{proof}
+
+\section{定轴转动的角动量定理与角动量守恒定律}
+
+\subsection{角动量定理与守恒条件}
+由 $M = \dfrac{\dd L}{\dd t}$ 对时间从 $t_1$ 到 $t_2$ 积分，即得刚体定轴转动的\textbf{角动量定理}（积分形式）：
+\[
+  \int_{t_1}^{t_2} M\,\dd t = L_2 - L_1 = J\omega_2 - J\omega_1,
+\]
+其中 $\int_{t_1}^{t_2} M\,\dd t$ 称为合外力矩在时间 $t_1\to t_2$ 内的\textbf{冲量矩}。
+
+\begin{theorem}[定轴转动的角动量守恒定律]
+在惯性参考系中，若一个系统（可包含刚体与质点）在一段时间内所受对某固定转轴的合外力矩恒为零（$M = 0$），则该系统对该轴的总角动量 $L$ 保持恒定：
+\[
+  L = \sum_i J_i\omega_i = \text{恒量}.
+\]
+特别地，对由两部分组成的系统（或转动惯量发生变化的非刚性系统，如花样滑冰运动员收臂），有
+\[
+  J_1\omega_1 + J_2\omega_2 = \text{恒量}\qquad\text{或}\qquad J_1\omega_1 = J_2\omega_2.
+\]
+\end{theorem}
+
+\subsection{角动量守恒典型例题}
+
+\begin{example}[子弹水平射入细杆下端，课件 §5-3 例8]
+一长为 $l$、质量为 $M$ 的匀质细杆，可绕光滑水平轴 $O$ 在铅直面内摆动。当杆静止下垂时，一颗质量为 $m$ 的子弹以速度 $v_0$ 水平射入杆的下端并留在杆内。
+\begin{enumerate}
+  \item 求杆和子弹开始一起运动时的角速度 $\omega$；
+  \item 子弹和棒组成的系统在碰撞过程中总动量守恒吗？为什么？
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+\begin{enumerate}
+  \item 以子弹和细杆为研究系统，取转轴 $O$ 为参考轴。碰撞时间极短，杆仍处于竖直位置，系统所受外力仅有重力（作用线过轴 $O$）和转轴反力（作用线过轴 $O$），合外力矩为零，故系统对轴 $O$ 角动量守恒。
+
+  碰撞前系统角动量为子弹的角动量 $L_0 = m l v_0$；碰撞后子弹留在杆下端，线速度 $v = l\omega$，杆的转动惯量 $J = \dfrac{1}{3}Ml^2$，系统角动量为 $L = mlv + J\omega = \left(ml^2 + \dfrac{1}{3}Ml^2\right)\omega$。由 $L_0 = L$ 得
+  \[
+    m l v_0 = \left(ml^2 + \frac{1}{3}Ml^2\right)\omega
+    \implies \omega = \frac{3m}{3m + M}\frac{v_0}{l}.
+  \]
+  \item \textbf{总动量不守恒。}因为在子弹撞击杆的瞬间，固定转轴 $O$ 对细杆施加了水平方向的冲击约束反力（外力），使系统所受合外力不为零。
+
+  （验算：碰后系统水平总动量为 $P = m(l\omega) + M\left(\frac{l}{2}\omega\right) = \frac{m + M/2}{m + M/3}mv_0 > mv_0$，可见转轴在碰撞瞬间对杆施加了与子弹初速同方向的水平冲量。）
+\end{enumerate}
+\end{proof}
+
+\begin{example}[人在可自由转动的圆盘边缘走一周，课件 §5-3 例9]
+一个质量为 $M$、半径为 $R$ 的水平均匀圆盘可绕通过中心的光滑竖直轴自由转动。在盘边缘上站着一个质量为 $m$ 的人，二者最初都相对地面静止。当人在盘上沿盘边走一周时，盘对地面转过的角度多大？
+\end{example}
+
+\begin{proof}[解]
+以人和圆盘为系统，竖直方向重力与支持力平衡，且转轴光滑，系统对竖直中心轴所受合外力矩为零，故系统角动量守恒。由于初态静止，任意时刻系统总角动量恒为零。
+
+取人行走的绕轴方向为正方向。设人相对圆盘的角速度为 $\omega_1$，圆盘相对地面的角速度为 $\omega_2$，则人相对地面的角速度为 $\omega_1 + \omega_2$。人与圆盘对中心轴的转动惯量分别为
+\[
+  J_1 = mR^2,\qquad J_2 = \frac{1}{2}MR^2.
+\]
+由角动量守恒得
+\[
+  J_1(\omega_1 + \omega_2) + J_2\omega_2 = 0
+  \implies \omega_2 = -\frac{J_1}{J_1 + J_2}\omega_1.
+\]
+对整个行走过程按时间积分，注意到人沿盘边走一周即相对圆盘转过 $\int\omega_1\,\dd t = 2\pi$，故圆盘相对地面转过的角度为
+\[
+  \theta_2 = \int\omega_2\,\dd t
+  = -\frac{J_1}{J_1 + J_2}\int\omega_1\,\dd t
+  = -\frac{mR^2}{mR^2 + \frac{1}{2}MR^2}\cdot 2\pi
+  = -\frac{2m}{2m + M}\cdot 2\pi
+  = -\frac{4\pi m}{2m + M}.
+\]
+负号表明圆盘相对地面转动的方向与人行走的方向相反。
+\end{proof}
+
+\section{刚体定轴转动的功和能}
+
+\subsection{转动动能、力矩的功与功率}
+将刚体各质量元的动能求和，利用 $v_i^2 = r_i^2\omega^2$（速率 $v_i = r_i|\omega|$），得刚体定轴转动的\textbf{转动动能}：
+\[
+  E_k = \sum_i \frac{1}{2}\Delta m_i v_i^2
+  = \frac{1}{2}\left(\sum_i \Delta m_i r_i^2\right)\omega^2
+  = \frac{1}{2}J\omega^2.
+\]
+
+设外力 $\boldsymbol{F}$ 作用在刚体上距转轴为 $r$ 的点 $P$。当刚体转过微小有向角位移 $\dd\theta$ 时，$P$ 点沿圆弧移动 $\dd\boldsymbol{r}$（位移大小为 $|\dd\boldsymbol{r}| = r|\dd\theta|$，沿转动正向的分量为 $r\,\dd\theta$），外力所作的元功为
+\[
+  \dd W = \boldsymbol{F}\cdot\dd\boldsymbol{r} = F_t r\,\dd\theta = M\,\dd\theta.
+\]
+因此，外力矩在刚体从角位置 $\theta_1$ 转至 $\theta_2$ 过程中所作的\textbf{功}与瞬时\textbf{功率}分别为：
+\[
+  W = \int_{\theta_1}^{\theta_2} M\,\dd\theta,\qquad
+  P = \frac{\dd W}{\dd t} = M\frac{\dd\theta}{\dd t} = M\omega.
+\]
+当 $M$ 为恒力矩时，功简化为 $W = M\Delta\theta$。
+
+\subsection{定轴转动的动能定理与功能原理}
+
+\begin{theorem}[刚体定轴转动的动能定理]
+合外力矩对绕固定轴转动的刚体所作的功，等于刚体转动动能的增量：
+\[
+  W = \int_{\theta_1}^{\theta_2} M\,\dd\theta = \frac{1}{2}J\omega_2^2 - \frac{1}{2}J\omega_1^2 = \Delta E_k.
+\]
+\end{theorem}
+
+\begin{proof}
+将定轴转动定律 $M = J\alpha = J\dfrac{\dd\omega}{\dd t}$ 代入力矩的功的积分，利用 $\dfrac{\dd\theta}{\dd t} = \omega$ 换元（同时将积分上下限由 $\theta_1,\theta_2$ 换为对应的 $\omega_1,\omega_2$）：
+\[
+  W = \int_{\theta_1}^{\theta_2} M\,\dd\theta
+  = \int_{\theta_1}^{\theta_2} J\frac{\dd\omega}{\dd t}\,\dd\theta
+  = \int_{\omega_1}^{\omega_2} J\omega\,\dd\omega
+  = \frac{1}{2}J\omega_2^2 - \frac{1}{2}J\omega_1^2.
+\]
+\end{proof}
+
+对于处于均匀重力场中（尺度不太大）的刚体，其\textbf{重力势能}为各质量元重力势能之和：
+\[
+  E_p = \sum_i \Delta m_i g z_i
+  = mg\frac{\sum_i \Delta m_i z_i}{m}
+  = mg z_C,
+\]
+即刚体的重力势能相当于全部质量集中于质心 $C$ 时的重力势能。
+
+由于理想刚体任意两质元间距不变，刚体内力做功之和恒为零，因此质点系的\textbf{功能原理}与\textbf{机械能守恒定律}均直接适用于含有刚体的系统：
+\[
+  W_{\text{外}} + W_{\text{非保内}} = \Delta(E_k + E_p).
+\]
+当系统无外力（或仅保守内力做功、轴约束力不做功）且无非保守内力做功时，总机械能（平动动能 + 转动动能 + 势能）守恒。
+
+\subsection{质点直线运动与刚体定轴转动公式对照表}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{ccc}
+\toprule
+物理概念 & 质点的直线运动 & 刚体的定轴转动 \\
+\midrule
+运动学量 & $x,\quad v = \dfrac{\dd x}{\dd t},\quad a = \dfrac{\dd v}{\dd t} = \dfrac{\dd^2 x}{\dd t^2}$ & $\theta,\quad \omega = \dfrac{\dd\theta}{\dd t},\quad \alpha = \dfrac{\dd\omega}{\dd t} = \dfrac{\dd^2\theta}{\dd t^2}$ \\
+动量与动能 & $p = mv,\quad E_k = \dfrac{1}{2}mv^2$ & $L = J\omega,\quad E_k = \dfrac{1}{2}J\omega^2$ \\
+动力学原因与惯性 & 力 $F$，质量 $m$ & 力矩 $M$，转动惯量 $J$ \\
+元功与元冲量 & $\dd W = F\,\dd x,\quad F\,\dd t$ & $\dd W = M\,\dd\theta,\quad M\,\dd t$ \\
+基本动力学定律 & $F = ma$ & $M = J\alpha$ \\
+动量 / 角动量定理 & $\displaystyle\int F\,\dd t = p - p_0$ & $\displaystyle\int M\,\dd t = L - L_0$ \\
+动能定理 & $\displaystyle\int F\,\dd x = \frac{1}{2}mv^2 - \frac{1}{2}mv_0^2$ & $\displaystyle\int M\,\dd\theta = \frac{1}{2}J\omega^2 - \frac{1}{2}J\omega_0^2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{功、能与角动量综合例题}
+
+\begin{example}[滑轮与重物下落，课件 §5-4 例1]
+一个质量为 $M$、半径为 $R$ 的定滑轮（当作均匀圆盘）上绕有细绳，绳的一端固定在滑轮边上，另一端挂一质量为 $m$ 的物体而下垂。忽略轴处摩擦与绳的质量，求物体 $m$ 由静止下落高度 $h$ 时的速度 $v$ 和此时滑轮的角速度 $\omega$。
+\end{example}
+
+\begin{proof}[解]
+以滑轮、重物与地球为系统，轴处无摩擦且细绳张力为内力、总功为零，系统机械能守恒。重物重力势能减少 $mgh$，转化为重物平动动能与滑轮转动动能：
+\[
+  mgh = \frac{1}{2}J\omega^2 + \frac{1}{2}mv^2,
+\]
+其中 $J = \dfrac{1}{2}MR^2$，且绳与轮无滑动满足 $v = R\omega$。代入化简得
+\[
+  mgh = \frac{1}{4}Mv^2 + \frac{1}{2}mv^2 = \frac{2m + M}{4}v^2,
+\]
+解得
+\[
+  v = \sqrt{\frac{4mgh}{2m + M}},\qquad
+  \omega = \frac{v}{R} = \frac{1}{R}\sqrt{\frac{4mgh}{2m + M}}.
+\]
+\end{proof}
+
+\begin{example}[小球垂直弹性撞击水平细棒，课件 §5-4 例2]
+质量为 $M$、长为 $2l$ 的均质细棒，在竖直平面内可绕中心光滑水平轴 $O$ 转动。开始棒静止于水平位置，一质量为 $m$ 的小球以速度 $u$ 垂直落到棒的一端上，设碰撞为完全弹性碰撞。求碰后小球的回跳速度 $v$ 以及棒的角速度 $\omega$。
+\end{example}
+
+\begin{proof}[解]
+棒长为 $2l$，其绕中心轴 $O$ 的转动惯量为
+\[
+  J = \frac{1}{12}M(2l)^2 = \frac{1}{3}Ml^2,
+\]
+碰撞点距轴 $O$ 为 $l$。以小球和细棒为系统，设小球落于棒右端，取逆时针方向为角动量正方向。碰撞前小球向下运动，角动量为 $-mul$；设碰后小球以速度 $v$ 向上回跳（角动量 $+mvl$），棒以角速度 $\omega$ 顺时针转动（角动量 $-J\omega$）。
+
+碰撞瞬间，细棒重力与轴反力均过中心轴 $O$（力矩为零）；虽然小球重力对轴 $O$ 存在有限力矩（大小 $mgl$），但因碰撞时间极短（$\Delta t\to 0$），重力产生的角冲量远小于碰撞期间单个物体所受内部碰撞冲力的角冲量，故可忽略不计，系统对 $O$ 轴角动量近似守恒，且完全弹性碰撞动能守恒：
+\[
+  \begin{cases}
+    -mul = -J\omega + mvl,\\
+    \dfrac{1}{2}mu^2 = \dfrac{1}{2}mv^2 + \dfrac{1}{2}J\omega^2.
+  \end{cases}
+\]
+整理为
+\[
+  m(u + v)l = J\omega = \frac{1}{3}Ml^2\omega,\qquad
+  m(u - v)(u + v) = \frac{1}{3}Ml^2\omega^2.
+\]
+两式相除（$u + v \ne 0$）得 $u - v = l\omega$（即碰后相对分离速度 $v + l\omega$ 等于碰前接近速度 $u$）。代入第一式 $3m(u + v) = Ml\omega = M(u - v)$，解得
+\[
+  v = \frac{u(M - 3m)}{M + 3m},\qquad
+  \omega = \frac{u - v}{l} = \frac{6mu}{(M + 3m)l}.
+\]
+（注：当 $M > 3m$ 时 $v > 0$，小球向上回跳；当 $M = 3m$ 时 $v = 0$，小球静止；当 $M < 3m$ 时 $v < 0$，小球碰后继续向下运动。）
+\end{proof}
+
+\begin{example}[子弹射入细杆距轴 $a$ 处，课件 §5-4 例3]
+一长为 $l$、质量为 $m$ 的匀质细杆，可绕上端光滑水平轴 $O$ 在铅直面内摆动。当杆静止下垂时，一颗质量为 $m_0$ 的子弹水平射入与轴相距为 $a$ 处的杆内，并留在杆中，使杆能偏转到最大角度 $\theta = 30^\circ$，求子弹的初速度 $v_0$。
+\end{example}
+
+\begin{proof}[解]
+将运动过程分为两个阶段，分别应用对应的守恒定律。
+
+\textbf{阶段一（碰撞过程）：}此为完全非弹性碰撞，机械能不守恒，但对转轴 $O$ 角动量守恒。碰后子弹与细杆整体的转动惯量为
+\[
+  J = m_0 a^2 + \frac{1}{3}ml^2.
+\]
+设碰后瞬时角速度为 $\omega$，由角动量守恒得
+\[
+  m_0 v_0 a = J\omega \implies \omega = \frac{m_0 v_0 a}{J}.
+\]
+
+\textbf{阶段二（上摆过程）：}碰后系统绕光滑轴摆起至最大偏角 $\theta$ 处静止，机械能守恒。子弹升高 $a(1 - \cos\theta)$，细杆质心升高 $\dfrac{l}{2}(1 - \cos\theta)$，故
+\[
+  \frac{1}{2}J\omega^2 = m_0 g a(1 - \cos\theta) + mg\frac{l}{2}(1 - \cos\theta)
+  = \frac{1}{2}(2m_0 a + ml)g(1 - \cos\theta).
+\]
+（若如课件取子弹初位置为重力势能零点，写为 $\frac{1}{2}J\omega^2 + mg\left(a - \frac{l}{2}\right) = m_0 ga(1 - \cos\theta) + mg\left(a - \frac{l}{2}\cos\theta\right)$，化简后完全一致。）
+
+将 $\omega = \dfrac{m_0 v_0 a}{J}$ 代入上式得
+\[
+  \frac{m_0^2 v_0^2 a^2}{2J} = \frac{1}{2}(ml + 2m_0 a)g(1 - \cos\theta),
+\]
+代入 $J = \dfrac{1}{3}(ml^2 + 3m_0 a^2)$ 及 $1 - \cos 30^\circ = 1 - \dfrac{\sqrt{3}}{2} = \dfrac{2 - \sqrt{3}}{2}$，解得
+\begin{align*}
+  v_0 &= \frac{1}{m_0 a}\sqrt{J(ml + 2m_0 a)g(1 - \cos 30^\circ)}\\
+      &= \frac{1}{m_0 a}\sqrt{\frac{2 - \sqrt{3}}{6}(ml + 2m_0 a)(ml^2 + 3m_0 a^2)g}.
+\end{align*}
+\end{proof}
+
+\begin{example}[细杆绕距端 $l/3$ 的轴转动，课件 §5-4 例4]
+一质量为 $m$、长为 $l$ 的均质细杆 $AB$，转轴在 $O$ 点，距 $A$ 端 $l/3$ 处。今使棒从静止开始由水平位置绕 $O$ 点转动，求：
+\begin{enumerate}
+  \item 水平位置时的角速度和角加速度；
+  \item 垂直位置时的角速度和角加速度。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+细杆质心 $C$ 距 $A$ 端 $l/2$，故质心 $C$ 到转轴 $O$ 的距离为 $d = \dfrac{l}{2} - \dfrac{l}{3} = \dfrac{l}{6}$。由平行轴定理得杆对轴 $O$ 的转动惯量：
+\[
+  J_O = J_C + md^2 = \frac{1}{12}ml^2 + m\left(\frac{l}{6}\right)^2 = \frac{1}{9}ml^2.
+\]
+\begin{enumerate}
+  \item 在水平位置由静止释放，故 $\omega_0 = 0$。此时重力矩 $M_0 = mgd = \dfrac{mgl}{6}$，角加速度为
+  \[
+    \alpha_0 = \frac{M_0}{J_O} = \frac{mgl/6}{ml^2/9} = \frac{3g}{2l}.
+  \]
+  \item 设杆向下转过角度 $\theta$，重力矩 $M = mg\dfrac{l}{6}\cos\theta$。
+
+  \textbf{方法一（转动定律积分）：}由 $mg\dfrac{l}{6}\cos\theta = \dfrac{1}{9}ml^2\omega\dfrac{\dd\omega}{\dd\theta}$，得 $\omega\,\dd\omega = \dfrac{3g}{2l}\cos\theta\,\dd\theta$。从 $\theta = 0$ 积分至 $\theta = \dfrac{\pi}{2}$：
+  \[
+    \frac{1}{2}\omega^2 = \int_0^{\pi/2}\frac{3g}{2l}\cos\theta\,\dd\theta = \frac{3g}{2l}
+    \implies \omega = \sqrt{\frac{3g}{l}}.
+  \]
+
+  \textbf{方法二（机械能守恒）：}杆转至垂直位置时质心下降 $\dfrac{l}{6}$，故
+  \[
+    \frac{1}{2}\left(\frac{1}{9}ml^2\right)\omega^2 = mg\frac{l}{6}
+    \implies \omega = \sqrt{\frac{3g}{l}}.
+  \]
+  在垂直位置（$\theta = \pi/2$），重力作用线通过转轴 $O$，重力矩 $M = 0$，故角加速度 $\alpha = \dfrac{M}{J_O} = 0$。
+\end{enumerate}
+\end{proof}
+
+\begin{example}[粗糙水平面上均匀圆盘的减速停止，课件 §5-4 例5]
+一半径为 $R$、质量为 $m$ 的均匀圆盘平放在粗糙的水平面上（支持力均匀分布）。若它的初角速度为 $\omega_0$，绕中心 $O$ 旋转，设动摩擦系数为 $\mu$，问经过多长时间圆盘才停止？
+\end{example}
+
+\begin{proof}[解]
+圆盘上不同半径处的摩擦力力臂不同，需微元积分求总摩擦力矩。在盘面上取半径为 $r$、宽为 $\dd r$ 的同心细圆环，其质量为
+\[
+  \dd m = \frac{m}{\pi R^2}\cdot 2\pi r\,\dd r = \frac{2mr\,\dd r}{R^2}.
+\]
+该细环所受滑动摩擦力大小为 $\dd f = \mu g\,\dd m$，力臂为 $r$ 且与转动方向相反，故元摩擦力矩为
+\[
+  \dd M = -r\,\dd f = -\mu g r\,\dd m = -\frac{2\mu m g r^2\,\dd r}{R^2}.
+\]
+对整个圆盘从 $r = 0$ 积分到 $r = R$ 得总摩擦力矩：
+\[
+  M = \int_0^R -\frac{2\mu m g r^2}{R^2}\,\dd r = -\frac{2}{3}\mu mgR.
+\]
+圆盘的转动惯量 $J = \dfrac{1}{2}mR^2$。由于 $M$ 为恒力矩，可用两种方法求停止时间：
+
+\textbf{方法一（转动定律）：}角加速度 $\alpha = \dfrac{M}{J} = \dfrac{-\frac{2}{3}\mu mgR}{\frac{1}{2}mR^2} = -\dfrac{4\mu g}{3R}$，由 $\omega = \omega_0 + \alpha t = 0$ 解得
+\[
+  t = -\frac{\omega_0}{\alpha} = \frac{3R\omega_0}{4\mu g}.
+\]
+
+\textbf{方法二（角动量定理）：}由 $\displaystyle\int_0^t M\,\dd t = L - L_0$，即 $Mt = 0 - J\omega_0$，直接得
+\[
+  t = \frac{-J\omega_0}{M} = \frac{-\frac{1}{2}mR^2\omega_0}{-\frac{2}{3}\mu mgR} = \frac{3R\omega_0}{4\mu g}.
+\]
+\end{proof}
+
+\begin{example}[套在光滑旋转细杆上的小环滑离，课件 §5-4 例6]
+质量为 $m$ 的小环套在一长为 $l$、质量为 $M = 3m$ 的均匀杆 $AB$ 上（注：原课件题干漏印杆长符号 $l$），杆可绕过其 $A$ 端的固定竖直轴在水平面上自由旋转。开始时小环位于 $A$ 点，杆旋转的角速度为 $\omega_0$。当小环从 $A$ 点处沿光滑杆向外滑行到脱离杆（$B$ 端）时，小环的速度大小为多少？
+\end{example}
+
+\begin{proof}[解]
+以杆与小环为系统。整个过程在水平面内进行，对竖直轴 $A$ 合外力矩为零，系统角动量守恒；又因杆光滑无摩擦，杆与小环间的弹性正压力为内力且总功为零，系统机械能（动能）守恒。
+
+初始时小环位于紧邻 $A$ 点的极小径向微扰处（$r(0)=0^+$，使小环得以在离心效应下沿杆向外滑出；严格取 $r(0)=0,\dot{r}(0)=0$ 时径向方程 $\ddot{r}=r\omega^2$ 仅有平凡解 $r\equiv 0$，本题所求即 $r(0)\to 0^+$ 的标准极限），其初始动能与对轴角动量趋于零；杆对 $A$ 轴的转动惯量为 $J = \dfrac{1}{3}Ml^2$。设小环滑到 $B$ 端刚要脱离时，杆的角速度为 $\omega$，小环对地速度大小为 $v$，与杆的夹角为 $\theta$。小环沿垂直于杆的切向分速度与杆端一致，即 $v\sin\theta = l\omega$。
+
+列对 $A$ 点的角动量守恒方程与动能守恒方程：
+\[
+  \begin{cases}
+    \dfrac{1}{3}Ml^2\omega_0 = \dfrac{1}{3}Ml^2\omega + m l v\sin\theta = \left(\dfrac{1}{3}M + m\right)l^2\omega,\\[0.6em]
+    \dfrac{1}{2}\left(\dfrac{1}{3}Ml^2\right)\omega_0^2 = \dfrac{1}{2}\left(\dfrac{1}{3}Ml^2\right)\omega^2 + \dfrac{1}{2}mv^2.
+  \end{cases}
+\]
+由第一式解得 $\omega = \dfrac{M}{M + 3m}\omega_0$，代入第二式得
+\[
+  mv^2 = \frac{1}{3}Ml^2(\omega_0^2 - \omega^2)
+  = \frac{1}{3}Ml^2\omega_0^2\left[1 - \frac{M^2}{(M + 3m)^2}\right]
+  = \frac{mM(2M + 3m)l^2\omega_0^2}{(M + 3m)^2}.
+\]
+开方并代入 $M = 3m$，得小环脱离杆时的速度大小为
+\[
+  v = \frac{l\omega_0}{M + 3m}\sqrt{M(2M + 3m)}
+  = \frac{l\omega_0}{6m}\sqrt{3m\cdot 9m}
+  = \frac{\sqrt{3}}{2}l\omega_0.
+\]
+\end{proof}
+
+\begin{example}[跷跷板弹人问题，课件 §5-4 例7]
+一人 $M$ 由距水平跷板高为 $h$ 处自由下落到跷板的一端 $A$，把站在另一端的人 $N$ 弹了起来。跷板是匀质的，长度为 $l$，质量为 $m'$（注：原课件题干漏印符号 $m'$，据解答式补全），可绕中部支撑点 $C$ 在竖直平面内转动，两人的质量均为 $m$。假定人 $M$ 落在跷板上与跷板的碰撞为完全非弹性碰撞，问人 $N$ 可弹起多高？
+\end{example}
+
+\begin{proof}[解]
+人 $M$ 自由下落高度 $h$，碰撞前瞬时速度为 $v_M = \sqrt{2gh}$。
+
+碰撞瞬间以两人与跷板为系统，对中心支撑轴 $C$ 而言，支点反力过轴、两人重力矩对称抵消且内力冲力远大于重力，故系统对轴 $C$ 角动量守恒。设碰撞后瞬间跷板角速度为 $\omega$，则两端的人 $M$ 与人 $N$ 具有相同的线速度大小 $u = \dfrac{l}{2}\omega$。跷板绕中心轴 $C$ 的转动惯量 $J = \dfrac{1}{12}m'l^2$，由角动量守恒得
+\[
+  m v_M \frac{l}{2}
+  = J\omega + 2m u\frac{l}{2}
+  = \frac{1}{12}m'l^2\omega + \frac{1}{2}ml^2\omega
+  = \frac{m' + 6m}{12}l^2\omega.
+\]
+解得
+\[
+  \omega = \frac{6m\sqrt{2gh}}{(m' + 6m)l},\qquad
+  u = \frac{l}{2}\omega = \frac{3m}{m' + 6m}\sqrt{2gh}.
+\]
+按课件理想化模型（假定碰撞完成后人 $N$ 随即与板脱离，仅在重力作用下以初速 $u$ 竖直上抛；若不假定立即离板，因两人等质量对称，碰后初始角加速度为零，人 $N$ 仍会受板支持力），人 $N$ 能达到的最大高度为
+\[
+  h' = \frac{u^2}{2g} = \frac{l^2\omega^2}{8g} = \left(\frac{3m}{m' + 6m}\right)^2 h.
+\]
+\end{proof}
+
+\begin{example}[单摆与细直杆的完全弹性碰撞，课件 §5-4 例8]
+长为 $l$ 的均质细直杆 $OA$，一端悬于 $O$ 点铅直下垂。一单摆也悬于 $O$ 点，摆线长也为 $l$，摆球质量为 $m$。现将单摆拉到水平位置后由静止释放，摆球在 $A$ 处与直杆作完全弹性碰撞后恰好静止。忽略一切阻力，试求：
+\begin{enumerate}
+  \item 细直杆的质量 $m_0$；
+  \item 碰撞后细直杆摆动的最大角度 $\theta$。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+摆球与细直杆对悬点轴 $O$ 的转动惯量分别为
+\[
+  J_m = ml^2,\qquad J_{m_0} = \frac{1}{3}m_0 l^2.
+\]
+\begin{enumerate}
+  \item 设碰撞前瞬间摆球的角速度为 $\omega_m$，碰撞后瞬间细直杆的角速度为 $\omega_{m_0}$，而摆球碰后静止。碰撞瞬间对轴 $O$ 合外力矩为零，且为完全弹性碰撞，分别由角动量守恒与动能守恒得
+  \[
+    J_m\omega_m = J_{m_0}\omega_{m_0},\qquad
+    \frac{1}{2}J_m\omega_m^2 = \frac{1}{2}J_{m_0}\omega_{m_0}^2.
+  \]
+  因 $\omega_m \ne 0$，两式相除得 $\omega_m = \omega_{m_0}$，代回第一式即得
+  \[
+    J_m = J_{m_0} \implies ml^2 = \frac{1}{3}m_0 l^2 \implies m_0 = 3m.
+  \]
+  \item 从单摆水平释放，经完全弹性碰撞，到细直杆摆至最大角度 $\theta$ 静止，全过程无机械能损失。取最低点 $A$ 为参考零势能面（或比较初末势能变化），摆球减少的重力势能 $mgl$ 全部转化为细直杆质心升高 $\dfrac{l}{2}(1 - \cos\theta)$ 所增加的重力势能：
+  \[
+    mgl = m_0 g\frac{l}{2}(1 - \cos\theta).
+  \]
+  将 $m_0 = 3m$ 代入，得
+  \[
+    1 = \frac{3}{2}(1 - \cos\theta)
+    \implies \cos\theta = \frac{1}{3}
+    \implies \theta = \arccos\frac{1}{3} \approx 70.5^\circ.
+  \]
+\end{enumerate}
+\end{proof}
+
+\section{本章配套作业与复习要点}
+
+\subsection{配套作业（课件原文摘录）}
+课件第 196 页（第五章末页）布置本章习题如下：
+\begin{quote}
+\textbf{习题}（课件 p.196）：1, 3, 5;\quad 7, 9, 11, 13;\quad 15, 17, 21.
+\end{quote}
+（注：课件未写明教材版次与章号前缀，仅列出第五章对应习题题号，请结合本学期所用《大学物理》教材第五章习题核对。）
+
+\subsection{高频考点与易错点提醒}
+\begin{enumerate}
+  \item \textbf{加速转动时有质量滑轮两侧张力不等}：轻质滑轮两侧绳张力相等（$T_1 = T_2$），但当单滑轮质量 $M$ 不可忽略且存在角加速度（$\alpha \ne 0$）时，必须区分 $T_1$ 与 $T_2$，由 $(T_2 - T_1)R = J\alpha$ 提供转动加速度（同轴双轮则比较 $T_1 R_1$ 与 $T_2 R_2$），切忌一律把两侧张力当成同一个 $T$。
+  \item \textbf{平行轴定理必须以质心轴为基准}：公式 $J = J_C + md^2$ 中的 $J_C$ 一定是绕\textbf{质心轴}的转动惯量。若已知某非质心轴的 $J_1$，须先反求 $J_C = J_1 - md_1^2$，再求另一平行轴的 $J_2 = J_C + md_2^2$。
+  \item \textbf{区分「角动量守恒」与「动量守恒 / 机械能守恒」}：定轴碰撞（如子弹打入细杆、单摆撞细杆、跷跷板）中，固定转轴在碰撞瞬间往往提供巨大的冲击外力，故\textbf{总动量一般不守恒}，但因轴反力过转轴、力臂为零，对转轴的\textbf{角动量守恒}；完全非弹性碰撞（如子弹留在杆内）只能分阶段处理——碰撞瞬间用角动量守恒，碰后摆动用机械能守恒，切忌跨碰撞直接用机械能守恒。
+  \item \textbf{变力矩转动不可套用匀变速公式}：如细杆在重力作用下摆动，质心到轴的水平距离为 $x_C = \dfrac{l}{2}\cos\theta$，故重力矩 $M = mg x_C = \dfrac{1}{2}mgl\cos\theta$ 随角度变化，$\alpha$ 非恒量。求角速度应优先用\textbf{机械能守恒}或动能定理，或用链式法则 $\alpha = \omega\frac{\dd\omega}{\dd\theta}$ 分离变量积分。
+  \item \textbf{连续分布阻力矩与质心势能的计算}：粗糙平面上的圆盘摩擦力矩不可把全部摩擦力集中到某一半径，必须取圆环微元 $\dd m = \frac{2mr\,\dd r}{R^2}$ 积分得 $M = -\frac{2}{3}\mu mgR$；刚体重力矩与重力势能变化则只需追踪\textbf{质心}位置的变化。
+\end{enumerate}
+
+\end{document}

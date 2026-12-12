@@ -1,0 +1,798 @@
+% !TeX program = lualatex
+% halo:begin
+% {
+%   "version": 1,
+%   "publish": true,
+%   "course": "mechanics",
+%   "section": "6.1",
+%   "title": "大学物理（力学）6.1：简谐振动",
+%   "categories": [
+%     "study-notes"
+%   ],
+%   "tags": [
+%     "physics"
+%   ],
+%   "excerpt": "简谐振动的动力学与运动学方程、特征量与相位关系、旋转矢量法及初相象限判别、单摆与广义简谐振动、能量守恒、简谐振动合成（含拍与垂直合成）、阻尼振动与受迫共振。"
+% }
+% halo:end
+% 编译：lualatex 06-01-simple-harmonic-motion.tex（建议运行两次）
+% 来源：上海大学《大学物理（力学）》第 6 章课件（p.197–247）。
+% LuaLaTeX 嵌入中文字体及 Unicode 映射，兼容 PDF 预览与文字复制。
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[UTF8,fontset=fandol,a4paper,12pt]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem,fancyhdr,booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\dd}{\mathrm{d}}
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{example}[definition]{例题}
+\renewcommand{\proofname}{证明}
+\setlist[enumerate]{leftmargin=2em,itemsep=0.3em,topsep=0.3em}
+\setlist[itemize]{leftmargin=1.8em,itemsep=0.25em,topsep=0.25em}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 大学物理（力学）}
+\fancyhead[R]{\small 6.1\quad 简谐振动}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+
+\title{简谐振动}
+\author{Yuchen Zhang}
+\date{整理日期：2026年12月12日}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}\vspace{0.6em}
+    \@author\par\vspace{0.2em}
+    {\small\@date\par}
+  \end{center}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\section{简谐振动的动力学方程与运动学方程}
+机械振动是物体在平衡位置附近所做的往复运动，其中最基本、最典型的是\textbf{简谐振动}。下面从水平弹簧振子出发，建立简谐振动的动力学微分方程与运动学方程。
+
+\subsection{弹簧振子模型与线性恢复力}
+考虑光滑水平面上的水平弹簧振子：质量为 $m$ 的小球（视为质点）系于劲度系数为 $k$ 的轻弹簧一端，弹簧另一端固定。取弹簧处于原长时小球所在位置为坐标原点 $O$（平衡位置），沿弹簧轴线建立 $x$ 轴。
+
+当小球偏离平衡位置的位移为 $x$ 时，在弹性限度内，根据胡克定律，小球受到的弹性力为
+\[
+  \vec{F} = -k\vec{x}\qquad\text{（标量式 } F = -kx\text{）}.
+\]
+该力称为\textbf{线性恢复力}，具有两个核心特征：
+\begin{enumerate}
+  \item 大小与偏离平衡位置的位移大小 $|x|$ 成正比；
+  \item 方向与位移方向恒相反，始终指向平衡位置 $O$。
+\end{enumerate}
+
+\subsection{动力学微分方程与运动学通解}
+由牛顿第二定律 $F = ma = m\dfrac{\dd^2 x}{\dd t^2}$，代入线性恢复力 $F = -kx$，得
+\[
+  m\frac{\dd^2 x}{\dd t^2} = -kx.
+\]
+令固有圆频率（角频率）
+\[
+  \omega = \sqrt{\frac{k}{m}},
+\]
+则方程化为标准的\textbf{简谐振动动力学微分方程}：
+\[
+  \frac{\dd^2 x}{\dd t^2} + \omega^2 x = 0,\qquad\text{即}\qquad \frac{\dd^2 x}{\dd t^2} = -\omega^2 x.
+\]
+
+\begin{definition}[简谐振动]
+凡是质点（或物理量）偏离平衡位置的位移 $x$ 随时间 $t$ 按余弦（或正弦）规律变化，即满足
+\[
+  x = A\cos(\omega t + \varphi)
+\]
+的运动（其中 $A\ge 0$、$\omega>0$、$\varphi$ 均为常数；非平凡振动取 $A>0$，而 $A=0$ 对应静止于平衡位置的平凡解），称为\textbf{简谐振动}（简谐运动）。上式（允许 $A\ge 0$）称为简谐振动的\textbf{运动学方程}，它是二阶常系数齐次线性微分方程 $\dfrac{\dd^2 x}{\dd t^2} + \omega^2 x = 0$ 的通解。
+\end{definition}
+
+验证其为通解：对 $x = A\cos(\omega t+\varphi)$ 连续求两次导数，得速度与加速度分别为
+\begin{align*}
+  v &= \frac{\dd x}{\dd t} = -\omega A\sin(\omega t + \varphi), \\
+  a &= \frac{\dd^2 x}{\dd t^2} = -\omega^2 A\cos(\omega t + \varphi) = -\omega^2 x,
+\end{align*}
+且表达式中含有两个相互独立的任意积分常数 $A$ 与 $\varphi$：当初始条件 $(x_0,v_0)\neq(0,0)$ 时，$A>0$ 唯一确定，初相 $\varphi$ 在模 $2\pi$ 意义下（例如限定于 $(-\pi,\pi]$ 或 $[0,2\pi)$ 内）唯一确定；当 $x_0=v_0=0$ 时 $A=0$，初相 $\varphi$ 无定义（可任取）。
+
+\subsection{由初始条件确定振幅与初相}
+设初始时刻 $t=0$ 时，质点的位置与速度分别为 $x(0) = x_0$、$v(0) = v_0$，代入位移与速度方程得
+\begin{equation}
+  \begin{cases}
+    x_0 = A\cos\varphi, \\
+    v_0 = -\omega A\sin\varphi.
+  \end{cases}
+  \label{eq:initial-conditions}
+\end{equation}
+将第二式两边同除以 $-\omega$ 后，与第一式分别平方再相加，消去 $\varphi$，得
+\[
+  x_0^2 + \frac{v_0^2}{\omega^2} = A^2(\cos^2\varphi + \sin^2\varphi) = A^2.
+\]
+因为 $A > 0$，故\textbf{振幅}为
+\[
+  A = \sqrt{x_0^2 + \frac{v_0^2}{\omega^2}}.
+\]
+再将上述初值方程组中两式相除（当 $x_0 \ne 0$ 时），得
+\[
+  \tan\varphi = -\frac{v_0}{\omega x_0}.
+\]
+
+\noindent\textbf{注：}课件中将上式简记为 $\varphi = \arctan\!\left(-\dfrac{v_0}{\omega x_0}\right)$，但需特别注意：反正切函数的主值仅落在 $\left(-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right)$ 内，而在 $[-\pi, \pi)$（或 $[0, 2\pi)$）内满足同一 $\tan\varphi$ 值的角相差 $\pi$、共有两个。因此\textbf{不能仅由 $\arctan$ 直接定出 $\varphi$}，必须同时利用初值条件 $\cos\varphi = \dfrac{x_0}{A}$ 与 $\sin\varphi = -\dfrac{v_0}{\omega A}$ 的正负号来确定 $\varphi$ 所在的象限（第 3 节旋转矢量法给出了最直观的判别方式）。当 $x_0 = 0$ 时：若 $v_0 > 0$ 则 $\varphi = -\dfrac{\pi}{2}$；若 $v_0 < 0$ 则 $\varphi = \dfrac{\pi}{2}$。
+
+\section{描述简谐振动的特征量与相位关系}
+简谐振动方程 $x = A\cos(\omega t + \varphi)$ 中，$A$、$\omega$（或 $T,\nu$）与 $\varphi$ 称为描述简谐振动的三个特征量。
+
+\subsection{振幅、周期、频率与圆频率}
+\begin{enumerate}
+  \item \textbf{振幅 $A$}：质点偏离平衡位置的最大位移的大小（恒取正值 $A = |x_{\max}|$）。振幅由初始条件 $(x_0, v_0)$ 决定，反映振动的强弱。
+  \item \textbf{周期 $T$ 与频率 $\nu$}：完成一次完整振动所经历的时间称为\textbf{周期} $T$（单位：$\mathrm{s}$）；单位时间内完成完整振动的次数称为\textbf{频率} $\nu = \dfrac{1}{T}$（单位：$\mathrm{Hz}$ 或 $\mathrm{s}^{-1}$）。
+  \item \textbf{圆频率（角频率）$\omega$}：由周期性条件
+  \[
+    A\cos\bigl[\omega(t+T) + \varphi\bigr] = A\cos(\omega t + \varphi)
+  \]
+  可知 $\omega T = 2\pi$，故
+  \[
+    T = \frac{2\pi}{\omega}, \qquad \omega = \frac{2\pi}{T} = 2\pi\nu\quad\text{（单位：}\mathrm{rad\cdot s^{-1}}\text{ 或 }\mathrm{s^{-1}}\text{）}.
+  \]
+  $\omega$ 在数值上等于 $2\pi$ 秒内的振动次数。
+\end{enumerate}
+
+对于弹簧振子，其固有角频率、固有周期与固有频率分别为
+\[
+  \omega = \sqrt{\frac{k}{m}}, \qquad
+  T = \frac{2\pi}{\omega} = 2\pi\sqrt{\frac{m}{k}}, \qquad
+  \nu = \frac{1}{2\pi}\sqrt{\frac{k}{m}}.
+\]
+可见，$\omega$、$T$、$\nu$ \textbf{仅取决于振动系统自身的物理性质}（$k$ 与 $m$），与振幅 $A$ 及初始条件无关。
+
+\subsection{相位、初相与相位差}
+\begin{definition}[相位、初相与相位差]
+在简谐振动方程 $x = A\cos(\omega t + \varphi)$ 中：
+\begin{enumerate}
+  \item 称 $\phi(t) = \omega t + \varphi$ 为 $t$ 时刻的\textbf{相位}（或\textbf{相}），它完整地反映 $t$ 时刻质点的运动状态（同时决定 $x = A\cos\phi$ 与 $v = -\omega A\sin\phi$）。运动状态随相位的变化周期为 $2\pi$。
+  \item 称 $\varphi = \phi(0)$ 为\textbf{初相位}（简称\textbf{初相}），反映 $t=0$ 时刻的初始运动状态，通常取值在 $(-\pi, \pi]$（或 $[0, 2\pi)$）内。
+  \item 设有两个同频率简谐振动 $x_1 = A_1\cos(\omega t + \varphi_1)$ 与 $x_2 = A_2\cos(\omega t + \varphi_2)$，称
+  \[
+    \Delta\phi = \phi_2 - \phi_1 = (\omega t + \varphi_2) - (\omega t + \varphi_1) = \varphi_2 - \varphi_1
+  \]
+  为两振动的\textbf{相位差}（位相差）。同频率两振动的相位差不随时间变化，常化归到主值区间 $-\pi < \Delta\phi \le \pi$ 内讨论。
+\end{enumerate}
+\end{definition}
+
+相位差 $\Delta\phi = \phi_2 - \phi_1$ 的物理意义如下（在 $-\pi < \Delta\phi \le \pi$ 约定下）：
+\begin{itemize}
+  \item 若 $\Delta\phi > 0$，称 $x_2$ 的振动\textbf{超前} $x_1$ 的振动 $\Delta\phi$（在 $x\text{-}t$ 图像中，$x_2$ 的波峰先出现，曲线位于 $x_1$ 左侧）；
+  \item 若 $\Delta\phi < 0$，称 $x_2$ 的振动\textbf{落后} $x_1$ 的振动 $|\Delta\phi|$；
+  \item 两种重要特殊情形（$n = 0, \pm 1, \pm 2, \dots$）：
+  \[
+    \Delta\phi =
+    \begin{cases}
+      2n\pi, & \text{同相位（步调完全一致）}, \\
+      (2n+1)\pi, & \text{反相位（步调完全相反）}.
+    \end{cases}
+  \]
+\end{itemize}
+
+\subsection{位移、速度与加速度之间的相位关系}
+将速度与加速度均改写为正振幅的余弦形式，得
+\begin{align*}
+  x &= A\cos(\omega t + \varphi), \\
+  v &= -A\omega\sin(\omega t + \varphi) = v_m\cos\!\left(\omega t + \varphi + \frac{\pi}{2}\right), && (v_m = A\omega), \\
+  a &= -A\omega^2\cos(\omega t + \varphi) = a_m\cos(\omega t + \varphi + \pi) = -\omega^2 x, && (a_m = A\omega^2).
+\end{align*}
+由此直接读出三者的相位关系：
+\begin{enumerate}
+  \item 速度 $v$ 的相位超前位移 $x$ 的相位 $\dfrac{\pi}{2}$（时间上超前 $\dfrac{T}{4}$）；
+  \item 加速度 $a$ 的相位超前速度 $v$ 的相位 $\dfrac{\pi}{2}$，超前位移 $x$ 的相位 $\pi$，即加速度与位移始终\textbf{反相}。
+\end{enumerate}
+
+\section{简谐运动的旋转矢量图示法}
+旋转矢量法把三角函数运算转化为平面几何与圆周旋转，是求初相、判象限、算时间间隔以及处理同频振动合成的最有力工具。
+
+\subsection{简谐运动与匀速圆周运动的对应关系}
+在平面内作以原点 $O$ 为圆心、半径为 $A$ 的\textbf{参考圆}，从 $O$ 出发作长度为 $A$ 的矢量 $\vec{A}$（称为\textbf{旋转矢量}或\textbf{振幅矢量}），规定：
+\begin{itemize}
+  \item 矢量长度等于振幅 $A$；
+  \item 矢量绕原点 $O$ 以角速度 $\omega$ 沿\textbf{逆时针方向}匀速旋转；
+  \item $t=0$ 时刻，矢量 $\vec{A}_0$ 与 $x$ 轴正方向的夹角为初相 $\varphi$；
+  \item $t$ 时刻，矢量 $\vec{A}$ 与 $x$ 轴正方向的夹角为相位 $\omega t + \varphi$。
+\end{itemize}
+则矢量端点 $M(t)$ 在 $x$ 轴上的投影点 $P$ 的坐标为
+\[
+  x = A\cos(\omega t + \varphi),
+\]
+其运动规律严格等同于该简谐振动；同时，$M$ 点切向速度（大小为 $A\omega$）在 $x$ 轴上的投影恰为 $v = -A\omega\sin(\omega t+\varphi)$，向心加速度（大小为 $A\omega^2$）在 $x$ 轴上的投影恰为 $a = -A\omega^2\cos(\omega t+\varphi)$。
+
+\subsection{利用旋转矢量法判定初相（或任意时刻相位）所在象限}
+因为旋转矢量始终\textbf{逆时针}转动：
+\begin{itemize}
+  \item 当矢量位于\textbf{上半平面}（第一、二象限）时，端点 $M$ 向左上方或左下方运动，其在 $x$ 轴上的投影点 $P$ 向 $x$ 轴负方向移动，故\textbf{速度 $v < 0$}；
+  \item 当矢量位于\textbf{下半平面}（第三、四象限）时，端点 $M$ 在 $x$ 轴上的投影点 $P$ 向 $x$ 轴正方向移动，故\textbf{速度 $v > 0$}；
+  \item 当矢量位于\textbf{右半平面}（第一、四象限）时，投影 $x > 0$；位于\textbf{左半平面}（第二、三象限）时，投影 $x < 0$。
+\end{itemize}
+
+据此可得 $(x_0, v_0)$ 符号与初相 $\varphi \in (-\pi, \pi]$ 所在象限（或坐标轴）的一一对应关系，汇总于表~\ref{tab:quadrant}。
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{由初始状态 $(x_0, v_0)$ 判定旋转矢量位置与初相 $\varphi \in (-\pi,\pi]$}
+  \label{tab:quadrant}
+  \begin{tabular}{@{}ccccc@{}}
+    \toprule
+    $x_0$ 的符号 & $v_0$ 的符号 & 旋转矢量位置 & $\varphi$ 所在范围 & 典型特殊情形 \\
+    \midrule
+    $x_0 > 0$ & $v_0 < 0$ & 第一象限 & $\left(0,\,\dfrac{\pi}{2}\right)$ & $x_0 = \dfrac{A}{2},\, v_0 < 0 \Rightarrow \varphi = \dfrac{\pi}{3}$ \\[0.6em]
+    $x_0 < 0$ & $v_0 < 0$ & 第二象限 & $\left(\dfrac{\pi}{2},\,\pi\right)$ & $x_0 = -\dfrac{A}{2},\, v_0 < 0 \Rightarrow \varphi = \dfrac{2\pi}{3}$ \\[0.6em]
+    $x_0 < 0$ & $v_0 > 0$ & 第三象限 & $\left(-\pi,\,-\dfrac{\pi}{2}\right)$ & $x_0 = -\dfrac{A}{2},\, v_0 > 0 \Rightarrow \varphi = -\dfrac{2\pi}{3}$ \\[0.6em]
+    $x_0 > 0$ & $v_0 > 0$ & 第四象限 & $\left(-\dfrac{\pi}{2},\,0\right)$ & $x_0 = \dfrac{A}{2},\, v_0 > 0 \Rightarrow \varphi = -\dfrac{\pi}{3}$ \\[0.6em]
+    \midrule
+    $x_0 = A$ & $v_0 = 0$ & 正 $x$ 轴 & $\varphi = 0$ & 正向最大位移处 \\
+    $x_0 = 0$ & $v_0 = -A\omega < 0$ & 正 $y$ 轴 & $\varphi = \dfrac{\pi}{2}$ & 平衡位置向负向运动 \\[0.4em]
+    $x_0 = -A$ & $v_0 = 0$ & 负 $x$ 轴 & $\varphi = \pi$ & 负向最大位移处 \\
+    $x_0 = 0$ & $v_0 = A\omega > 0$ & 负 $y$ 轴 & $\varphi = -\dfrac{\pi}{2}$ & 平衡位置向正向运动 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{利用旋转矢量求时间间隔的通法：}若已知质点先后处于两个运动状态，先由表~\ref{tab:quadrant} 确定两状态对应的旋转矢量相位 $\phi_1$、$\phi_2$，沿逆时针方向量出矢量转过的角度 $\Delta\phi = \phi_2 - \phi_1 > 0$，则经历的时间直接为
+\[
+  \Delta t = \frac{\Delta\phi}{\omega}.
+\]
+
+\subsection{核心例题}
+
+\begin{example}[弹簧振子由初始条件求振动方程，课件 p.210 例 1]
+一弹簧振子 $k = 8\,\mathrm{N/m}$，$m = 2\,\mathrm{kg}$，初始时刻 $x_0 = 3\,\mathrm{m}$，$v_0 = 8\,\mathrm{m/s}$（国际单位制）。求：$\omega$、$A$、$\varphi$ 及振动方程。
+\end{example}
+
+\begin{proof}[解]
+由弹簧振子固有角频率公式得
+\[
+  \omega = \sqrt{\frac{k}{m}} = \sqrt{\frac{8}{2}} = 2\,\mathrm{rad/s}.
+\]
+由初始条件求振幅：
+\[
+  A = \sqrt{x_0^2 + \left(\frac{v_0}{\omega}\right)^2} = \sqrt{3^2 + \left(\frac{8}{2}\right)^2} = \sqrt{9 + 16} = 5\,\mathrm{m}.
+\]
+由正切关系求初相的候选值：
+\[
+  \tan\varphi = -\frac{v_0}{\omega x_0} = -\frac{8}{2\times 3} = -\frac{4}{3},
+\]
+在 $(-\pi,\pi]$ 内对应的两个角为
+\[
+  \varphi_1 = -53.13^\circ \approx -0.9273\,\mathrm{rad} \approx -0.295\pi, \qquad
+  \varphi_2 = 126.87^\circ.
+\]
+由于 $x_0 = 3 > 0$ 且 $v_0 = 8 > 0$，根据旋转矢量法（表~\ref{tab:quadrant}），初相旋转矢量位于\textbf{第四象限}，故取
+\[
+  \varphi = \varphi_1 = -53.13^\circ \approx -0.295\pi.
+\]
+因此，振动方程为
+\[
+  x = 5\cos(2t - 53.13^\circ)\,\mathrm{m} \approx 5\cos(2t - 0.295\pi)\,\mathrm{m}.
+\]
+\end{proof}
+
+\noindent\textbf{注（课件勘误）：}课件 p.210 前文已求得 $\varphi_1 = -53.13^\circ$，但在末行抄写振动方程时误写为 $5\cos(2t - 53.3^\circ) = 5\cos(2t - 0.296\pi)$；严格按 $\arctan(-4/3) = -53.130^\circ$ 换算弧度应为 $-0.2952\pi \approx -0.295\pi$。
+
+\begin{example}[振动方程、瞬时运动量与旋转矢量求时间，课件 p.211--214 例 2]
+一质点沿 $x$ 轴作简谐振动，振幅为 $12\,\mathrm{cm}$，周期为 $2\,\mathrm{s}$。当 $t=0$ 时，位移为 $6\,\mathrm{cm}$，且向 $x$ 轴正方向运动。求：
+\begin{enumerate}
+  \item 振动方程；
+  \item $t = 0.5\,\mathrm{s}$ 时，质点的位置、速度和加速度；
+  \item 如果在某时刻质点位于 $x = -6\,\mathrm{cm}$，且向 $x$ 轴负方向运动，从该位置回到平衡位置所需要的最短时间。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+设简谐振动方程为 $x = A\cos(\omega t + \varphi)$。
+\begin{enumerate}
+  \item 已知 $A = 12\,\mathrm{cm} = 0.12\,\mathrm{m}$，$T = 2\,\mathrm{s}$，则圆频率为
+  \[
+    \omega = \frac{2\pi}{T} = \frac{2\pi}{2} = \pi\,\mathrm{rad\cdot s^{-1}}.
+  \]
+  初始条件：$t = 0$ 时，$x_0 = 0.06\,\mathrm{m} = \dfrac{A}{2} > 0$，$v_0 > 0$。代入 $x_0 = A\cos\varphi$ 得
+  \[
+    \cos\varphi = \frac{x_0}{A} = \frac{0.06}{0.12} = \frac{1}{2} \implies \varphi = \pm\frac{\pi}{3}.
+  \]
+  由 $v_0 = -\omega A\sin\varphi > 0$ 得 $\sin\varphi < 0$（或用旋转矢量法：$x_0 > 0, v_0 > 0$ 对应第四象限），故 $\varphi = -\dfrac{\pi}{3}$。从而振动方程为
+  \[
+    x = 0.12\cos\!\left(\pi t - \frac{\pi}{3}\right)\,\mathrm{m}.
+  \]
+
+  \item 当 $t = 0.5\,\mathrm{s}$ 时，相位为 $\phi = \pi\times 0.5 - \dfrac{\pi}{3} = \dfrac{\pi}{2} - \dfrac{\pi}{3} = \dfrac{\pi}{6}$。依次计算位置、速度与加速度：
+  \begin{align*}
+    x\big|_{t=0.5} &= 0.12\cos\!\left(\frac{\pi}{6}\right) = 0.12\times\frac{\sqrt{3}}{2} = 0.06\sqrt{3}\,\mathrm{m} \approx 0.104\,\mathrm{m}, \\
+    v\big|_{t=0.5} &= \left.\frac{\dd x}{\dd t}\right|_{t=0.5} = -0.12\pi\sin\!\left(\frac{\pi}{6}\right) = -0.06\pi\,\mathrm{m\cdot s^{-1}} \approx -0.189\,\mathrm{m\cdot s^{-1}}, \\
+    a\big|_{t=0.5} &= \left.\frac{\dd v}{\dd t}\right|_{t=0.5} = -0.12\pi^2\cos\!\left(\frac{\pi}{6}\right) = -0.06\sqrt{3}\,\pi^2\,\mathrm{m\cdot s^{-2}} \approx -1.03\,\mathrm{m\cdot s^{-2}}.
+  \end{align*}
+
+  \item 下面给出旋转矢量法与解析法两种解法。
+
+  \textbf{方法一（旋转矢量法）：}始态为 $x = -6\,\mathrm{cm} = -\dfrac{A}{2} < 0$ 且 $v < 0$，由表~\ref{tab:quadrant} 知旋转矢量位于第二象限，$\cos\phi_1 = -\dfrac{1}{2}$，故始态相位 $\phi_1 = \dfrac{2\pi}{3}$。矢量继续逆时针旋转，经负向最大位移 $\pi$ 后首次回到平衡位置 $x=0$ 时指向负 $y$ 轴，终态相位为 $\phi_2 = \dfrac{3\pi}{2}$。转过的相位角为
+  \[
+    \Delta\phi = \phi_2 - \phi_1 = \frac{3\pi}{2} - \frac{2\pi}{3} = \frac{5\pi}{6}.
+  \]
+  因此所需时间为
+  \[
+    \Delta t = \frac{\Delta\phi}{\omega} = \frac{5\pi/6}{\pi} = \frac{5}{6}\,\mathrm{s}.
+  \]
+
+  \textbf{方法二（解析法）：}设质点处于该始态的时刻为 $t_1$，则
+  \[
+    -0.06 = 0.12\cos\!\left(\pi t_1 - \frac{\pi}{3}\right) \implies \cos\!\left(\pi t_1 - \frac{\pi}{3}\right) = -\frac{1}{2},
+  \]
+  在 $[0, 2\pi)$ 内解得 $\pi t_1 - \dfrac{\pi}{3} = \dfrac{2\pi}{3}$ 或 $\dfrac{4\pi}{3}$。因 $v(t_1) = -0.12\pi\sin\left(\pi t_1 - \dfrac{\pi}{3}\right) < 0$，必有 $\sin\left(\pi t_1 - \dfrac{\pi}{3}\right) > 0$，故取 $\pi t_1 - \dfrac{\pi}{3} = \dfrac{2\pi}{3}$，得 $t_1 = 1\,\mathrm{s}$。此后首次回到平衡位置对应相位 $\dfrac{3\pi}{2}$，设时刻为 $t_2$，则
+  \[
+    \pi t_2 - \frac{\pi}{3} = \frac{3\pi}{2} \implies t_2 = \frac{11}{6}\,\mathrm{s}.
+  \]
+  故所需时间为 $\Delta t = t_2 - t_1 = \dfrac{11}{6} - 1 = \dfrac{5}{6}\,\mathrm{s}$。
+\end{enumerate}
+\end{proof}
+
+\noindent\textbf{注（课件勘误）：}课件 p.213 在第 (2) 问中漏写了位置 $x|_{t=0.5} \approx 0.104\,\mathrm{m}$，且将加速度数值误算为 $-0.103\,\mathrm{m\cdot s^{-2}}$（漏乘了约 $10$ 倍，实为 $-0.12\pi^2\cos\frac{\pi}{6} \approx -1.026\,\mathrm{m\cdot s^{-2}} \approx -1.03\,\mathrm{m\cdot s^{-2}}$），上述解答已予补全与订正。
+
+\subsection{由振动曲线直接读取初相与振动方程}
+根据 $x\text{-}t$ 图像确定初相的步骤是：看 $t=0$ 处的纵坐标 $x_0$（决定旋转矢量左右半平面及 $|\cos\varphi|$），再看 $t=0$ 处曲线切线斜率 $v_0 = \left.\dfrac{\dd x}{\dd t}\right|_{t=0}$ 的正负（上升则 $v_0>0$ 在下半圆，下降则 $v_0<0$ 在上半圆）。
+
+课件 p.215--216 给出了两组典型识图练习：
+\begin{itemize}
+  \item 若 $t=0$ 时 $x_0 = \dfrac{A}{2}$ 且曲线向上爬升（$v_0 > 0$），则矢量在第四象限，$\varphi = -\dfrac{\pi}{3}$；
+  \item 若 $t=0$ 时 $x_0 = 0$ 且曲线向上穿过横轴（$v_0 > 0$），则矢量沿负 $y$ 轴，$\varphi = -\dfrac{\pi}{2}$。
+\end{itemize}
+
+\begin{example}[由振动曲线求振动方程，课件 p.217 例题 3]
+一简谐振动的振动曲线满足：振幅为 $A$；$t = 0$ 时位移为 $x_0 = \dfrac{A}{2}$ 且沿 $x$ 轴正方向运动（曲线上升）；此后曲线经过第一个正向最大值后下降，于 $t = 1.0\,\mathrm{s}$ 时首次穿过平衡位置 $x_1 = 0$（曲线下降）。求该简谐振动的方程。
+\end{example}
+
+\begin{proof}[解]
+\begin{enumerate}
+  \item \textbf{确定初相 $\varphi$：}当 $t = 0$ 时，$x_0 = \dfrac{A}{2} > 0$ 且 $v_0 > 0$，旋转矢量位于第四象限，由 $\cos\varphi = \dfrac{1}{2}$ 得
+  \[
+    \varphi = -\frac{\pi}{3}.
+  \]
+  \item \textbf{确定 $t = 1.0\,\mathrm{s}$ 时的相位 $\phi_1$：}当 $t = 1.0\,\mathrm{s}$ 时，$x_1 = 0$ 且 $v_1 < 0$，旋转矢量首次到达正 $y$ 轴，故
+  \[
+    \phi_1 = \frac{\pi}{2}.
+  \]
+  \item \textbf{求角频率 $\omega$ 与振动方程：}在 $\Delta t = 1.0 - 0 = 1.0\,\mathrm{s}$ 内，旋转矢量逆时针转过的相位角为
+  \[
+    \Delta\phi = \phi_1 - \varphi = \frac{\pi}{2} - \left(-\frac{\pi}{3}\right) = \frac{5\pi}{6}.
+  \]
+  由 $\Delta\phi = \omega\Delta t$ 解得
+  \[
+    \omega = \frac{\Delta\phi}{\Delta t} = \frac{5\pi}{6}\,\mathrm{rad\cdot s^{-1}}.
+  \]
+  故所求振动方程为
+  \[
+    x = A\cos\!\left(\frac{5\pi}{6}t - \frac{\pi}{3}\right).
+  \]
+\end{enumerate}
+\end{proof}
+
+\section{单摆与广义简谐振动}
+除了弹簧振子，自然界和工程中还有大量系统在微小偏离平衡位置时也作简谐振动。
+
+\subsection{单摆的微小振动}
+单摆由长为 $l$ 的不可伸长轻质细线悬挂质量为 $m$ 的小球（质点）构成。设某时刻摆线偏离竖直平衡位置的角位移为 $\theta$（规定逆时针为正），忽略空气阻力。
+
+摆球受重力 $m\vec{g}$ 与细线拉力 $\vec{T}$ 作用。沿圆弧切线方向分解重力，得摆球所受切向回复力为
+\[
+  f_t = -mg\sin\theta.
+\]
+摆球沿圆弧的切向速度 $v = l\dfrac{\dd\theta}{\dd t}$，故切向加速度为
+\[
+  a_t = \frac{\dd v}{\dd t} = l\frac{\dd^2\theta}{\dd t^2}.
+\]
+由切向牛顿第二定律 $f_t = ma_t$，得精确运动方程
+\[
+  ml\frac{\dd^2\theta}{\dd t^2} = -mg\sin\theta \implies \frac{\dd^2\theta}{\dd t^2} + \frac{g}{l}\sin\theta = 0.
+\]
+当摆角很小时（微小振动，通常 $|\theta| \le 5^\circ$），有小角近似 $\sin\theta \approx \theta$，于是 $f_t \approx -mg\theta$，微分方程化为线性简谐振动方程：
+\[
+  \frac{\dd^2\theta}{\dd t^2} + \frac{g}{l}\theta = 0.
+\]
+
+\begin{proposition}[单摆的微小振动规律]
+单摆在微小摆角下作简谐振动，其角位移方程为
+\[
+  \theta = \theta_0\cos(\omega_0 t + \varphi),
+\]
+其中 $\theta_0$ 为角振幅，固有角频率与固有周期分别为
+\[
+  \omega_0 = \sqrt{\frac{g}{l}}, \qquad T = \frac{2\pi}{\omega_0} = 2\pi\sqrt{\frac{l}{g}}.
+\]
+单摆的微小振动周期仅与摆长 $l$ 和当地重力加速度 $g$ 有关，与摆球质量 $m$ 及小角振幅 $\theta_0$ 无关（单摆的等时性）。
+\end{proposition}
+
+\subsection{广义简谐振动}
+从数学结构上看，只要描述某物理系统的广义坐标（或物理量）$Q$ 满足与弹簧振子、单摆形式完全相同的二阶线性微分方程
+\[
+  \ddot{Q} = -\omega^2 Q\qquad\text{（即 }\frac{\dd^2 Q}{\dd t^2} + \omega^2 Q = 0\text{）},
+\]
+则该物理量必然随时间作\textbf{广义简谐振动}，其规律为
+\[
+  Q = Q_0\cos(\omega t + \varphi),
+\]
+其中 $Q_0$ 与 $\varphi$ 由初始条件决定，$\omega$ 为该系统的固有角频率（例如 LC 振荡电路中的电荷与电流）。
+
+\section{简谐运动的能量}
+以水平弹簧振子为例分析简谐振动的能量特征。
+
+\subsection{动能、势能与总机械能}
+已知弹簧振子的位移和速度分别为 $x = A\cos(\omega t + \varphi)$ 与 $v = -\omega A\sin(\omega t + \varphi)$，且 $\omega^2 = \dfrac{k}{m}$，即 $m\omega^2 = k$。
+
+\begin{theorem}[简谐振动的机械能守恒]
+水平弹簧振子在任意时刻 $t$ 的弹性势能、动能与总机械能分别为
+\begin{align*}
+  E_p &= \frac{1}{2}kx^2 = \frac{1}{2}kA^2\cos^2(\omega t + \varphi), \\
+  E_k &= \frac{1}{2}mv^2 = \frac{1}{2}m\omega^2 A^2\sin^2(\omega t + \varphi) = \frac{1}{2}kA^2\sin^2(\omega t + \varphi), \\
+  E &= E_p + E_k = \frac{1}{2}kA^2\bigl[\cos^2(\omega t+\varphi) + \sin^2(\omega t+\varphi)\bigr] = \frac{1}{2}kA^2 = \frac{1}{2}m\omega^2 A^2.
+\end{align*}
+\end{theorem}
+
+\subsection{能量转换特点}
+\begin{enumerate}
+  \item \textbf{总机械能守恒}：总能量 $E = \dfrac{1}{2}kA^2$ 为不随时间变化的常量，与振幅的平方 $A^2$ 成正比。
+  \item \textbf{极端位置特征}：
+  \begin{itemize}
+    \item 在偏离平衡位置最远的两端点（$x = \pm A$），速度 $v=0$，故动能为零（$E_k = 0$），势能达到最大值 $E_p = \dfrac{1}{2}kA^2 = E$；
+    \item 在平衡位置（$x = 0$），势能为零（$E_p = 0$），动能达到最大值 $E_k = \dfrac{1}{2}kA^2 = E$。
+  \end{itemize}
+  \item \textbf{能量的变化周期}：由降幂公式
+  \[
+    E_p = \frac{1}{4}kA^2\bigl[1 + \cos(2\omega t + 2\varphi)\bigr], \qquad
+    E_k = \frac{1}{4}kA^2\bigl[1 - \cos(2\omega t + 2\varphi)\bigr]
+  \]
+  可见，动能与势能均以振动频率的两倍（即周期 $\dfrac{T}{2}$）在 $0$ 与 $E$ 之间相互转换，且在一个周期内的时间平均值相等：$\overline{E}_k = \overline{E}_p = \dfrac{1}{2}E = \dfrac{1}{4}kA^2$。
+\end{enumerate}
+
+\begin{example}[简谐振动的动能与势能分配，课件 p.223 例 4]
+当简谐振动的位移为振幅的一半时，其动能和势能各占总能量的多少？物体在什么位置时其动能和势能各占总能量的一半？
+\end{example}
+
+\begin{proof}[解]
+简谐振子的总机械能为 $E = E_p + E_k = \dfrac{1}{2}kA^2$。
+\begin{enumerate}
+  \item 当 $x = \dfrac{A}{2}$ 时，势能为
+  \[
+    E_p = \frac{1}{2}kx^2 = \frac{1}{2}k\left(\frac{A}{2}\right)^2 = \frac{1}{4}\left(\frac{1}{2}kA^2\right) = \frac{1}{4}E,
+  \]
+  于是动能为
+  \[
+    E_k = E - E_p = E - \frac{1}{4}E = \frac{3}{4}E.
+  \]
+  即势能占总能量的 $\dfrac{1}{4}$，动能占总能量的 $\dfrac{3}{4}$。
+
+  \item 设位移为 $x_0$ 时动能与势能各占总能量的一半，则 $E_p = \dfrac{1}{2}E$，即
+  \[
+    \frac{1}{2}kx_0^2 = \frac{1}{2}\cdot\frac{1}{2}kA^2 \implies x_0^2 = \frac{1}{2}A^2,
+  \]
+  解得
+  \[
+    x_0 = \pm\frac{1}{\sqrt{2}}A = \pm\frac{\sqrt{2}}{2}A \approx \pm 0.707A.
+  \]
+\end{enumerate}
+\end{proof}
+
+\section{简谐振动的合成}
+当一个质点同时参与两个或多个振动时，根据\textbf{运动叠加原理}，合位移等于各分位移的矢量和：
+\[
+  \vec{r}(t) = \vec{r}_1(t) + \vec{r}_2(t).
+\]
+具体分为同方向振动合成 $x(t) = x_1(t) + x_2(t)$ 与相互垂直振动合成 $\vec{r}(t) = x_1(t)\,\vec{i} + y_2(t)\,\vec{j}$ 两类。
+
+\subsection{同一直线上同频率简谐振动的合成}
+设质点沿 $x$ 轴同时参与两个同频率的简谐振动：
+\[
+  x_1(t) = A_1\cos(\omega t + \varphi_1), \qquad
+  x_2(t) = A_2\cos(\omega t + \varphi_2).
+\]
+采用旋转矢量法合成：用矢量 $\vec{A}_1$、$\vec{A}_2$ 分别代表两个分振动，它们以相同的角速度 $\omega$ 逆时针旋转，故二者之间的有向相位差 $\Delta\phi = \varphi_2 - \varphi_1$（及对应的几何夹角）在旋转过程中保持不变。由平行四边形法则作合矢量 $\vec{A} = \vec{A}_1 + \vec{A}_2$，则 $\vec{A}$ 的长度 $A$ 恒定，且同样以角速度 $\omega$ 逆时针旋转。合矢量在 $x$ 轴上的投影恰等于两分矢量投影之和 $x = x_1 + x_2$。
+
+\begin{theorem}[同方向同频率简谐振动的合成]
+两个同方向、同频率简谐振动的合振动仍是同频率的简谐振动：
+\[
+  x = x_1 + x_2 = A\cos(\omega t + \varphi),
+\]
+其中合振幅 $A$ 与合初相 $\varphi$ 由下式确定：
+\begin{align*}
+  A &= \sqrt{A_1^2 + A_2^2 + 2A_1 A_2\cos(\varphi_2 - \varphi_1)}, \\
+  \tan\varphi &= \frac{A_1\sin\varphi_1 + A_2\sin\varphi_2}{A_1\cos\varphi_1 + A_2\cos\varphi_2}\qquad (A_1\cos\varphi_1 + A_2\cos\varphi_2 \neq 0).
+\end{align*}
+（若 $A_1\cos\varphi_1 + A_2\cos\varphi_2 = 0$：当分子 $A_1\sin\varphi_1 + A_2\sin\varphi_2 > 0$ 时 $\varphi = \frac{\pi}{2}$，当分子 $< 0$ 时 $\varphi = -\frac{\pi}{2}$；若分子与分母同时为零则 $A = 0$，合初相无定义。）
+\end{theorem}
+
+\begin{proof}
+取 $t=0$ 时刻的矢量和 $\vec{A} = \vec{A}_1 + \vec{A}_2$。两矢量间的几何夹角为 $\alpha = \arccos\bigl(\cos(\varphi_2 - \varphi_1)\bigr)\in[0,\pi]$，在矢量三角形中边 $\vec{A}$ 所对内角为 $\pi - \alpha$。由余弦定理（或直接对 $\vec{A}\cdot\vec{A}=(\vec{A}_1+\vec{A}_2)^2$ 展开）得
+\[
+  A^2 = A_1^2 + A_2^2 - 2A_1 A_2\cos(\pi - \alpha) = A_1^2 + A_2^2 + 2A_1 A_2\cos(\varphi_2 - \varphi_1),
+\]
+开方即得合振幅公式。
+
+再将 $\vec{A} = \vec{A}_1 + \vec{A}_2$ 分别向 $x$ 轴和 $y$ 轴投影，得
+\[
+  A\cos\varphi = A_1\cos\varphi_1 + A_2\cos\varphi_2, \qquad
+  A\sin\varphi = A_1\sin\varphi_1 + A_2\sin\varphi_2.
+\]
+当 $A\cos\varphi\neq 0$ 时两式相除即得 $\tan\varphi$ 表达式，且 $\varphi$ 所在象限由 $A\sin\varphi$ 与 $A\cos\varphi$ 的正负号共同在模 $2\pi$ 下唯一确定；当 $A\cos\varphi=0$ 时直接由 $A\sin\varphi$ 的符号判定 $\varphi=\pm\frac{\pi}{2}$（若 $A=0$ 则无定义）。
+\end{proof}
+
+\noindent\textbf{合振幅的讨论：}由 $-1 \le \cos(\varphi_2-\varphi_1) \le 1$ 知，合振幅满足 $|A_1 - A_2| \le A \le A_1 + A_2$。两种极端情形（$k = 0,1,2,\dots$）：
+\begin{enumerate}
+  \item \textbf{两分振动同相}：当 $\varphi_2 - \varphi_1 = \pm 2k\pi$ 时，$\cos(\varphi_2-\varphi_1) = 1$，振动加强，合振幅取极大值 $A_{\max} = A_1 + A_2$，合振动方程为
+  \[
+    x = (A_1 + A_2)\cos(\omega t + \varphi), \qquad \varphi = \varphi_1 \equiv \varphi_2 \pmod{2\pi}.
+  \]
+  \item \textbf{两分振动反相}：当 $\varphi_2 - \varphi_1 = \pm(2k+1)\pi$ 时，$\cos(\varphi_2-\varphi_1) = -1$，振动削弱，合振幅取极小值 $A_{\min} = |A_1 - A_2|$，合振动方程为
+  \[
+    x = |A_1 - A_2|\cos(\omega t + \varphi),
+  \]
+  其中合初相 $\varphi$ 与\textbf{振幅较大的分振动}的初相相同（若 $A_1 = A_2$，则两振动完全抵消，$x \equiv 0$）。
+\end{enumerate}
+
+\begin{example}[由两条振动曲线求合振动方程，课件 p.228 例 6]
+如图所示（见课件 p.228）两个同方向简谐振动 $x_1$、$x_2$ 的振动曲线：两者周期相同，半周期 $\dfrac{T}{2} = 1\,\mathrm{s}$；$x_1$ 的振幅为 $0.04\,\mathrm{cm}$，在 $t=0$ 时过原点且向负方向运动；$x_2$ 的振幅为 $0.08\,\mathrm{cm}$，在 $t=0$ 时过原点且向正方向运动。若以余弦函数表示合成结果，求合振动方程 $x = x_1 + x_2$。
+\end{example}
+
+\begin{proof}[解]
+由图读出共同周期 $T = 2\,\mathrm{s}$，故圆频率为
+\[
+  \omega = \frac{2\pi}{T} = \frac{2\pi}{2} = \pi\,\mathrm{rad\cdot s^{-1}}.
+\]
+分别写出两个分振动的方程：
+\begin{itemize}
+  \item 对 $x_1$：$A_1 = 0.04\,\mathrm{cm}$，$t=0$ 时 $x_1(0) = 0$ 且 $v_1(0) < 0$，由表~\ref{tab:quadrant} 知 $\varphi_1 = \dfrac{\pi}{2}$，故
+  \[
+    x_1 = 0.04\cos\!\left(\pi t + \frac{\pi}{2}\right)\,\mathrm{cm}.
+  \]
+  \item 对 $x_2$：$A_2 = 0.08\,\mathrm{cm}$，$t=0$ 时 $x_2(0) = 0$ 且 $v_2(0) > 0$，由表~\ref{tab:quadrant} 知 $\varphi_2 = -\dfrac{\pi}{2}$，故
+  \[
+    x_2 = 0.08\cos\!\left(\pi t - \frac{\pi}{2}\right)\,\mathrm{cm}.
+  \]
+\end{itemize}
+两分振动的相位差为 $\Delta\phi = \varphi_2 - \varphi_1 = -\pi$，二者反相（旋转矢量 $\vec{A}_1$ 沿正 $y$ 轴、$\vec{A}_2$ 沿负 $y$ 轴）。因此合振幅为 $A = |A_2 - A_1| = 0.08 - 0.04 = 0.04\,\mathrm{cm}$，合初相与振幅较大的 $x_2$ 相同，即 $\varphi = -\dfrac{\pi}{2}$。故合振动方程为
+\[
+  x = x_1 + x_2 = 0.04\cos\!\left(\pi t - \frac{\pi}{2}\right)\,\mathrm{cm}.
+\]
+\end{proof}
+
+\subsection{同一直线上两个不同频率简谐振动的合成与“拍”*}
+当两个同方向简谐振动的频率不同时，两个旋转矢量的转动角速度不同，它们的相位差随时间变化，合矢量的长度与转速都不再恒定，合振动一般不再是简谐振动。
+
+下面讨论频率相近、等振幅的重要情形（拍现象）：设两个分振动振幅相等（$A_1 = A_2 = A$）、初相同为 $\phi_0$，频率 $\omega_1$ 与 $\omega_2$ 很接近（设 $\omega_2 > \omega_1$，且 $\omega_2 - \omega_1 \ll \omega_1$）：
+\[
+  x_1 = A\cos(\omega_1 t + \phi_0), \qquad x_2 = A\cos(\omega_2 t + \phi_0).
+\]
+\noindent\textbf{注：}课件 p.230 起始行写作 $A_1, A_2$，随后化简结果默认了等振幅前提 $A_1 = A_2 = A$。
+
+利用三角函数的和差化积公式 $\cos\alpha + \cos\beta = 2\cos\dfrac{\alpha-\beta}{2}\cos\dfrac{\alpha+\beta}{2}$，得合振动为
+\[
+  x = x_1 + x_2 = \left[2A\cos\!\left(\frac{\omega_2 - \omega_1}{2}t\right)\right]\cos\!\left(\frac{\omega_2 + \omega_1}{2}t + \phi_0\right).
+\]
+因为 $\omega_1 \approx \omega_2$ 且 $\omega_2 - \omega_1 \ll \omega_1$，故有
+\[
+  \frac{\omega_2 + \omega_1}{2} \approx \omega_1 \approx \omega_2, \qquad
+  \frac{\omega_2 - \omega_1}{2} \ll \frac{\omega_2 + \omega_1}{2}.
+\]
+因此，上式中后一因子是以高频 $\dfrac{\omega_1 + \omega_2}{2}$ 快速振荡的余弦函数，而前一因子的绝对值
+\[
+  A(t) = \left|2A\cos\!\left(\frac{\omega_2 - \omega_1}{2}t\right)\right|
+\]
+则是随时间缓慢周期性变化的调制振幅。这种合振动振幅时强时弱、周期性起伏的现象称为\textbf{拍}（例如两个频率略有差别的音叉同时发声）。
+
+\begin{proposition}[拍频公式]
+单位时间内合振动强弱变化的次数称为\textbf{拍频} $\nu_{\text{拍}}$。由于调制余弦因子 $\cos\bigl(\frac{\omega_2 - \omega_1}{2}t\bigr)$ 的周期为 $\frac{4\pi}{|\omega_2 - \omega_1|}$，取绝对值后相邻两次最强（或最弱）之间的时间间隔（拍周期 $\tau$）减半为
+\[
+  \tau = \frac{2\pi}{|\omega_2 - \omega_1|} = \frac{1}{|\nu_2 - \nu_1|},
+\]
+因此拍频等于两个分振动频率之差的绝对值：
+\[
+  \nu_{\text{拍}} = \frac{1}{\tau} = \left|\frac{\omega_2 - \omega_1}{2\pi}\right| = |\nu_2 - \nu_1|.
+\]
+\end{proposition}
+
+\subsection{同频率相互垂直简谐振动的合成*}
+设质点同时参与沿 $x$ 轴和 $y$ 轴方向、频率相同的两个相互垂直的简谐振动：
+\begin{equation}
+  x = A_1\cos(\omega t + \phi_{10}), \qquad
+  y = A_2\cos(\omega t + \phi_{20}).
+  \label{eq:perp-shm}
+\end{equation}
+记相位差 $\Delta\phi = \phi_{20} - \phi_{10}$，下面消去时间参数 $t$ 求质点运动轨道方程。
+
+将第二式改写为 $\dfrac{y}{A_2} = \cos\bigl[(\omega t + \phi_{10}) + \Delta\phi\bigr]$，用两角和余弦公式展开：
+\[
+  \frac{y}{A_2} = \cos(\omega t + \phi_{10})\cos\Delta\phi - \sin(\omega t + \phi_{10})\sin\Delta\phi.
+\]
+将 $\cos(\omega t + \phi_{10}) = \dfrac{x}{A_1}$ 代入并移项，得
+\[
+  \frac{y}{A_2} - \frac{x}{A_1}\cos\Delta\phi = -\sin(\omega t + \phi_{10})\sin\Delta\phi.
+\]
+两边平方，并利用 $\sin^2(\omega t + \phi_{10}) = 1 - \cos^2(\omega t + \phi_{10}) = 1 - \dfrac{x^2}{A_1^2}$：
+\[
+  \frac{y^2}{A_2^2} - 2\frac{x}{A_1}\frac{y}{A_2}\cos\Delta\phi + \frac{x^2}{A_1^2}\cos^2\Delta\phi = \left(1 - \frac{x^2}{A_1^2}\right)\sin^2\Delta\phi.
+\]
+将右端的 $-\dfrac{x^2}{A_1^2}\sin^2\Delta\phi$ 移至左端，利用 $\cos^2\Delta\phi + \sin^2\Delta\phi = 1$，即得合运动的\textbf{轨道方程}：
+\[
+  \frac{x^2}{A_1^2} + \frac{y^2}{A_2^2} - 2\frac{x}{A_1}\frac{y}{A_2}\cos(\phi_{20} - \phi_{10}) = \sin^2(\phi_{20} - \phi_{10}).
+\]
+
+一般情况下，合运动的轨迹是内切于宽 $2A_1$（$x$ 向）、高 $2A_2$（$y$ 向）矩形区域内的椭圆。在 $A_1, A_2$ 确定后，椭圆的方位、长短轴以及质点绕行方向（左旋/右旋）完全取决于相位差 $\Delta\phi = \phi_{20} - \phi_{10}$。
+
+判断质点旋向的简捷方法：不妨设 $\phi_{10} = 0$，则 $x = A_1\cos\omega t$，$y = A_2\cos(\omega t + \Delta\phi)$。在 $t=0$ 时刻，质点位于矩形右边界点 $(A_1,\, A_2\cos\Delta\phi)$，此时 $y$ 方向速度为 $v_y(0) = -A_2\omega\sin\Delta\phi$：
+\begin{itemize}
+  \item 当 $0 < \Delta\phi < \pi$ 时，$\sin\Delta\phi > 0 \Rightarrow v_y(0) < 0$，质点从右边界向下运动，轨迹为\textbf{顺时针}（右旋）；
+  \item 当 $\pi < \Delta\phi < 2\pi$ 时，$\sin\Delta\phi < 0 \Rightarrow v_y(0) > 0$，质点从右边界向上运动，轨迹为\textbf{逆时针}（左旋）。
+\end{itemize}
+课件 p.235 给出的八种典型相位差情形汇总于表~\ref{tab:perp}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{同频率相互垂直简谐振动合成的典型轨迹（$\Delta\phi = \phi_{20} - \phi_{10}$）}
+  \label{tab:perp}
+  \begin{tabular}{@{}ccc@{}}
+    \toprule
+    相位差 $\Delta\phi$ & 轨道方程与几何形状 & 质点绕行方向 \\
+    \midrule
+    $0$ & $y = \dfrac{A_2}{A_1}x$（过一、三象限的直线段） & 往复直线运动 \\[0.6em]
+    $\dfrac{\pi}{4}$ & 长轴在一、三象限的斜椭圆 & 顺时针 \\[0.5em]
+    $\dfrac{\pi}{2}$ & $\dfrac{x^2}{A_1^2} + \dfrac{y^2}{A_2^2} = 1$（正椭圆；$A_1=A_2$ 时为圆） & 顺时针 \\[0.6em]
+    $\dfrac{3\pi}{4}$ & 长轴在二、四象限的斜椭圆 & 顺时针 \\[0.5em]
+    $\pi$ & $y = -\dfrac{A_2}{A_1}x$（过二、四象限的直线段） & 往复直线运动 \\[0.6em]
+    $\dfrac{5\pi}{4}$ & 长轴在二、四象限的斜椭圆 & 逆时针 \\[0.5em]
+    $\dfrac{3\pi}{2}$ & $\dfrac{x^2}{A_1^2} + \dfrac{y^2}{A_2^2} = 1$（正椭圆；$A_1=A_2$ 时为圆） & 逆时针 \\[0.6em]
+    $\dfrac{7\pi}{4}$ & 长轴在一、三象限的斜椭圆 & 逆时针 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{阻尼振动、受迫振动与共振*}
+实际振动系统不可避免地存在阻力导致能量耗散；为了维持等幅振动，则需要周期性外力不断输入能量。
+
+\subsection{阻尼振动}
+振动系统受到阻力作用、机械能随时间减小的振动称为\textbf{阻尼振动}（减幅振动）。阻尼主要分为两类：
+\begin{itemize}
+  \item \textbf{摩擦阻尼}：系统克服摩擦力等阻力做功，机械能转化为热能；
+  \item \textbf{辐射阻尼}：振动以波的形式向外传播，将振动能量向周围空间辐射出去。
+\end{itemize}
+
+当振子运动速度不大时，所受阻力与速度成正比、方向相反：
+\[
+  f_r = -\gamma v = -\gamma\frac{\dd x}{\dd t},
+\]
+其中 $\gamma > 0$ 称为\textbf{阻力系数}，由物体本身的大小、形状、表面状况及介质性质决定。由牛顿第二定律写出阻尼振动的动力学方程：
+\[
+  -kx - \gamma\frac{\dd x}{\dd t} = m\frac{\dd^2 x}{\dd t^2}.
+\]
+令系统的无阻尼固有角频率 $\omega_0 = \sqrt{\dfrac{k}{m}}$、\textbf{阻尼系数}（阻尼因子）$\beta = \dfrac{\gamma}{2m}$，整理得标准方程：
+\[
+  \frac{\dd^2 x}{\dd t^2} + 2\beta\frac{\dd x}{\dd t} + \omega_0^2 x = 0.
+\]
+该二阶常系数线性齐次方程的特征方程为 $r^2 + 2\beta r + \omega_0^2 = 0$，判别式对应 $\beta^2$ 与 $\omega_0^2$ 的大小关系，由此分为三种情形：
+\begin{enumerate}
+  \item \textbf{小阻尼（欠阻尼，$\beta^2 < \omega_0^2$）}：方程的解为
+  \[
+    x = A e^{-\beta t}\cos\!\left(\sqrt{\omega_0^2 - \beta^2}\,t + \varphi\right),
+  \]
+  其中 $A,\varphi$ 由初始条件决定。振子在平衡位置两侧作减幅往复运动，包络线振幅 $A e^{-\beta t}$ 按指数规律衰减；由于阻尼使系统变“慢”，准周期较无阻尼周期 $T = \dfrac{2\pi}{\omega_0}$ 变长：
+  \[
+    T' = \frac{2\pi}{\sqrt{\omega_0^2 - \beta^2}} > T.
+  \]
+  \item \textbf{临界阻尼（$\beta^2 = \omega_0^2$）}：通解为 $x = (C_1 + C_2 t)e^{-\beta t}$，不发生往复振动；从偏离平衡位置由静止释放（$v_0 = 0$）时，系统能以最快速度无超调地单调回到平衡位置（若初速度指向平衡位置且足够大，最多仅穿越平衡位置一次）。
+  \item \textbf{大阻尼（过阻尼，$\beta^2 > \omega_0^2$）}：通解为 $x = C_1 e^{r_1 t} + C_2 e^{r_2 t}$（其中 $r_{1,2} = -\beta \pm \sqrt{\beta^2 - \omega_0^2} < 0$），同样不发生往复振动；由偏离位置静止释放时缓慢地单调趋近平衡位置（回平衡所需时间比临界阻尼长；若朝向平衡位置的初速度足够大，亦可穿越平衡位置一次，在另一侧达到单个极值后再单调趋零）。
+\end{enumerate}
+
+\subsection{受迫振动与共振}
+振动系统在周期性外力（\textbf{驱动力}）作用下维持的稳态等幅振动称为\textbf{受迫振动}。设简谐驱动力为
+\[
+  F = H\cos\omega t,
+\]
+其中 $H$ 为驱动力幅值，$\omega$ 为驱动力的角频率。由牛顿第二定律：
+\[
+  -kx - \gamma\frac{\dd x}{\dd t} + H\cos\omega t = m\frac{\dd^2 x}{\dd t^2}.
+\]
+仍记 $\omega_0 = \sqrt{\dfrac{k}{m}}$、$\beta = \dfrac{\gamma}{2m}$，得\textbf{受迫振动动力学方程}：
+\[
+  \frac{\dd^2 x}{\dd t^2} + 2\beta\frac{\dd x}{\dd t} + \omega_0^2 x = \frac{H}{m}\cos\omega t.
+\]
+
+经过短暂的瞬态过程（齐次通解在欠阻尼、临界阻尼、过阻尼三种情形下分别按 $e^{-\beta t}$、$(C_1+C_2 t)e^{-\beta t}$ 与 $e^{(-\beta\pm\sqrt{\beta^2-\omega_0^2})t}$ 随时间指数衰减至零）后，系统进入稳定的受迫振动状态，其稳态解（特解）为与驱动力同频率的简谐振动：
+\[
+  x = A\cos(\omega t + \varphi),
+\]
+其中稳态振幅为
+\[
+  A(\omega) = \frac{H/m}{\bigl[(\omega_0^2 - \omega^2)^2 + 4\beta^2\omega^2\bigr]^{1/2}}.
+\]
+可见，受迫振动的稳态振幅由系统的固有角频率 $\omega_0$、阻尼系数 $\beta$、质量 $m$ 以及驱动力幅值 $H$ 与驱动力角频率 $\omega$ 共同决定，而与初始条件无关。
+
+\begin{proposition}[位移共振频率与共振振幅]
+对给定的振动系统（$\omega_0, \beta, m, H$ 固定），改变驱动力角频率 $\omega$。当 $\omega_0^2 > 2\beta^2$ 时，令振幅分母平方
+\[
+  f(\omega^2) = (\omega_0^2 - \omega^2)^2 + 4\beta^2\omega^2 = (\omega^2)^2 - 2(\omega_0^2 - 2\beta^2)\omega^2 + \omega_0^4
+\]
+对 $\omega^2$ 求导并令其为零：
+\[
+  \frac{\dd f}{\dd(\omega^2)} = 2\omega^2 - 2(\omega_0^2 - 2\beta^2) = 0 \implies \omega_r = \sqrt{\omega_0^2 - 2\beta^2}.
+\]
+当驱动力角频率取此\textbf{共振频率} $\omega_r$ 时，分母取极小值
+\[
+  \sqrt{f(\omega_r^2)} = \sqrt{(2\beta^2)^2 + 4\beta^2(\omega_0^2 - 2\beta^2)} = 2\beta\sqrt{\omega_0^2 - \beta^2},
+\]
+稳态振幅达到最大值：
+\[
+  A_r = \frac{H/m}{2\beta\sqrt{\omega_0^2 - \beta^2}}.
+\]
+\end{proposition}
+
+\noindent\textbf{共振的物理特征与成因：}
+\begin{itemize}
+  \item 在\textbf{弱阻尼}（$\beta \ll \omega_0$）条件下，$\omega_r = \sqrt{\omega_0^2 - 2\beta^2} \approx \omega_0$，即驱动力频率接近系统固有频率时，振幅剧烈增大，这种现象称为\textbf{共振}。
+  \item 阻尼系数 $\beta$ 越小，共振峰越高且越尖锐，共振频率 $\omega_r$ 越接近 $\omega_0$；理想无阻尼（$\beta = 0$）时在 $\omega = \omega_0$ 处振幅发散（$A_r \to \infty$）。
+  \item \textbf{产生共振的能量机制}：在共振（严格而言速度共振 $\omega = \omega_0$，弱阻尼时与位移共振几乎重合）时，质点振动速度与驱动力同相，因此驱动力在一个周期内始终对系统做正功，系统能够最大限度地从外界吸收能量。工程中既可利用共振（如乐器共鸣箱、调谐电路），也须严防有害共振（如塔科马海峡大桥在风致共振下倒塌，见课件 p.242）。
+\end{itemize}
+
+\section{本章核心内容汇总}
+对照课件 p.243--247 的章节总结，将简谐振动的关键公式与解题框架归纳如下：
+
+\begin{table}[htbp]
+  \centering
+  \caption{简谐振动核心物理量速查表}
+  \label{tab:summary}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    物理量 / 特征 & 表达式与说明 \\
+    \midrule
+    平衡位置 & $x = 0$，合外力 $\sum F_{xi} = 0$ \\
+    动力学特征 & 弹簧振子：$F = -kx = m\ddot{x}$，$\ddot{x} = -\omega^2 x$；广义：$\ddot{Q} = -\omega^2 Q$ \\
+    运动学方程 & 弹簧振子：$x = A\cos(\omega t + \varphi)$；广义：$Q = Q_0\cos(\omega t + \varphi)$ \\
+    振幅 & $A = |x_{\max}| = \sqrt{x_0^2 + (v_0/\omega)^2}$ \\
+    相位与初相 & $\phi(t) = \omega t + \varphi$，$\phi(0) = \varphi$，$\tan\varphi = -\dfrac{v_0}{\omega x_0}$（结合 $(x_0,v_0)$ 定象限） \\[0.5em]
+    固有角频率 & 弹簧振子：$\omega = \sqrt{\dfrac{k}{m}}$；单摆（小角度）：$\omega = \sqrt{\dfrac{g}{l}}$ \\[0.6em]
+    速度与加速度 & $v = \dot{x} = \omega A\cos\!\left(\omega t + \varphi + \dfrac{\pi}{2}\right)$，$a = \ddot{x} = -\omega^2 A\cos(\omega t + \varphi)$ \\[0.5em]
+    动能与势能 & $E_k = \dfrac{1}{2}mv^2 = \dfrac{1}{2}kA^2\sin^2(\omega t+\varphi)$，$E_p = \dfrac{1}{2}kx^2 = \dfrac{1}{2}kA^2\cos^2(\omega t+\varphi)$ \\[0.5em]
+    总机械能 & $E = E_k + E_p = \dfrac{1}{2}kA^2 = \dfrac{1}{2}m\omega^2 A^2$（守恒量） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{三种表示方法}（课件 p.245）：解析法（$x = A\cos(\omega t+\varphi)$）、曲线法（$x\text{-}t$ 图像）、旋转矢量法（参考圆投影）。
+  \item \textbf{三类核心求解问题}（课件 p.247）：（1）求解相位、相位差、时间间隔与能量等物理量；（2）由初始条件或振动曲线求解简谐振动方程；（3）求解同方向同频率简谐振动的合成问题。
+\end{itemize}
+
+\section{本章配套作业与复习要点}
+
+\subsection{课件中标注的配套习题}
+本章课件共出现两处习题布置页，原文及页码摘录如下：
+\begin{enumerate}
+  \item \textbf{课件 p.218}（§6.1--6.2 之后）：
+  \begin{quote}
+    习题（指导书p.102）：1，3，5，9.
+  \end{quote}
+  \item \textbf{课件 p.229}（§6.3--6.5 之后）：
+  \begin{quote}
+    习题（指导书p.103）：11，13，15，17.
+  \end{quote}
+\end{enumerate}
+
+\subsection{高频考点与易错点提醒}
+\begin{enumerate}
+  \item \textbf{求初相 $\varphi$ 切忌直接套用 $\arctan$ 而不判象限}：由 $\tan\varphi = -\dfrac{v_0}{\omega x_0}$ 在 $(-\pi,\pi]$ 内会得到相差 $\pi$ 的两个解，必须根据 $x_0 = A\cos\varphi$ 与 $v_0 = -\omega A\sin\varphi$ 的正负号（或直接画旋转矢量圆：上半圆 $v<0$、下半圆 $v>0$）定出唯一象限。
+  \item \textbf{速度符号与旋转矢量上下半平面的对应容易记反}：因为矢量是\textbf{逆时针}旋转的，第一、二象限（上半圆）的投影正在向左运动，对应 $v < 0$；第三、四象限（下半圆）的投影正在向右运动，对应 $v > 0$。
+  \item \textbf{同频合成求初相 $\varphi$ 同样需要判象限}：公式 $\tan\varphi = \dfrac{A_1\sin\varphi_1 + A_2\sin\varphi_2}{A_1\cos\varphi_1 + A_2\cos\varphi_2}$ 中，分子给出 $A\sin\varphi$ 的符号、分母给出 $A\cos\varphi$ 的符号；特别地，两振动反相（$\Delta\phi = \pm\pi$）时，合振幅为 $|A_1 - A_2|$，合初相一定跟随\textbf{振幅较大}的分振动。
+  \item \textbf{混淆振动频率与能量变化频率、拍频公式多除 $2$}：简谐振子的动能 $E_k$ 与势能 $E_p$ 的变化周期是 $\dfrac{T}{2}$（频率为 $2\nu$）；拍现象中调制因子取绝对值 $\left|\cos\dfrac{\omega_2-\omega_1}{2}t\right|$ 后周期减半，故拍频是 $|\nu_2 - \nu_1|$ 而非 $\dfrac{1}{2}|\nu_2 - \nu_1|$。
+  \item \textbf{固有周期与受迫振动频率、共振条件的区分}：弹簧振子与小角度单摆的固有周期仅由系统本身参数决定，与振幅和初始条件无关；稳态受迫振动的频率恒等于\textbf{驱动力频率 $\omega$} 而非固有频率 $\omega_0$；存在正频率位移共振峰的前提是 $\omega_0^2 > 2\beta^2$（此时 $\omega_r = \sqrt{\omega_0^2 - 2\beta^2} < \omega_0$），仅在弱阻尼（$\beta \ll \omega_0$）下 $\omega_r$ 略小于且近似等于 $\omega_0$。
+\end{enumerate}
+
+\end{document}

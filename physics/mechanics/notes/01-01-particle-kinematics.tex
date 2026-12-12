@@ -1,0 +1,788 @@
+% !TeX program = lualatex
+% halo:begin
+% {
+%   "version": 1,
+%   "publish": true,
+%   "course": "mechanics",
+%   "section": "1.1",
+%   "title": "大学物理（力学）1.1：质点运动学",
+%   "categories": [
+%     "study-notes"
+%   ],
+%   "tags": [
+%     "physics"
+%   ],
+%   "excerpt": "参考系、位矢、位移、速度与加速度的直角坐标与自然坐标描述，运动学两类基本问题，圆周与抛体运动的角量及矢量表述，以及相对运动与伽利略变换。"
+% }
+% halo:end
+% 编译：lualatex 01-01-particle-kinematics.tex（运行两次以解析交叉引用与书签）
+% 来源：上海大学《大学物理（力学）》课件第 1 章（质点运动学，p.1--52）。
+% LuaLaTeX 嵌入中文字体及 Unicode 映射，兼容 PDF 预览与文字复制。
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[UTF8,fontset=fandol,a4paper,12pt]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem,fancyhdr,booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\dd}{\mathrm{d}}
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{example}[definition]{例题}
+\renewcommand{\proofname}{证明}
+\setlist[enumerate]{leftmargin=2em,itemsep=0.3em,topsep=0.3em}
+\setlist[itemize]{leftmargin=2em,itemsep=0.25em,topsep=0.25em}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 大学物理（力学）}
+\fancyhead[R]{\small 1.1\quad 质点运动学}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+
+\title{质点运动学}
+\author{Yuchen Zhang}
+\date{整理日期：2026年12月12日}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}\vspace{0.6em}
+    \@author\par\vspace{0.2em}
+    {\small\@date\par}
+  \end{center}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\section{参考系、质点与位置描述}
+机械运动是指物体的空间位置随时间的变化。要定量描述物体的机械运动，需要先引入理想化的研究对象模型，再确立空间与时间的度量基准。
+
+\begin{definition}[质点]
+具有质量、没有大小和形状的理想物体称为\textbf{质点}。
+\end{definition}
+
+一个真实物体能否简化为质点，取决于所研究问题的具体条件，常见情形包括：
+\begin{enumerate}
+  \item 作平动的物体，其上各点的运动完全相同，可用一个质点代表；
+  \item 两物体之间的距离远大于各自本身的线度，其大小和形状对相互作用与运动描述的影响可忽略；
+  \item 物体中选取的足够小的微元部分；任意具有一定形状的物体均可看作由无数个质点组成。
+\end{enumerate}
+
+\begin{definition}[参考系与坐标系]
+为描述物体的运动而选取的参考物体连同一套同步的时钟称为\textbf{参考系}；为定量标定物体在参考系中的空间位置而建立的几何坐标系统称为\textbf{坐标系}，常用的有空间直角坐标系 $(x,y,z)$ 与自然坐标系。
+\end{definition}
+
+在选定直角坐标系后，质点在每一时刻的空间位置可用位置矢量唯一确定。
+
+\begin{definition}[位置矢量与运动方程]
+从坐标原点 $O$ 指向质点所在位置 $P(x,y,z)$ 的有向线段称为质点的\textbf{位置矢量}（简称\textbf{位矢}），记作
+\[
+  \boldsymbol{r}=\overrightarrow{OP}=x\boldsymbol{i}+y\boldsymbol{j}+z\boldsymbol{k},
+\]
+其中 $\boldsymbol{i},\boldsymbol{j},\boldsymbol{k}$ 分别为沿 $x,y,z$ 轴正方向的单位矢量。位矢的大小（模）为
+\[
+  r=|\boldsymbol{r}|=\sqrt{x^2+y^2+z^2},
+\]
+方向由它与三个坐标轴正方向的夹角 $\alpha,\beta,\gamma$ 的方向余弦确定：
+\[
+  \cos\alpha=\frac{x}{r},\qquad
+  \cos\beta=\frac{y}{r},\qquad
+  \cos\gamma=\frac{z}{r},
+\]
+且满足 $\cos^2\alpha+\cos^2\beta+\cos^2\gamma=1$。
+
+当质点运动时，位矢是时间 $t$ 的函数，称为质点的\textbf{运动方程}（或\textbf{运动函数}）：
+\[
+  \boldsymbol{r}=\boldsymbol{r}(t)=x(t)\boldsymbol{i}+y(t)\boldsymbol{j}+z(t)\boldsymbol{k},
+\]
+其等价的参数形式为
+\[
+  x=x(t),\qquad y=y(t),\qquad z=z(t).
+\]
+由参数形式消去时间参数 $t$ 所得的轨迹几何方程称为质点的\textbf{轨道方程}（平面运动常表为单个方程 $F(x,y)=0$；空间曲线通常需由两个独立曲面方程 $F_1(x,y,z)=0,F_2(x,y,z)=0$ 联立或直接保留参数式表示）。
+\end{definition}
+
+为刻画质点在一段时间内位置的变化与实际走过的路径长度，下面区分位移与路程两个基本概念。
+
+\begin{definition}[位移与路程]
+设质点在时刻 $t_1$ 位于 $A$ 点（位矢 $\boldsymbol{r}_A$），在时刻 $t_2$ 位于 $B$ 点（位矢 $\boldsymbol{r}_B$）。
+\begin{enumerate}
+  \item 从初始位置 $A$ 指向末位置 $B$ 的有向线段称为质点在 $\Delta t=t_2-t_1$ 时间内的\textbf{位移}，记作
+  \[
+    \Delta\boldsymbol{r}=\overrightarrow{AB}=\boldsymbol{r}_B-\boldsymbol{r}_A
+    =\Delta x\,\boldsymbol{i}+\Delta y\,\boldsymbol{j}+\Delta z\,\boldsymbol{k},
+  \]
+  其中 $\Delta x=x_B-x_A$，$\Delta y=y_B-y_A$，$\Delta z=z_B-z_A$，位移大小为
+  \[
+    |\Delta\boldsymbol{r}|=\sqrt{(\Delta x)^2+(\Delta y)^2+(\Delta z)^2}.
+  \]
+  \item 质点从 $A$ 沿实际轨道运动到 $B$ 所经过的路径长度称为\textbf{路程}，记作 $\Delta s$。
+\end{enumerate}
+\end{definition}
+
+\noindent\textbf{注：}位移是矢量，仅由始、末位置决定；路程是标量，与实际经过的路径有关。一般情形下有 $|\Delta\boldsymbol{r}|\le \Delta s$（仅当质点作单向直线运动时取等号）；在轨迹光滑且速度非零（正则运动）处，于 $\Delta t\to 0$ 的极限下微元位移的大小与微元路程相等，即
+\[
+  \lim_{\Delta t\to 0}\frac{|\Delta\boldsymbol{r}|}{\Delta s}=1,
+  \qquad |\dd\boldsymbol{r}|=\dd s.
+\]
+此外，必须严格区分位移的大小 $|\Delta\boldsymbol{r}|=|\boldsymbol{r}_B-\boldsymbol{r}_A|$ 与位矢大小的增量 $\Delta r=|\boldsymbol{r}_B|-|\boldsymbol{r}_A|$，二者一般不相等，即 $|\Delta\boldsymbol{r}|\neq \Delta r$；相应地，在微分形式下 $|\dd\boldsymbol{r}|\neq \dd r$。
+
+\section{速度与加速度（直角坐标系）}
+仅知道位置变化不足以反映运动的快慢与趋势，需要进一步考察位矢与速度随时间的变化率。
+
+\begin{definition}[速度与速率]
+设质点在时间间隔 $\Delta t$ 内的位移为 $\Delta\boldsymbol{r}$，经过的路程为 $\Delta s$。
+\begin{enumerate}
+  \item \textbf{平均速度}定义为位移与时间间隔之比，是矢量，方向与 $\Delta\boldsymbol{r}$ 相同：
+  \[
+    \bar{\boldsymbol{v}}=\frac{\Delta\boldsymbol{r}}{\Delta t}.
+  \]
+  \item \textbf{平均速率}定义为路程与时间间隔之比，是标量：
+  \[
+    \bar{v}=\frac{\Delta s}{\Delta t}.
+  \]
+  \item \textbf{瞬时速度}（简称\textbf{速度}）定义为位矢对时间的一阶导数：
+  \[
+    \boldsymbol{v}=\lim_{\Delta t\to 0}\frac{\Delta\boldsymbol{r}}{\Delta t}=\frac{\dd\boldsymbol{r}}{\dd t}.
+  \]
+  其方向沿轨道在该点的切线并指向质点前进的方向；记切向单位矢量为 $\boldsymbol{e}_\tau$，由 $|\dd\boldsymbol{r}|=\dd s$ 可写作 $\boldsymbol{v}=\dfrac{\dd s}{\dd t}\boldsymbol{e}_\tau$。
+  \item \textbf{瞬时速率}（简称\textbf{速率}）定义为路程对时间的一阶导数：
+  \[
+    v=\lim_{\Delta t\to 0}\frac{\Delta s}{\Delta t}=\frac{\dd s}{\dd t}.
+  \]
+\end{enumerate}
+\end{definition}
+
+由于一般情形下 $|\Delta\boldsymbol{r}|\neq \Delta s$，平均速度的大小 $|\bar{\boldsymbol{v}}|$ 一般不等于平均速率 $\bar{v}$。但在 $\Delta t\to 0$ 时 $|\dd\boldsymbol{r}|=\dd s$，故瞬时速度的大小恒等于瞬时速率：
+\[
+  |\boldsymbol{v}|=\lim_{\Delta t\to 0}\left|\frac{\Delta\boldsymbol{r}}{\Delta t}\right|
+  =\left|\frac{\dd\boldsymbol{r}}{\dd t}\right|
+  =\frac{\dd s}{\dd t}=v.
+\]
+
+在直角坐标系中，基矢量 $\boldsymbol{i},\boldsymbol{j},\boldsymbol{k}$ 的大小和方向不随时间改变，对 $\boldsymbol{r}=x\boldsymbol{i}+y\boldsymbol{j}+z\boldsymbol{k}$ 直接求导得
+\[
+  \boldsymbol{v}=\frac{\dd\boldsymbol{r}}{\dd t}
+  =\frac{\dd x}{\dd t}\boldsymbol{i}+\frac{\dd y}{\dd t}\boldsymbol{j}+\frac{\dd z}{\dd t}\boldsymbol{k}
+  =v_x\boldsymbol{i}+v_y\boldsymbol{j}+v_z\boldsymbol{k},
+\]
+其中速度的三个直角分量为
+\[
+  v_x=\frac{\dd x}{\dd t},\qquad
+  v_y=\frac{\dd y}{\dd t},\qquad
+  v_z=\frac{\dd z}{\dd t}.
+\]
+速度的大小为 $v=|\boldsymbol{v}|=\sqrt{v_x^2+v_y^2+v_z^2}$，方向余弦为 $\cos\alpha=\dfrac{v_x}{v}$，$\cos\beta=\dfrac{v_y}{v}$，$\cos\gamma=\dfrac{v_z}{v}$。
+
+\begin{example}[速度大小的概念辨析]
+一运动质点在某瞬时位于平面矢径 $\boldsymbol{r}(x,y)$ 的端点处，判断下列各式中哪一项表示该瞬时的速度大小：
+\begin{enumerate}
+  \item[(A)] $\dfrac{\dd r}{\dd t}$；\qquad
+  \item[(B)] $\dfrac{\dd\boldsymbol{r}}{\dd t}$；\qquad
+  \item[(C)] $\dfrac{\dd|\boldsymbol{r}|}{\dd t}$；\qquad
+  \item[(D)] $\sqrt{\left(\dfrac{\dd x}{\dd t}\right)^2+\left(\dfrac{\dd y}{\dd t}\right)^2}$。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+正确选项为 (D)。由于 $r=|\boldsymbol{r}|$ 是位矢的模，(A) 与 (C) 表示位矢长度随时间的变化率（径向速度分量），而非总速度大小；例如匀速圆周运动中 $r$ 恒定，$\dfrac{\dd r}{\dd t}=0$，但速度大小不为零。(B) 是速度矢量而非其大小。由平面直角坐标下的速度公式 $\boldsymbol{v}=\dfrac{\dd x}{\dd t}\boldsymbol{i}+\dfrac{\dd y}{\dd t}\boldsymbol{j}$，速度大小为
+\[
+  |\boldsymbol{v}|=\left|\frac{\dd\boldsymbol{r}}{\dd t}\right|
+  =\sqrt{\left(\frac{\dd x}{\dd t}\right)^2+\left(\frac{\dd y}{\dd t}\right)^2},
+\]
+故 (D) 正确。
+\end{proof}
+
+速度随时间的变化（包括大小变化和方向变化）由加速度来定量描述。
+
+\begin{definition}[加速度]
+设质点在时间间隔 $\Delta t$ 内速度的增量为 $\Delta\boldsymbol{v}=\boldsymbol{v}(t+\Delta t)-\boldsymbol{v}(t)$。
+\begin{enumerate}
+  \item \textbf{平均加速度}定义为 $\bar{\boldsymbol{a}}=\dfrac{\Delta\boldsymbol{v}}{\Delta t}$。
+  \item \textbf{瞬时加速度}（简称\textbf{加速度}）定义为速度对时间的一阶导数（位矢对时间的二阶导数）：
+  \[
+    \boldsymbol{a}=\lim_{\Delta t\to 0}\frac{\Delta\boldsymbol{v}}{\Delta t}
+    =\frac{\dd\boldsymbol{v}}{\dd t}
+    =\frac{\dd^2\boldsymbol{r}}{\dd t^2}.
+  \]
+\end{enumerate}
+\end{definition}
+
+在直角坐标系中，加速度的矢量式及分量式为
+\[
+  \boldsymbol{a}=a_x\boldsymbol{i}+a_y\boldsymbol{j}+a_z\boldsymbol{k},
+\]
+其中
+\[
+  a_x=\frac{\dd v_x}{\dd t}=\frac{\dd^2 x}{\dd t^2},\qquad
+  a_y=\frac{\dd v_y}{\dd t}=\frac{\dd^2 y}{\dd t^2},\qquad
+  a_z=\frac{\dd v_z}{\dd t}=\frac{\dd^2 z}{\dd t^2}.
+\]
+加速度的大小为 $a=\sqrt{a_x^2+a_y^2+a_z^2}$，方向余弦为 $\cos\alpha=\dfrac{a_x}{a}$，$\cos\beta=\dfrac{a_y}{a}$，$\cos\gamma=\dfrac{a_z}{a}$。
+
+加速度的方向为 $\Delta t\to 0$ 时速度增量 $\Delta\boldsymbol{v}$ 的极限方向，一般与速度 $\boldsymbol{v}$ 的方向不同。根据 $\boldsymbol{a}$ 与 $\boldsymbol{v}$ 的夹角，可以判断质点的运动特征：
+\begin{itemize}
+  \item 夹角恒为 $0^\circ$ 或 $180^\circ$（$\boldsymbol{a}$ 与 $\boldsymbol{v}$ 共线）时，质点作直线运动；
+  \item 夹角恒为 $90^\circ$ 时，速度大小不变，质点作匀速率运动；
+  \item 夹角小于 $90^\circ$ 时，质点速率增大；
+  \item 夹角大于 $90^\circ$ 时，质点速率减小。
+\end{itemize}
+
+\begin{example}[由运动方程求轨道、速度与加速度]
+已知质点的运动方程为 $\boldsymbol{r}=2t\boldsymbol{i}+(19-2t^2)\boldsymbol{j}$（采用国际单位制），求：
+\begin{enumerate}
+  \item 质点的轨道方程；
+  \item $t=2\,\mathrm{s}$ 时质点的位置、速度和加速度。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+\begin{enumerate}
+  \item 写出运动方程的参数形式：
+  \[
+    x=2t,\qquad y=19-2t^2.
+  \]
+  由第一式得 $t=\dfrac{x}{2}$，代入第二式消去时间参数 $t$，得轨道方程为抛物线
+  \[
+    y=19-\frac{1}{2}x^2.
+  \]
+  \item 将 $t=2\,\mathrm{s}$ 代入运动方程，得该时刻的位置矢量：
+  \[
+    \boldsymbol{r}\big|_{t=2}=2\times 2\,\boldsymbol{i}+(19-2\times 2^2)\boldsymbol{j}=4\boldsymbol{i}+11\boldsymbol{j}\ (\mathrm{m}).
+  \]
+  对 $\boldsymbol{r}(t)$ 求导得任意时刻的速度：
+  \[
+    \boldsymbol{v}(t)=\frac{\dd\boldsymbol{r}}{\dd t}=2\boldsymbol{i}-4t\boldsymbol{j}\ (\mathrm{m\cdot s^{-1}}).
+  \]
+  当 $t=2\,\mathrm{s}$ 时，$\boldsymbol{v}\big|_{t=2}=2\boldsymbol{i}-8\boldsymbol{j}\ (\mathrm{m\cdot s^{-1}})$，其大小为
+  \[
+    v\big|_{t=2}=\sqrt{2^2+(-8)^2}=\sqrt{68}=2\sqrt{17}\approx 8.25\,\mathrm{m\cdot s^{-1}},
+  \]
+  速度矢量的有向方位角（由 $x$ 轴正方向逆时针量起）满足 $\tan\alpha=\dfrac{-8}{2}=-4$，且 $v_x>0,v_y<0$，故
+  \[
+    \alpha=\arctan(-4)\approx -75.96^\circ\ (\text{即 }-75^\circ 58'),
+  \]
+  即速度方向位于 $x$ 轴正方向顺时针偏转 $75.96^\circ$（与 $x$ 轴正方向的夹角为 $75.96^\circ$）。
+  对 $\boldsymbol{v}(t)$ 求导得任意时刻的加速度：
+  \[
+    \boldsymbol{a}(t)=\frac{\dd\boldsymbol{v}}{\dd t}=-4\boldsymbol{j}\ (\mathrm{m\cdot s^{-2}}).
+  \]
+  加速度为常矢量，故 $t=2\,\mathrm{s}$ 时 $\boldsymbol{a}\big|_{t=2}=-4\boldsymbol{j}\ (\mathrm{m\cdot s^{-2}})$，大小为 $4\,\mathrm{m\cdot s^{-2}}$，沿 $y$ 轴负方向。
+\end{enumerate}
+\end{proof}
+
+\begin{example}[路灯下人影的运动]
+路灯距地面高度为 $h$，身高为 $l$（$l<h$）的人以恒定速率 $v_0$ 沿水平直路离开路灯正下方匀速行走。求：
+\begin{enumerate}
+  \item 人影头部的移动速度；
+  \item 影长增长的速率。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+以路灯在地面上的投影为坐标原点 $O$，沿人行走方向建立 $x$ 轴。设任意时刻 $t$ 人足的坐标为 $x_1$，人影头部的坐标为 $x_2$，则 $v_0=\dfrac{\dd x_1}{\dd t}$。
+\begin{enumerate}
+  \item 由光线直线传播形成的直角三角形相似，有
+  \[
+    \frac{x_2-x_1}{l}=\frac{x_2}{h},
+  \]
+  整理得 $(h-l)x_2=h x_1$，即
+  \[
+    x_2=\frac{h}{h-l}x_1.
+  \]
+  两边关于时间 $t$ 求导，得人影头部的移动速度：
+  \[
+    v=\frac{\dd x_2}{\dd t}=\frac{h}{h-l}\frac{\dd x_1}{\dd t}=\frac{h v_0}{h-l}.
+  \]
+  \item 设影长为 $b=x_2-x_1$，对其关于时间 $t$ 求导，得影长增长的速率：
+  \[
+    v'=\frac{\dd b}{\dd t}=\frac{\dd x_2}{\dd t}-\frac{\dd x_1}{\dd t}=v-v_0=\frac{l v_0}{h-l}.
+  \]
+\end{enumerate}
+\end{proof}
+
+\section{运动学的两类基本问题与直线运动}
+质点运动学的核心求解任务可归结为互逆的两类基本问题：
+\begin{enumerate}
+  \item \textbf{第一类基本问题（微分问题）}：已知质点的运动方程 $\boldsymbol{r}=\boldsymbol{r}(t)$，通过求导直接确定任意时刻的速度与加速度：
+  \[
+    \boldsymbol{v}(t)=\frac{\dd\boldsymbol{r}}{\dd t},\qquad
+    \boldsymbol{a}(t)=\frac{\dd\boldsymbol{v}}{\dd t}=\frac{\dd^2\boldsymbol{r}}{\dd t^2}.
+  \]
+  \item \textbf{第二类基本问题（积分问题）}：已知质点的加速度（或速度）规律及初始条件（$t=t_0$ 时 $\boldsymbol{r}=\boldsymbol{r}_0$，$\boldsymbol{v}=\boldsymbol{v}_0$），通过积分确定速度函数与运动方程：
+  \[
+    \dd\boldsymbol{v}=\boldsymbol{a}\,\dd t \implies \boldsymbol{v}(t)-\boldsymbol{v}_0=\int_{t_0}^{t}\boldsymbol{a}\,\dd t',
+  \]
+  \[
+    \dd\boldsymbol{r}=\boldsymbol{v}\,\dd t \implies \boldsymbol{r}(t)-\boldsymbol{r}_0=\int_{t_0}^{t}\boldsymbol{v}\,\dd t'.
+  \]
+\end{enumerate}
+
+对于沿 $x$ 轴的一维直线运动，坐标、速度与加速度均只需用一个带符号的代数量表示（正负号表征方向）。下面先由积分导出匀加速直线运动公式，再系统梳理变加速直线运动的积分方法。
+
+\begin{proposition}[匀加速直线运动公式]
+设质点沿 $x$ 轴作加速度为常量 $a$ 的直线运动，初始条件为 $t=0$ 时 $x=x_0$、$v=v_0$，则任意时刻 $t$ 满足
+\[
+  v=v_0+at,\qquad
+  x=x_0+v_0 t+\frac{1}{2}at^2,\qquad
+  v^2=v_0^2+2a(x-x_0).
+\]
+\end{proposition}
+
+\begin{proof}
+由 $a=\dfrac{\dd v}{\dd t}$ 分离变量并积分，得
+\[
+  \int_{v_0}^{v}\dd v'=\int_{0}^{t}a\,\dd t' \implies v=v_0+at.
+\]
+将其代入 $v=\dfrac{\dd x}{\dd t}$ 并再次积分，得
+\[
+  \int_{x_0}^{x}\dd x'=\int_{0}^{t}(v_0+at')\,\dd t' \implies x=x_0+v_0 t+\frac{1}{2}at^2.
+\]
+又由复合函数求导法则 $a=\dfrac{\dd v}{\dd t}=\dfrac{\dd v}{\dd x}\dfrac{\dd x}{\dd t}=v\dfrac{\dd v}{\dd x}$，分离变量并积分，得
+\[
+  \int_{v_0}^{v}v'\,\dd v'=\int_{x_0}^{x}a\,\dd x' \implies \frac{1}{2}(v^2-v_0^2)=a(x-x_0),
+\]
+整理即得 $v^2=v_0^2+2a(x-x_0)$。
+\end{proof}
+
+当加速度或速度不再是常数而是时间、位置或速度的函数时，可依据已知函数的自变量类型选用变量分离法。设初始条件为 $t=t_0$ 时 $x=x_0$、$v=v_0$，一维变加速直线运动的五类常见积分模型归纳如表~\ref{tab:1d-kinematics} 所示。
+
+\begin{table}[htbp]
+  \centering
+  \caption{一维变加速直线运动的常见积分求解模型}
+  \label{tab:1d-kinematics}
+  \small
+  \renewcommand{\arraystretch}{1.45}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    已知条件 & 微分关系与变量分离 & 积分形式 \\
+    \midrule
+    $a=a(t)$ & $\dd v=a(t)\,\dd t$ & $v(t)=v_0+\displaystyle\int_{t_0}^{t}a(t')\,\dd t'$ \\
+    $a=a(x)$ & $v\,\dd v=a(x)\,\dd x$ & $v^2(x)=v_0^2+2\displaystyle\int_{x_0}^{x}a(x')\,\dd x'$ \\
+    $a=a(v)$（求 $v(t)$） & $\dfrac{\dd v}{a(v)}=\dd t$（$a(v)\neq 0$） & $\displaystyle\int_{v_0}^{v(t)}\frac{\dd v'}{a(v')}=t-t_0$ \\
+    $a=a(v)$（求 $v(x)$） & $\dfrac{v\,\dd v}{a(v)}=\dd x$（$a(v)\neq 0$） & $\displaystyle\int_{v_0}^{v(x)}\frac{v'\,\dd v'}{a(v')}=x-x_0$ \\
+    $v=v(t)$ & $\dd x=v(t)\,\dd t$ & $x(t)=x_0+\displaystyle\int_{t_0}^{t}v(t')\,\dd t'$ \\
+    $v=v(x)$（$v(x)\neq 0$） & $\dfrac{\dd x}{v(x)}=\dd t$ & $\displaystyle\int_{x_0}^{x(t)}\frac{\dd x'}{v(x')}=t-t_0$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{自然坐标系中的切向与法向加速度}
+研究已知轨迹的曲线运动时，如果将坐标系直接建立在运动轨迹上，便能将加速度清晰地分解为改变速率与改变方向的两个正交部分。
+
+\begin{definition}[自然坐标系]
+在质点的运动轨迹上任选一点 $O$ 作为参考点，以沿轨迹从 $O$ 到质点所在位置 $P$ 的弧长 $s$ 为坐标，运动方程写作 $s=s(t)$。在轨迹的每一点 $P$ 处定义一对相互垂直的单位矢量：
+\begin{enumerate}
+  \item \textbf{切向单位矢量} $\boldsymbol{e}_\tau$：沿轨道在该点的切线方向，指向质点前进（或弧坐标 $s$ 增加）的方向；
+  \item \textbf{法向单位矢量} $\boldsymbol{e}_n$：沿轨道在该点的主法线方向，垂直于 $\boldsymbol{e}_\tau$ 且指向曲线凹的一侧。
+\end{enumerate}
+这套随质点移动而改变方向的局部标架称为\textbf{自然坐标系}。在自然坐标系中，速度矢量表示为
+\[
+  \boldsymbol{v}=v\boldsymbol{e}_\tau=\frac{\dd s}{\dd t}\boldsymbol{e}_\tau.
+\]
+\end{definition}
+
+与直角坐标系不同，自然坐标系的基矢量 $\boldsymbol{e}_\tau,\boldsymbol{e}_n$ 会随质点在曲线上位置的改变而改变方向，因此对速度求导时必须计入 $\boldsymbol{e}_\tau$ 对时间的导数。
+
+\begin{theorem}[自然坐标系下的加速度公式]
+设质点沿光滑曲线运动，在速度非零（$v>0$，排除停顿与反向点）的某位置处速率为 $v$，轨道的曲率半径为 $\rho$（即该点局部密切圆的半径），则切向单位矢量的时间变化率与质点加速度分别为
+\[
+  \frac{\dd\boldsymbol{e}_\tau}{\dd t}=\frac{v}{\rho}\boldsymbol{e}_n,
+  \qquad
+  \boldsymbol{a}=\frac{\dd v}{\dd t}\boldsymbol{e}_\tau+\frac{v^2}{\rho}\boldsymbol{e}_n=a_\tau\boldsymbol{e}_\tau+a_n\boldsymbol{e}_n,
+\]
+其中 $a_\tau=\dfrac{\dd v}{\dd t}$ 称为\textbf{切向加速度}，$a_n=\dfrac{v^2}{\rho}$ 称为\textbf{法向加速度}。
+\end{theorem}
+
+\begin{proof}
+对 $\boldsymbol{v}=v\boldsymbol{e}_\tau$ 关于时间 $t$ 应用乘积求导法则，得
+\[
+  \boldsymbol{a}=\frac{\dd\boldsymbol{v}}{\dd t}
+  =\frac{\dd}{\dd t}(v\boldsymbol{e}_\tau)
+  =\frac{\dd v}{\dd t}\boldsymbol{e}_\tau+v\frac{\dd\boldsymbol{e}_\tau}{\dd t}.
+\]
+下面确定 $\dfrac{\dd\boldsymbol{e}_\tau}{\dd t}$ 的大小与方向。设在微小时间间隔 $\Delta t$ 内，质点沿轨迹前进弧长 $\Delta s$，切线方向向曲线凹侧转过微小夹角 $\Delta\theta>0$，由曲率半径 $\rho$ 的几何定义有 $\lim_{\Delta s\to 0}\dfrac{\Delta s}{\Delta\theta}=\rho$（微分形式记为 $\dd s=\rho\,\dd\theta$）。
+
+将时刻 $t$ 与 $t+\Delta t$ 的切向单位矢量 $\boldsymbol{e}_\tau(t)$ 与 $\boldsymbol{e}_\tau(t+\Delta t)$ 平移至同一起点，二者构成腰长为 $1$、顶角为 $\Delta\theta$ 的等腰三角形，其底边即为增量 $\Delta\boldsymbol{e}_\tau=\boldsymbol{e}_\tau(t+\Delta t)-\boldsymbol{e}_\tau(t)$：
+\begin{enumerate}
+  \item \textbf{大小}：由等腰三角形几何关系得 $|\Delta\boldsymbol{e}_\tau|=2\sin\dfrac{\Delta\theta}{2}$，从而
+  \[
+    \lim_{\Delta t\to 0}\frac{|\Delta\boldsymbol{e}_\tau|}{\Delta t}
+    =\lim_{\Delta t\to 0}\left(\frac{2\sin(\Delta\theta/2)}{\Delta\theta}\cdot\frac{\Delta\theta}{\Delta s}\cdot\frac{\Delta s}{\Delta t}\right)
+    =1\cdot\frac{1}{\rho}\cdot v=\frac{v}{\rho}.
+  \]
+  \item \textbf{方向}：该等腰三角形底角为 $\dfrac{\pi}{2}-\dfrac{\Delta\theta}{2}$，当 $\Delta t\to 0$（$\Delta\theta\to 0$）时底角趋于 $\dfrac{\pi}{2}$，故 $\Delta\boldsymbol{e}_\tau$ 的极限方向垂直于 $\boldsymbol{e}_\tau(t)$ 且指向切线偏转的一侧（即曲线凹侧），恰好与法向单位矢量 $\boldsymbol{e}_n$ 一致。
+\end{enumerate}
+合并大小与方向，得
+\[
+  \frac{\dd\boldsymbol{e}_\tau}{\dd t}=\left|\frac{\dd\boldsymbol{e}_\tau}{\dd t}\right|\boldsymbol{e}_n=\frac{v}{\rho}\boldsymbol{e}_n.
+\]
+将其代回 $\boldsymbol{a}$ 的表达式，即得
+\[
+  \boldsymbol{a}=\frac{\dd v}{\dd t}\boldsymbol{e}_\tau+\frac{v^2}{\rho}\boldsymbol{e}_n=a_\tau\boldsymbol{e}_\tau+a_n\boldsymbol{e}_n.
+\]
+\end{proof}
+
+自然坐标系分解清楚地揭示了加速度两部分的物理作用：
+\begin{enumerate}
+  \item 切向加速度 $a_\tau=\dfrac{\dd v}{\dd t}$ 反映运动速率变化的快慢。$a_\tau$ 为代数量：$a_\tau>0$ 表示速率增大，$\boldsymbol{a}_\tau$ 与 $\boldsymbol{v}$ 同向；$a_\tau<0$ 表示速率减小，$\boldsymbol{a}_\tau$ 与 $\boldsymbol{v}$ 反向；$a_\tau=0$ 表示速率不变。
+  \item 法向加速度 $a_n=\dfrac{v^2}{\rho}\ge 0$ 反映运动方向变化的快慢，方向恒指向曲线凹侧。对于直线运动，$\rho\to\infty$，故 $a_n=0$；对于曲线运动，$\boldsymbol{a}$ 总是偏向曲线凹侧。
+  \item 总加速度的大小为
+  \[
+    a=\sqrt{a_\tau^2+a_n^2}=\sqrt{\left(\frac{\dd v}{\dd t}\right)^2+\left(\frac{v^2}{\rho}\right)^2}.
+  \]
+  记 $\boldsymbol{a}$ 与速度 $\boldsymbol{v}$ 的夹角为 $\beta\in[0,\pi]$。当 $a_n>0$ 且 $a_\tau\neq 0$ 时，$\tan\beta=\dfrac{a_n}{a_\tau}$：$a_\tau>0$ 对应锐角 $\beta=\arctan\dfrac{a_n}{a_\tau}$，$a_\tau<0$ 对应钝角 $\beta=\pi-\arctan\dfrac{a_n}{|a_\tau|}$；当 $a_n>0,a_\tau=0$ 时 $\beta=\dfrac{\pi}{2}$；当 $a_n=0$（直线运动或曲率零点）时，$a_\tau>0$ 对应 $\beta=0$，$a_\tau<0$ 对应 $\beta=\pi$。
+\end{enumerate}
+
+\begin{example}[圆周运动中切向与法向加速度的比较]
+一质点沿半径为 $R$ 的圆周运动，其弧坐标（路程）$s$ 随时间 $t$ 的变化规律为 $s=bt-\dfrac{1}{2}ct^2$，式中 $b,c$ 为大于零的常数，且满足 $b^2>Rc$。求：
+\begin{enumerate}
+  \item 质点的切向加速度和法向加速度；
+  \item 经过多长时间，切向加速度的大小等于法向加速度的大小。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+\begin{enumerate}
+  \item 将 $s$ 对时间 $t$ 求一阶导数，得沿轨道切向的速度代数值：
+  \[
+    v=\frac{\dd s}{\dd t}=b-ct.
+  \]
+  由此得切向加速度与法向加速度分别为
+  \[
+    a_\tau=\frac{\dd v}{\dd t}=-c,\qquad
+    a_n=\frac{v^2}{R}=\frac{(b-ct)^2}{R}.
+  \]
+  \item 令两者大小相等 $|a_\tau|=a_n$（注意 $a_\tau=-c<0$ 而 $a_n\ge 0$，故须比较大小），得
+  \[
+    \frac{(b-ct)^2}{R}=c \implies (b-ct)^2=Rc \implies b-ct=\pm\sqrt{Rc}.
+  \]
+  解得
+  \[
+    t_1=\frac{b}{c}-\sqrt{\frac{R}{c}},\qquad
+    t_2=\frac{b}{c}+\sqrt{\frac{R}{c}}.
+  \]
+  由题设 $b^2>Rc$ 可知 $\dfrac{b}{c}>\sqrt{\dfrac{R}{c}}$，故 $t_1>0$。在 $t=t_1$ 时刻质点尚处于正向减速阶段（$v=\sqrt{Rc}>0$）；若 $s(t)$ 作为有向弧坐标在 $t>\dfrac{b}{c}$ 后依然成立，则 $t=t_2$ 对应质点减速至零后反向加速且 $|a_\tau|=a_n$ 的时刻。
+\end{enumerate}
+\end{proof}
+
+\begin{example}[斜抛运动的切向、法向加速度与曲率半径]
+一小球以初速率 $v_0$、抛射角 $\alpha$ 从水平地面斜向上抛出，忽略空气阻力，重力加速度为 $g$。求：
+\begin{enumerate}
+  \item 小球落回地面时的切向加速度、法向加速度和轨道曲率半径；
+  \item 小球在轨道最高点处的曲率半径。
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+小球在空中运动的总加速度恒为竖直向下的重力加速度 $\boldsymbol{g}$。
+\begin{enumerate}
+  \item 由斜抛运动的对称性，小球落回与抛出点同一水平面时，速度大小仍为 $v=v_0$，速度方向斜向下且与水平方向夹角为 $\alpha$。将 $\boldsymbol{g}$ 沿此时速度的切向（斜向下，与竖直向下夹角为 $\dfrac{\pi}{2}-\alpha$）和法向（指向轨迹凹侧即斜向左下方，与竖直向下夹角为 $\alpha$）正交分解，得
+  \[
+    a_\tau=g\sin\alpha,\qquad a_n=g\cos\alpha.
+  \]
+  代入法向加速度公式 $a_n=\dfrac{v^2}{\rho}$，得落地点的曲率半径：
+  \[
+    \rho=\frac{v^2}{a_n}=\frac{v_0^2}{g\cos\alpha}.
+  \]
+  \item 在轨道最高点，竖直分速度为零，速度水平且大小为 $v=v_0\cos\alpha$。此时重力加速度 $\boldsymbol{g}$ 恰好垂直于速度并指向轨迹凹侧，故 $a_\tau=0$，$a_n=g$，由此得最高点处的曲率半径：
+  \[
+    \rho=\frac{v^2}{a_n}=\frac{v_0^2\cos^2\alpha}{g}.
+  \]
+\end{enumerate}
+\end{proof}
+
+\section{圆周运动与抛体运动的角量及矢量描述}
+圆周运动与抛体运动是两类最基本的平面曲线运动。前者可在自然坐标系与角坐标系下简化为一维形式，后者则适合在直角坐标系下用分量法作矢量描述。
+
+\subsection{圆周运动的自然坐标与角量描述}
+圆周运动是自然坐标系下曲率半径恒为圆半径 $\rho=R$ 的特例，因此其切向与法向加速度直接化为
+\[
+  a_\tau=\frac{\dd v}{\dd t},\qquad a_n=\frac{v^2}{R},\qquad
+  \boldsymbol{a}=\frac{\dd v}{\dd t}\boldsymbol{e}_\tau+\frac{v^2}{R}\boldsymbol{e}_n,
+\]
+其中法向加速度始终指向圆心（亦称向心加速度）。
+
+由于半径 $R$ 恒定，质点在圆周上的位置完全可由转角确定，从而引入角量描述。
+
+\begin{definition}[圆周运动的角量]
+以圆心 $O$ 为极点、某一固定半径方向为参考轴，规定逆时针方向为正，顺时针方向为负。
+\begin{enumerate}
+  \item \textbf{角位置} $\theta=\theta(t)$：质点所在半径与参考轴的夹角（弧度制，$\mathrm{rad}$）；在 $\Delta t$ 时间内的\textbf{角位移}为 $\Delta\theta=\theta(t+\Delta t)-\theta(t)$。
+  \item \textbf{平均角速度} $\bar{\omega}=\dfrac{\Delta\theta}{\Delta t}$，\textbf{瞬时角速度}
+  \[
+    \omega=\lim_{\Delta t\to 0}\frac{\Delta\theta}{\Delta t}=\frac{\dd\theta}{\dd t}
+    \qquad (\text{单位：}\mathrm{rad\cdot s^{-1}}\text{ 或 }\mathrm{s^{-1}}).
+  \]
+  \item \textbf{平均角加速度} $\bar{\alpha}=\dfrac{\Delta\omega}{\Delta t}$，\textbf{瞬时角加速度}
+  \[
+    \alpha=\lim_{\Delta t\to 0}\frac{\Delta\omega}{\Delta t}=\frac{\dd\omega}{\dd t}=\frac{\dd^2\theta}{\dd t^2}
+    \qquad (\text{单位：}\mathrm{rad\cdot s^{-2}}\text{ 或 }\mathrm{s^{-2}}).
+  \]
+\end{enumerate}
+\end{definition}
+
+当质点作匀角加速圆周运动（$\alpha$ 为常量，初时刻 $t=0$ 时角位置 $\theta=\theta_0$、角速度 $\omega=\omega_0$）时，通过与一维匀加速直线运动完全相同的积分过程，可得两组形式完全对应的运动学公式（见表~\ref{tab:linear-vs-angular}）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{匀变速直线运动与匀变速圆周运动公式对照}
+  \label{tab:linear-vs-angular}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    关系类型 & 匀变速直线运动 & 匀变速圆周运动 \\
+    \midrule
+    速度--时间关系 & $v=v_0+at$ & $\omega=\omega_0+\alpha t$ \\
+    位移--时间关系 & $x-x_0=v_0 t+\dfrac{1}{2}at^2$ & $\theta-\theta_0=\omega_0 t+\dfrac{1}{2}\alpha t^2$ \\
+    速度--位移关系 & $v^2=v_0^2+2a(x-x_0)$ & $\omega^2=\omega_0^2+2\alpha(\theta-\theta_0)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+由弧长与圆心角关系 $s=R\theta$（及 $\dd s=R\,\dd\theta$），立得圆周运动中\textbf{线量与角量的关系}（取切向沿 $\theta$ 增大方向）：
+\[
+  s=R\theta,\qquad
+  v=\frac{\dd s}{\dd t}=R\omega,\qquad
+  a_\tau=\frac{\dd v}{\dd t}=R\alpha,\qquad
+  a_n=\frac{v^2}{R}=R\omega^2.
+\]
+总加速度大小为 $a=\sqrt{a_\tau^2+a_n^2}=R\sqrt{\alpha^2+\omega^4}$。
+
+\begin{example}[飞轮轮缘质点的速度与加速度]
+半径为 $r=0.2\,\mathrm{m}$ 的飞轮可绕固定轴 $O$ 转动，轮缘上一点 $M$ 的角运动方程为 $\theta=-t^2+4t$（国际单位制）。求 $t=1\,\mathrm{s}$ 时刻 $M$ 点的速度和加速度。
+\end{example}
+
+\begin{proof}[解]
+对 $\theta(t)$ 逐次求导，得角速度与角加速度：
+\[
+  \omega=\frac{\dd\theta}{\dd t}=-2t+4\ (\mathrm{rad\cdot s^{-1}}),\qquad
+  \alpha=\frac{\dd\omega}{\dd t}=-2\ (\mathrm{rad\cdot s^{-2}}).
+\]
+在 $t=1\,\mathrm{s}$ 时，$\omega(1)=2\,\mathrm{rad\cdot s^{-1}}>0$，$\alpha(1)=-2\,\mathrm{rad\cdot s^{-2}}<0$。代入线量与角量的关系，得：
+\begin{align*}
+  v &= r\omega = 0.2\times 2 = 0.4\,\mathrm{m\cdot s^{-1}},\\
+  a_\tau &= r\alpha = 0.2\times(-2) = -0.4\,\mathrm{m\cdot s^{-2}},\\
+  a_n &= r\omega^2 = 0.2\times 2^2 = 0.8\,\mathrm{m\cdot s^{-2}}.
+\end{align*}
+速度方向沿该点切线指向 $\theta$ 增大的方向；$a_\tau<0$ 表明质点正在减速，切向加速度与速度反向。总加速度大小为
+\[
+  a=\sqrt{a_\tau^2+a_n^2}=\sqrt{(-0.4)^2+0.8^2}=\sqrt{0.8}\approx 0.89\,\mathrm{m\cdot s^{-2}}.
+\]
+加速度 $\boldsymbol{a}$ 偏向圆心与速度反方向之间，它与切向加速度 $\boldsymbol{a}_\tau$（即速度反方向）的夹角为
+\[
+  \varphi=\arctan\left|\frac{a_n}{a_\tau}\right|=\arctan\frac{0.8}{0.4}=\arctan 2\approx 63.4^\circ,
+\]
+因而 $\boldsymbol{a}$ 与速度 $\boldsymbol{v}$ 正方向的夹角为 $\beta=180^\circ-63.4^\circ=116.6^\circ$。
+\end{proof}
+
+\begin{example}[变角加速圆周运动]
+一质点在水平面内以顺时针方向沿半径为 $r=2\,\mathrm{m}$ 的圆轨道运动，其角速度大小与运动时间的平方成正比，即 $\omega=kt^2$（国际单位制，$k$ 为正常数）。已知质点在 $t=2\,\mathrm{s}$ 末的线速度为 $32\,\mathrm{m\cdot s^{-1}}$，求 $t=0.5\,\mathrm{s}$ 时的线速度与加速度。
+\end{example}
+
+\begin{proof}[解]
+取顺时针转动方向为正向（亦可视 $\omega,\alpha$ 为角速率与切向角加速度大小；若按前文固定逆时针为正，则有向角量取负号 $\omega=-4t^2,\alpha=-8t$）。由线速率与角速率的关系 $v=r\omega=rkt^2$，代入 $r=2\,\mathrm{m}$、$t=2\,\mathrm{s}$ 时 $v=32\,\mathrm{m\cdot s^{-1}}$，得
+\[
+  32=2\times k\times 2^2=8k \implies k=4\,\mathrm{rad\cdot s^{-3}},
+\]
+故 $\omega=4t^2\ (\mathrm{rad\cdot s^{-1}})$，角加速度 $\alpha=\dfrac{\dd\omega}{\dd t}=8t\ (\mathrm{rad\cdot s^{-2}})$。
+
+当 $t=0.5\,\mathrm{s}$ 时，$\omega=4\times 0.5^2=1\,\mathrm{rad\cdot s^{-1}}$，$\alpha=8\times 0.5=4\,\mathrm{rad\cdot s^{-2}}$，于是：
+\begin{align*}
+  v &= r\omega = 2\times 1 = 2\,\mathrm{m\cdot s^{-1}}\quad (\text{沿顺时针切向}),\\
+  a_\tau &= r\alpha = 2\times 4 = 8\,\mathrm{m\cdot s^{-2}},\\
+  a_n &= r\omega^2 = 2\times 1^2 = 2\,\mathrm{m\cdot s^{-2}}.
+\end{align*}
+总加速度大小为
+\[
+  a=\sqrt{a_\tau^2+a_n^2}=\sqrt{8^2+2^2}=\sqrt{68}=2\sqrt{17}\approx 8.25\,\mathrm{m\cdot s^{-2}},
+\]
+因 $a_\tau>0$（质点加速），加速度 $\boldsymbol{a}$ 与速度 $\boldsymbol{v}$ 的夹角为锐角
+\[
+  \beta=\arctan\frac{a_n}{a_\tau}=\arctan\frac{2}{8}=\arctan 0.25\approx 14.0^\circ,
+\]
+方向由切向偏向圆心一侧。
+\end{proof}
+
+\subsection{匀速圆周运动与抛体运动的矢量描述}
+\textbf{1. 匀速圆周运动的直角坐标矢量描述。}设质点沿圆心在原点、半径为 $R$ 的圆周以恒定角速度 $\omega>0$ 逆时针运动，且 $t=0$ 时位于 $(R,0)$，则其参数方程与位矢为
+\[
+  x=R\cos\omega t,\qquad y=R\sin\omega t,\qquad
+  \boldsymbol{r}=(R\cos\omega t)\boldsymbol{i}+(R\sin\omega t)\boldsymbol{j}.
+\]
+对时间求一阶导数，得速度分量与速度矢量：
+\[
+  v_x=\frac{\dd x}{\dd t}=-R\omega\sin\omega t,\qquad
+  v_y=\frac{\dd y}{\dd t}=R\omega\cos\omega t,
+\]
+\[
+  \boldsymbol{v}=(-R\omega\sin\omega t)\boldsymbol{i}+(R\omega\cos\omega t)\boldsymbol{j}.
+\]
+直接验证可知 $|\boldsymbol{v}|=\sqrt{v_x^2+v_y^2}=R\omega$，且 $\boldsymbol{r}\cdot\boldsymbol{v}=0$，表明速度始终垂直于半径即沿圆周切线方向。
+
+对速度再求一阶导数，得加速度分量与加速度矢量：
+\[
+  a_x=\frac{\dd v_x}{\dd t}=-R\omega^2\cos\omega t,\qquad
+  a_y=\frac{\dd v_y}{\dd t}=-R\omega^2\sin\omega t,
+\]
+\[
+  \boldsymbol{a}=(-R\omega^2\cos\omega t)\boldsymbol{i}+(-R\omega^2\sin\omega t)\boldsymbol{j}=-\omega^2\boldsymbol{r}.
+\]
+可见加速度方向始终与位矢 $\boldsymbol{r}$ 反向（指向圆心），大小为 $|\boldsymbol{a}|=\omega^2 R=\dfrac{v^2}{R}$，与自然坐标结果一致。
+
+\textbf{2. 抛体运动的矢量描述。}以抛出点为原点 $O$，水平方向为 $x$ 轴，竖直向上为 $y$ 轴。设质点在 $t=0$ 时以初速率 $v_0$、抛射角 $\theta$ 抛出，忽略空气阻力，则初始速度与加速度分量分别为
+\[
+  v_{0x}=v_0\cos\theta,\qquad v_{0y}=v_0\sin\theta;\qquad a_x=0,\qquad a_y=-g.
+\]
+沿两坐标轴分别积分，得速度方程与运动方程：
+\[
+  \begin{cases}
+    v_x=v_0\cos\theta,\\
+    v_y=v_0\sin\theta-gt,
+  \end{cases}
+  \qquad
+  \begin{cases}
+    x=(v_0\cos\theta)t,\\
+    y=(v_0\sin\theta)t-\dfrac{1}{2}gt^2.
+  \end{cases}
+\]
+由此对斜上抛运动（$0<\theta<\dfrac{\pi}{2}$，即 $\sin\theta>0,\cos\theta>0$）立即推出四个基本特征量：
+\begin{enumerate}
+  \item \textbf{飞行时间}（回到抛出点高度，令 $y=0$ 且 $t>0$）：
+  \[
+    T=\frac{2v_0\sin\theta}{g}.
+  \]
+  \item \textbf{最大高度}（在最高点 $v_y=0$，得上升时间 $t_m=\dfrac{v_0\sin\theta}{g}$，代入 $y$ 式）：
+  \[
+    Y=\frac{v_0^2\sin^2\theta}{2g}.
+  \]
+  \item \textbf{射程}（回到与抛出点同高度时的水平距离，$X=v_{0x}T$）：
+  \[
+    X=\frac{v_0^2\sin 2\theta}{g}\qquad \left(\theta=\frac{\pi}{4}\text{ 时取得最大射程 }X_{\max}=\frac{v_0^2}{g}\right).
+  \]
+  \item \textbf{轨道方程}（由 $x$ 式解出 $t=\dfrac{x}{v_0\cos\theta}$ 代入 $y$ 式）：
+  \[
+    y=x\tan\theta-\frac{g}{2v_0^2\cos^2\theta}x^2.
+  \]
+\end{enumerate}
+
+\section{相对运动与伽利略变换}
+同一质点的运动轨迹、速度与加速度在不同参考系下呈现不同形式。经典力学建立在\textbf{绝对时空观}之上，即认为时间与空间彼此独立，且时间间隔与空间长度均与参考系的运动状态无关。
+
+\begin{definition}[伽利略坐标变换]
+设参考系 $S'$ 相对于静止参考系 $S$ 沿 $x$ 轴正方向以恒定速度 $\boldsymbol{u}=u\boldsymbol{i}$ 作匀速直线平动，且 $t=t'=0$ 时两坐标系原点 $O,O'$ 重合、对应坐标轴平行。在经典绝对时空观下，同一质点在两参考系中的位置与时间满足\textbf{伽利略坐标变换式}：
+\[
+  \boldsymbol{r}'=\boldsymbol{r}-\boldsymbol{u}t,\qquad t'=t,
+\]
+其分量形式为
+\[
+  x'=x-ut,\qquad y'=y,\qquad z'=z,\qquad t'=t.
+\]
+\end{definition}
+
+更一般地，考虑任意作\textbf{平动}（坐标轴始终与 $S$ 系对应坐标轴保持平行，不发生转动）的运动参考系 $S'$。记 $S$ 系为静止参考系（原点 $O$），$S'$ 系为运动参考系（原点 $O'$），则质点 $P$ 的运动可分解为三部分：
+\begin{itemize}
+  \item \textbf{绝对运动}：质点 $P$ 相对于静止系 $S$ 的运动，位矢 $\boldsymbol{r}(t)=\boldsymbol{r}_{PO}(t)$；
+  \item \textbf{相对运动}：质点 $P$ 相对于运动系 $S'$ 的运动，位矢 $\boldsymbol{r}'(t)=\boldsymbol{r}'_{PO'}(t)$；
+  \item \textbf{牵连运动}：运动系 $S'$（原点 $O'$）相对于静止系 $S$ 的平动，位矢 $\boldsymbol{r}_{O'}(t)=\boldsymbol{r}_{O'O}(t)$。
+\end{itemize}
+
+\begin{theorem}[平动参考系下的相对运动变换]
+在经典绝对时空观（$t=t'$）下，若参考系 $S'$ 相对于参考系 $S$ 只作平动，则质点 $P$ 在两参考系中的位置矢量、位移、速度与加速度满足：
+\begin{align*}
+  \boldsymbol{r}(t) &= \boldsymbol{r}'(t)+\boldsymbol{r}_{O'}(t), &
+  \Delta\boldsymbol{r} &= \Delta\boldsymbol{r}'+\Delta\boldsymbol{r}_{O'},\\
+  \boldsymbol{v}(t) &= \boldsymbol{v}'(t)+\boldsymbol{v}_{O'}(t), &
+  \boldsymbol{a}(t) &= \boldsymbol{a}'(t)+\boldsymbol{a}_{O'}(t).
+\end{align*}
+文字表述为：绝对运动 $=$ 相对运动 $+$ 牵连运动。特别地，当 $S'$ 相对 $S$ 作匀速直线平动（$\boldsymbol{v}_{O'}=\boldsymbol{u}$ 为常矢量）时，$\boldsymbol{a}_{O'}=\boldsymbol{0}$，从而 $\boldsymbol{a}=\boldsymbol{a}'$，即加速度在匀速直线平动参考系变换下保持不变。
+\end{theorem}
+
+\begin{proof}
+由矢量加法的三角形法则，任意时刻 $t$ 均有 $\overrightarrow{OP}=\overrightarrow{OO'}+\overrightarrow{O'P}$，即
+\[
+  \boldsymbol{r}(t)=\boldsymbol{r}_{O'}(t)+\boldsymbol{r}'(t).
+\]
+取时刻 $t$ 与 $t+\Delta t$ 两式相减，立得位移变换 $\Delta\boldsymbol{r}=\Delta\boldsymbol{r}'+\Delta\boldsymbol{r}_{O'}$。
+
+因为 $S'$ 相对 $S$ 只作平动，两套坐标系的单位基矢量方向相同且不随时间旋转，又因绝对时间假设 $t=t'$（$\dd t=\dd t'$），对位矢关系式两边直接关于时间求一阶与二阶导数，即得
+\[
+  \boldsymbol{v}=\frac{\dd\boldsymbol{r}}{\dd t}=\frac{\dd\boldsymbol{r}'}{\dd t'}+\frac{\dd\boldsymbol{r}_{O'}}{\dd t}=\boldsymbol{v}'+\boldsymbol{v}_{O'},
+  \qquad
+  \boldsymbol{a}=\frac{\dd\boldsymbol{v}}{\dd t}=\frac{\dd\boldsymbol{v}'}{\dd t'}+\frac{\dd\boldsymbol{v}_{O'}}{\dd t}=\boldsymbol{a}'+\boldsymbol{a}_{O'}.
+\]
+若 $\boldsymbol{v}_{O'}=\boldsymbol{u}$ 为常矢量，则 $\boldsymbol{a}_{O'}=\dfrac{\dd\boldsymbol{u}}{\dd t}=\boldsymbol{0}$，故 $\boldsymbol{a}=\boldsymbol{a}'$。
+\end{proof}
+
+\noindent\textbf{注：}采用双下标记号（如 $\boldsymbol{v}_{AB}$ 表示物体 $A$ 相对于物体 $B$ 的速度）时，有反对称性 $\boldsymbol{r}_{O'O}=-\boldsymbol{r}_{OO'}$ 及传递关系
+\[
+  \boldsymbol{r}_{AB}(t)=\boldsymbol{r}_{AC}(t)+\boldsymbol{r}_{CB}(t),\qquad
+  \boldsymbol{v}_{AB}(t)=\boldsymbol{v}_{AC}(t)+\boldsymbol{v}_{CB}(t),
+\]
+可用于快速核对复杂相对运动问题中的矢量合成方向。
+
+\begin{example}[骑车人感受到的风向]
+某人骑自行车以速率 $v$ 向东行驶，此时有风以同样的速率 $v$ 由北偏西 $30^\circ$ 方向吹来。问：人感到风是从哪个方向吹来的？
+\end{example}
+
+\begin{proof}[解]
+取地面为静止参考系 $S$，骑车人为运动参考系 $S'$，建立直角坐标系：以正东为 $x$ 轴正方向（$\boldsymbol{i}$），正北为 $y$ 轴正方向（$\boldsymbol{j}$）。
+
+\textbf{方法一（直角坐标解析法）：}骑车人相对地面的速度（牵连速度）为 $\boldsymbol{v}_0=v\boldsymbol{i}$。风“由北偏西 $30^\circ$ 吹来”，意味着空气流动方向指向\textbf{南偏东 $30^\circ$}，故风相对地面的绝对速度为
+\[
+  \boldsymbol{v}_{\text{风}}=(v\sin 30^\circ)\boldsymbol{i}-(v\cos 30^\circ)\boldsymbol{j}
+  =\frac{1}{2}v\boldsymbol{i}-\frac{\sqrt{3}}{2}v\boldsymbol{j}.
+\]
+人感受到的风速是风相对于人的相对速度 $\boldsymbol{v}'$。由伽利略速度变换 $\boldsymbol{v}_{\text{风}}=\boldsymbol{v}'+\boldsymbol{v}_0$，得
+\[
+  \boldsymbol{v}'=\boldsymbol{v}_{\text{风}}-\boldsymbol{v}_0
+  =\left(\frac{1}{2}v-v\right)\boldsymbol{i}-\frac{\sqrt{3}}{2}v\boldsymbol{j}
+  =-\frac{1}{2}v\boldsymbol{i}-\frac{\sqrt{3}}{2}v\boldsymbol{j}.
+\]
+相对风速的大小为
+\[
+  |\boldsymbol{v}'|=\sqrt{\left(-\frac{1}{2}v\right)^2+\left(-\frac{\sqrt{3}}{2}v\right)^2}=v,
+\]
+方向指向第三象限，与正南方向的夹角满足 $\tan\varphi=\dfrac{1/2}{\sqrt{3}/2}=\dfrac{1}{\sqrt{3}}$，即 $\varphi=30^\circ$，也就是指向南偏西 $30^\circ$。
+
+\textbf{方法二（矢量三角形法）：}作矢量关系 $\boldsymbol{v}'=\boldsymbol{v}_{\text{风}}-\boldsymbol{v}_0$。由于 $|\boldsymbol{v}_{\text{风}}|=|\boldsymbol{v}_0|=v$，且 $\boldsymbol{v}_{\text{风}}$（南偏东 $30^\circ$）与 $\boldsymbol{v}_0$（正东）的夹角为 $60^\circ$，三矢量 $\boldsymbol{v}_{\text{风}},\boldsymbol{v}_0,\boldsymbol{v}'$ 构成等边三角形。故 $|\boldsymbol{v}'|=v$，方向指向南偏西 $30^\circ$。
+
+综上，相对风向为吹向南偏西 $30^\circ$，即人感到风以速率 $v$ 从\textbf{北偏东 $30^\circ$}方向吹来。
+\end{proof}
+
+\section{本章配套作业与复习要点}
+\subsection{配套习题与自我检查题清单}
+本章课件中布置的习题与自我检查题均出自《大学物理指导书》，按课件页码顺序逐条摘录如表~\ref{tab:homework}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{第 1 章配套作业与自我检查题摘录}
+  \label{tab:homework}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}lllp{6.8cm}@{}}
+    \toprule
+    课件页码 & 类别 & 资料出处 & 题号与原话摘录 \\
+    \midrule
+    p.21 & 习题 1 & 大学物理指导书 & \texttt{1, 3, 5, 7 ; 9, 11, 13.} \\
+    p.42 & 习题 2 & 大学物理指导书 & \texttt{15, 17, 19, 21.} \\
+    p.52 & 自我检查题 & 大学物理指导书 P.14 & 原文作“自我检查题题（可以做书上）大学物理指导书P.14” \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{易错点与期末高频考点}
+\begin{enumerate}
+  \item \textbf{严防混用位矢模的变化率与速度大小}：一般情况下 $|\Delta\boldsymbol{r}|\neq\Delta r$ 且 $\left|\dfrac{\dd\boldsymbol{r}}{\dd t}\right|\neq\dfrac{\dd r}{\dd t}$（有限位移等号成立当且仅当始末位矢同射线且 $r_2\ge r_1$ 或初点在原点；瞬时等号在 $r>0$ 时成立当且仅当该瞬时速度径向向外或为零）。前者为瞬时速率 $v=\dfrac{\dd s}{\dd t}=\sqrt{v_x^2+v_y^2+v_z^2}$，后者仅反映位矢长度的变化快慢；平均速度大小 $|\bar{\boldsymbol{v}}|$ 一般也不等于平均速率 $\bar{v}$。
+  \item \textbf{变加速直线运动的变量分离与积分限}：当已知 $a=a(x)$ 或 $a=a(v)$ 求 $v(x)$ 时，核心变形是 $a=\dfrac{\dd v}{\dd t}=v\dfrac{\dd v}{\dd x}$；积分时务必同时匹配定积分上下限的初始条件（$t=t_0$ 对应 $x=x_0,v=v_0$），并注意一维物理量的正负号。
+  \item \textbf{自然坐标系中切向加速度的符号与加速度方向角}：法向加速度 $a_n=\dfrac{v^2}{\rho}$ 恒非负，总指向曲线凹侧；切向加速度 $a_\tau=\dfrac{\dd v}{\dd t}$ 可正可负。若题目比较两加速度大小（如 $|a_\tau|=a_n$），减速阶段不可遗漏绝对值；求 $\boldsymbol{a}$ 与 $\boldsymbol{v}$ 的夹角时，$a_n>0$ 且 $a_\tau<0$ 对应钝角 $\pi-\arctan(a_n/|a_\tau|)$（$a_n=0$ 且 $a_\tau<0$ 时为 $\pi$），不要把与速度反方向的锐角误作与速度正方向的夹角。
+  \item \textbf{利用 $a_n=v^2/\rho$ 求一般曲线轨迹的曲率半径}：在抛体运动等已知总加速度 $\boldsymbol{a}$ 与速度 $\boldsymbol{v}$ 的问题中，无需由轨道方程求二阶导数套曲率公式，直接将 $\boldsymbol{a}$ 投影到速度的法线方向求出 $a_n$，再由 $\rho=\dfrac{v^2}{a_n}$ 即可迅速得到曲率半径。
+  \item \textbf{相对运动的方向表述与适用前提}：风向、水流等“由某方向吹来”与速度矢量的指向相反，解题时优先建立直角坐标系写出分量式，再辅以矢量三角形检验；同时牢记 $\boldsymbol{v}=\boldsymbol{v}'+\boldsymbol{v}_{O'}$ 与 $\boldsymbol{a}=\boldsymbol{a}'+\boldsymbol{a}_{O'}$ 仅在参考系作平动（无转动）的经典绝对时空观下成立。
+\end{enumerate}
+
+\end{document}

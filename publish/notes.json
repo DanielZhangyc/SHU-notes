@@ -31,6 +31,11 @@
       "name": "大学基础物理实验",
       "route": "physics-experiment",
       "directory": "physics/physics-experiment/notes"
+    },
+    "mechanics": {
+      "name": "大学物理（力学）",
+      "route": "mechanics",
+      "directory": "physics/mechanics/notes"
     }
   }
 }

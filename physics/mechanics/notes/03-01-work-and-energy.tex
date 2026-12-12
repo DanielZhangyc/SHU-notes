@@ -1,0 +1,674 @@
+% !TeX program = lualatex
+% halo:begin
+% {
+%   "version": 1,
+%   "publish": true,
+%   "course": "mechanics",
+%   "section": "3.1",
+%   "title": "大学物理（力学）3.1：功和能",
+%   "categories": [
+%     "study-notes"
+%   ],
+%   "tags": [
+%     "physics"
+%   ],
+%   "excerpt": "质点力学三大定理总览、功与功率、三种保守力的功、质点与质点系动能定理、保守力与势能、功能原理与机械能守恒定律，以及课件核心例题与配套习题整理。"
+% }
+% halo:end
+% 编译：lualatex 03-01-work-and-energy.tex（建议运行两次）
+% 来源：上海大学《大学物理（力学）》第三章课件（p.79–106）。
+% LuaLaTeX 嵌入中文字体及 Unicode 映射，兼容 PDF 预览与文字复制。
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[UTF8,fontset=fandol,a4paper,12pt]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem,fancyhdr,booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\dd}{\mathrm{d}}
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{example}[definition]{例题}
+\renewcommand{\proofname}{证明}
+\setlist[enumerate]{leftmargin=2em,itemsep=0.3em,topsep=0.3em}
+\setlist[itemize]{leftmargin=2em,itemsep=0.25em,topsep=0.3em}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 大学物理（力学）}
+\fancyhead[R]{\small 3.1\quad 功和能}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+
+\title{功和能}
+\author{Yuchen Zhang}
+\date{整理日期：2026年12月12日}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}\vspace{0.6em}
+    \@author\par\vspace{0.2em}
+    {\small\@date\par}
+  \end{center}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\section{质点力学的三大定理总览}
+牛顿第二定律给出了质点在每一瞬时的受力与加速度关系：
+\[
+  \boldsymbol{F}_{\text{合}} = m\boldsymbol{a} = m\frac{\dd\boldsymbol{v}}{\dd t}.
+\]
+在实际问题中，往往需要描述力在一段时间或一段空间路径上的累积效应。从牛顿第二定律出发，通过三种不同的积分方式，可以导出质点力学的三大定理（对应课件 \S\,3-0，p.80--81）。
+
+设质量为 $m$ 的质点沿空间轨道 $L$ 由 $t_1$ 时刻的位置 $a$ 运动到 $t_2$ 时刻的位置 $b$，在任一时刻的位矢为 $\boldsymbol{r}$、速度为 $\boldsymbol{v}$、所受合力为 $\boldsymbol{F}$（简记 $\boldsymbol{F}_{\text{合}}$ 为 $\boldsymbol{F}$）。
+
+\begin{enumerate}
+  \item \textbf{动量定理（力对时间的累积）}：当质量 $m$ 为常量时，
+  \[
+    \boldsymbol{F} = m\frac{\dd\boldsymbol{v}}{\dd t} = \frac{\dd}{\dd t}(m\boldsymbol{v})
+    \implies \boldsymbol{F}\,\dd t = \dd(m\boldsymbol{v}).
+  \]
+  在时间区间 $[t_1,t_2]$ 上积分，得
+  \[
+    \int_{t_1}^{t_2} \boldsymbol{F}\,\dd t = m\boldsymbol{v}_2 - m\boldsymbol{v}_1.
+  \]
+  定义质点的\textbf{动量} $\boldsymbol{p} = m\boldsymbol{v}$（课件中亦记作 $\boldsymbol{P}$）与合力的\textbf{冲量} $\boldsymbol{I} = \int_{t_1}^{t_2}\boldsymbol{F}\,\dd t$，则动量定理记为 $\boldsymbol{I} = \Delta\boldsymbol{p}$。
+
+  \item \textbf{动能定理（力对空间的累积）}：将牛顿第二定律两边与元位移 $\dd\boldsymbol{r}$ 作点积。在自然坐标系中，沿轨道切向的合力分量为 $F_t = m\dfrac{\dd v}{\dd t}$，元弧长 $\dd s = |\dd\boldsymbol{r}| = v\,\dd t$，故
+  \[
+    \boldsymbol{F}\cdot\dd\boldsymbol{r}
+    = F_t\,\dd s
+    = m\frac{\dd v}{\dd t}\,\dd s
+    = m v\,\dd v
+    = \dd\!\left(\frac{1}{2}mv^2\right).
+  \]
+  亦可用矢量微积分直接写出：$\boldsymbol{F}\cdot\dd\boldsymbol{r} = m\dfrac{\dd\boldsymbol{v}}{\dd t}\cdot\boldsymbol{v}\,\dd t = \dfrac{1}{2}m\,\dd(\boldsymbol{v}\cdot\boldsymbol{v}) = \dd\!\left(\dfrac{1}{2}mv^2\right)$。沿路径 $L$ 从 $a$ 到 $b$ 积分，得
+  \[
+    \int_{a(L)}^{b} \boldsymbol{F}\cdot\dd\boldsymbol{r}
+    = \frac{1}{2}mv_2^2 - \frac{1}{2}mv_1^2.
+  \]
+  定义质点的\textbf{动能} $E_k = \dfrac{1}{2}mv^2$ 与合力的\textbf{功} $A = \displaystyle\int_{a(L)}^{b}\boldsymbol{F}\cdot\dd\boldsymbol{r}$，则动能定理记为 $A = \Delta E_k$。
+
+  \item \textbf{角动量定理（力矩对时间的累积）}：在牛顿第二定律两边左叉乘位矢 $\boldsymbol{r}$。注意到 $\dfrac{\dd\boldsymbol{r}}{\dd t}\times m\boldsymbol{v} = \boldsymbol{v}\times m\boldsymbol{v} = \boldsymbol{0}$，于是
+  \[
+    \boldsymbol{r}\times\boldsymbol{F}
+    = \boldsymbol{r}\times\frac{\dd(m\boldsymbol{v})}{\dd t}
+    = \frac{\dd\boldsymbol{r}}{\dd t}\times m\boldsymbol{v} + \boldsymbol{r}\times\frac{\dd(m\boldsymbol{v})}{\dd t}
+    = \frac{\dd(\boldsymbol{r}\times m\boldsymbol{v})}{\dd t},
+  \]
+  即 $(\boldsymbol{r}\times\boldsymbol{F})\,\dd t = \dd(\boldsymbol{r}\times m\boldsymbol{v})$。在 $[t_1,t_2]$ 上积分，得
+  \[
+    \int_{t_1}^{t_2}(\boldsymbol{r}\times\boldsymbol{F})\,\dd t
+    = \boldsymbol{r}_2\times m\boldsymbol{v}_2 - \boldsymbol{r}_1\times m\boldsymbol{v}_1.
+  \]
+  定义质点对参考点的\textbf{角动量} $\boldsymbol{L} = \boldsymbol{r}\times m\boldsymbol{v}$ 与\textbf{力矩} $\boldsymbol{M} = \boldsymbol{r}\times\boldsymbol{F}$，则角动量定理记为 $\displaystyle\int_{t_1}^{t_2}\boldsymbol{M}\,\dd t = \Delta\boldsymbol{L}$。
+\end{enumerate}
+
+表~\ref{tab:three-theorems} 汇总了三大定理的对应关系。本章重点研究第二条主线——功和能。
+
+\begin{table}[htbp]
+  \centering
+  \caption{质点力学三大定理对照}
+  \label{tab:three-theorems}
+  \begin{tabular}{llll}
+    \toprule
+    定理名称 & 过程量（累积效应） & 状态量 & 积分形式 \\
+    \midrule
+    动量定理 & 冲量 $\boldsymbol{I} = \int_{t_1}^{t_2}\boldsymbol{F}\,\dd t$ & 动量 $\boldsymbol{p} = m\boldsymbol{v}$ & $\boldsymbol{I} = \Delta\boldsymbol{p}$ \\
+    动能定理 & 功 $A = \int_{a(L)}^{b}\boldsymbol{F}\cdot\dd\boldsymbol{r}$ & 动能 $E_k = \frac{1}{2}mv^2$ & $A = \Delta E_k$ \\
+    角动量定理 & 角冲量 $\int_{t_1}^{t_2}\boldsymbol{M}\,\dd t$ & 角动量 $\boldsymbol{L} = \boldsymbol{r}\times m\boldsymbol{v}$ & $\int_{t_1}^{t_2}\boldsymbol{M}\,\dd t = \Delta\boldsymbol{L}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{功与功率}
+\subsection{功与功率的定义及基本性质}
+当变力 $\boldsymbol{F}$ 作用在质点上、使质点沿轨道从 $a$ 运动到 $b$ 时，需先定义微元位移上的元功，再沿路径作曲线积分（对应课件 \S\,3-1，p.82）。
+
+\begin{definition}[元功与总功]
+设质点在力 $\boldsymbol{F}$ 的作用下发生元位移 $\dd\boldsymbol{r}$，力 $\boldsymbol{F}$ 与 $\dd\boldsymbol{r}$ 的夹角为 $\alpha$，则该力所作的\textbf{元功}（微功）定义为
+\[
+  \dd A = \boldsymbol{F}\cdot\dd\boldsymbol{r} = F\cos\alpha\,\dd s,
+\]
+其中 $\dd s = |\dd\boldsymbol{r}|$ 为轨道弧长微分（注：课件 p.82 简记 $|\dd\boldsymbol{r}|$ 为 $\dd r$；为与后续径向长度微分 $\dd r = \dd|\boldsymbol{r}|$ 严格区分，本笔记统一用 $\dd s = |\dd\boldsymbol{r}|$ 表示元位移的大小）。质点沿给定路径 $L$ 从 $a$ 运动到 $b$ 的过程中，力 $\boldsymbol{F}$ 所作的\textbf{总功}为元功沿路径 $L$ 的曲线积分：
+\[
+  A = \int_{a(L)}^{b} \boldsymbol{F}\cdot\dd\boldsymbol{r} = \int_{a(L)}^{b} F\cos\alpha\,\dd s.
+\]
+\end{definition}
+
+关于功的物理意义与运算性质，有如下要点：
+\begin{enumerate}
+  \item \textbf{空间累积效应}：功是描述力对空间累积效应的物理量。
+  \item \textbf{标量与过程量}：功是标量，但有正、负之分（$\alpha<\frac{\pi}{2}$ 做正功，$\alpha=\frac{\pi}{2}$ 不做功，$\alpha>\frac{\pi}{2}$ 做负功）；功是过程量，一般与质点所经历的路径有关。国际单位制中功的单位为\textbf{焦耳}（$\mathrm{J}$），$1\,\mathrm{J}=1\,\mathrm{N\cdot m}$。
+  \item \textbf{合力的功}：设质点同时受分力 $\boldsymbol{F}_1,\boldsymbol{F}_2,\dots,\boldsymbol{F}_n$ 作用，合力 $\boldsymbol{F}=\sum_{i=1}^n\boldsymbol{F}_i$，由点积与积分的线性性质，合力的功等于各分力所作功的代数和：
+  \[
+    A = \int_a^b \left(\sum_{i=1}^n \boldsymbol{F}_i\right)\cdot\dd\boldsymbol{r}
+    = \sum_{i=1}^n \int_a^b \boldsymbol{F}_i\cdot\dd\boldsymbol{r}
+    = \sum_{i=1}^n A_i.
+  \]
+  \item \textbf{功率}：单位时间内力所作的功称为\textbf{功率}，反映做功的快慢：
+  \[
+    P = \frac{\dd A}{\dd t} = \frac{\boldsymbol{F}\cdot\dd\boldsymbol{r}}{\dd t} = \boldsymbol{F}\cdot\boldsymbol{v},
+  \]
+  单位为\textbf{瓦特}（$\mathrm{W}$），$1\,\mathrm{W} = 1\,\mathrm{J/s}$。
+  \item \textbf{不同坐标系中的解析表达式}：
+  \begin{itemize}
+    \item \textbf{直角坐标系}：设 $\boldsymbol{F} = F_x\boldsymbol{i}+F_y\boldsymbol{j}+F_z\boldsymbol{k}$，$\dd\boldsymbol{r} = \dd x\,\boldsymbol{i}+\dd y\,\boldsymbol{j}+\dd z\,\boldsymbol{k}$，则
+    \[
+      A = \int_a^b \boldsymbol{F}\cdot\dd\boldsymbol{r}
+      = \int_a^b \bigl(F_x\,\dd x + F_y\,\dd y + F_z\,\dd z\bigr).
+    \]
+    \item \textbf{自然坐标系}：力沿法向的分力垂直于元位移 $\dd\boldsymbol{r}$ 不做功，只有切向分力 $F_t = F\cos\alpha$ 做功：
+    \[
+      A = \int_a^b \boldsymbol{F}\cdot\dd\boldsymbol{r} = \int_a^b F_t\,\dd s.
+    \]
+  \end{itemize}
+\end{enumerate}
+
+下面通过两道课件例题演示变力做功的直接计算方法。
+
+\begin{example}[时间变力沿直线做功，课件例 1，p.83]
+设作用在质量 $m=2\,\mathrm{kg}$ 物体上的力为 $F = 6t\,\mathrm{N}$。若物体由静止出发沿直线运动，求在头 $2\,\mathrm{s}$ 内该力所做的功。
+\end{example}
+
+\begin{proof}[解]
+物体沿直线运动，元位移 $\dd x = v(t)\,\dd t$，因此总功可化为对时间的积分：
+\[
+  A = \int F\,\dd x = \int_0^2 6t\cdot v(t)\,\dd t.
+\]
+先由牛顿第二定律求出速度 $v(t)$。物体的加速度为
+\[
+  a = \frac{\dd v}{\dd t} = \frac{F}{m} = \frac{6t}{2} = 3t\quad (\mathrm{m/s^2}).
+\]
+分离变量 $\dd v = 3t\,\dd t$，利用初条件 $t=0$ 时 $v=0$ 两边积分：
+\[
+  \int_0^v \dd v' = \int_0^t 3t'\,\dd t'
+  \implies v(t) = \frac{3}{2}t^2\quad (\mathrm{m/s}).
+\]
+将 $v(t)$ 代入功的积分式，得
+\[
+  A = \int_0^2 6t\cdot\frac{3}{2}t^2\,\dd t
+  = \int_0^2 9t^3\,\dd t
+  = \left.\frac{9}{4}t^4\right|_0^2
+  = \frac{9}{4}\times 16
+  = 36\,\mathrm{J}.
+\]
+\noindent\textbf{验算：}当 $t=2\,\mathrm{s}$ 时，$v(2)=\frac{3}{2}\times 2^2=6\,\mathrm{m/s}$，由动能定理 $\Delta E_k = \frac{1}{2}mv(2)^2 - 0 = \frac{1}{2}\times 2\times 6^2 = 36\,\mathrm{J}$，结果一致。
+\end{proof}
+
+\begin{example}[二维变力沿给定曲线做功，课件例 2，p.84]
+一质量为 $4\,\mathrm{kg}$ 的质点，由静止开始沿方程为 $x^2 = 9y$ 的曲线从点 $O(0,0)$ 运动到点 $Q(3,1)$（各量均采用国际单位制）。过程中质点受力为
+\[
+  \boldsymbol{F} = 2xy\,\boldsymbol{i} + 3x^2\,\boldsymbol{j}.
+\]
+求该力在此过程中所做的功。
+\end{example}
+
+\begin{proof}[解]
+在直角坐标系中写出功的线积分：
+\[
+  A = \int_O^Q \boldsymbol{F}\cdot\dd\boldsymbol{r}
+  = \int_O^Q (F_x\,\dd x + F_y\,\dd y)
+  = \int_O^Q (2xy\,\dd x + 3x^2\,\dd y).
+\]
+沿路径 $x^2 = 9y$，有 $y = \dfrac{x^2}{9}$ 与 $x^2 = 9y$。分别代入两项并将积分拆为关于 $x\in[0,3]$ 与 $y\in[0,1]$ 的定积分：
+\begin{align*}
+  A &= \int_0^3 2x\cdot\frac{x^2}{9}\,\dd x + \int_0^1 3\cdot 9y\,\dd y
+  = \int_0^3 \frac{2}{9}x^3\,\dd x + \int_0^1 27y\,\dd y \\
+  &= \left.\frac{1}{18}x^4\right|_0^3 + \left.\frac{27}{2}y^2\right|_0^1
+  = \frac{81}{18} + \frac{27}{2}
+  = \frac{9}{2} + \frac{27}{2}
+  = 18\,\mathrm{J}.
+\end{align*}
+\noindent\textbf{注：}题中“质量为 $4\,\mathrm{kg}$、由静止开始”并不影响该力做功的计算；且容易验证 $\dfrac{\partial F_x}{\partial y}=2x \ne 6x = \dfrac{\partial F_y}{\partial x}$，故该力是非保守力，所做功依赖于具体路径 $x^2=9y$。
+\end{proof}
+
+\subsection{三种常见力的功：重力、弹性力与万有引力}
+下面分别计算重力、弹簧弹性力和万有引力的功（对应课件 p.85--88）。
+
+\begin{proposition}[重力、弹性力与万有引力的功]
+质点从位置 $a$ 沿任意路径运动到位置 $b$：
+\begin{enumerate}
+  \item \textbf{重力的功}：取竖直向上为 $y$ 轴正方向，质量为 $m$ 的质点受重力 $m\boldsymbol{g} = -mg\,\boldsymbol{j}$。设 $a,b$ 两点的高度分别为 $h_a = y_a$ 与 $h_b = y_b$，元位移 $\dd\boldsymbol{r} = \dd x\,\boldsymbol{i}+\dd y\,\boldsymbol{j}+\dd z\,\boldsymbol{k}$，则
+  \[
+    A_{\text{重}}
+    = \int_a^b m\boldsymbol{g}\cdot\dd\boldsymbol{r}
+    = \int_a^b (-mg\,\boldsymbol{j})\cdot(\dd x\,\boldsymbol{i}+\dd y\,\boldsymbol{j}+\dd z\,\boldsymbol{k})
+    = \int_{y_a}^{y_b} (-mg)\,\dd y
+    = mgh_a - mgh_b.
+  \]
+  结论：重力作功只与质点的起始和终了位置有关，与所经过的路径无关。
+
+  \item \textbf{弹性力的功}：轻弹簧劲度系数为 $k$，一端固定，另一端连物体。取弹簧自然长度（原长）时自由端所在位置为原点 $O$，沿弹簧伸长方向为 $x$ 轴正方向，则弹性力 $\boldsymbol{F} = -kx\,\boldsymbol{i}$。物体由 $x_a$ 移动到 $x_b$ 时，弹性力做功为
+  \[
+    A_{\text{弹}}
+    = \int_a^b \boldsymbol{F}\cdot\dd\boldsymbol{r}
+    = \int_{x_a}^{x_b} (-kx\,\boldsymbol{i})\cdot(\dd x\,\boldsymbol{i})
+    = -\int_{x_a}^{x_b} kx\,\dd x
+    = \frac{1}{2}kx_a^2 - \frac{1}{2}kx_b^2.
+  \]
+  结论：弹性力作功只与弹簧的起始和终了形变位置有关，与弹性变形过程无关。
+
+  \item \textbf{万有引力的功}：设质量为 $M$ 的质点固定在坐标原点，质量为 $m$ 的质点在位矢 $\boldsymbol{r}$（模长 $r=|\boldsymbol{r}|$）处所受万有引力为
+  \[
+    \boldsymbol{F} = -G_0\frac{Mm}{r^2}\frac{\boldsymbol{r}}{r} = -G_0\frac{Mm}{r^3}\boldsymbol{r},
+  \]
+  其中 $G_0$ 为万有引力常量（亦常记作 $G$）。对恒等式 $r^2 = \boldsymbol{r}\cdot\boldsymbol{r}$ 两边取微分，得 $2r\,\dd r = 2\boldsymbol{r}\cdot\dd\boldsymbol{r}$，从而
+  \[
+    \boldsymbol{r}\cdot\dd\boldsymbol{r} = r|\dd\boldsymbol{r}|\cos\alpha = r\,\dd r,
+  \]
+  其中 $\alpha$ 为 $\boldsymbol{r}$ 与 $\dd\boldsymbol{r}$ 的夹角，$|\dd\boldsymbol{r}|\cos\alpha = \dd r$ 即元位移沿径向的投影。质点由距 $M$ 为 $r_a$ 的 $a$ 点运动到距 $M$ 为 $r_b$ 的 $b$ 点时，万有引力做功为
+  \begin{align*}
+    A_{\text{万}}
+    &= \int_a^b \left(-G_0\frac{Mm}{r^3}\boldsymbol{r}\right)\cdot\dd\boldsymbol{r}
+    = -G_0 Mm \int_{r_a}^{r_b} \frac{\dd r}{r^2} \\
+    &= \left.G_0\frac{Mm}{r}\right|_{r_a}^{r_b}
+    = \left(-G_0\frac{Mm}{r_a}\right) - \left(-G_0\frac{Mm}{r_b}\right).
+  \end{align*}
+  结论：万有引力的功仅由物体的始末位置决定，而与物体的运动路径无关。
+\end{enumerate}
+\end{proposition}
+
+\subsection{保守力与非保守力}
+上述三种力有一个共同的本质特征：做功与路径无关，仅由始末位置决定（对应课件 p.89）。
+
+\begin{definition}[保守力与非保守力]
+如果一个力对质点所作的功与质点所经过的路径无关，只与质点的起始和终了位置有关，则称该力为\textbf{保守力}；不具备这一性质的力称为\textbf{非保守力}（例如滑动摩擦力、空气阻力等）。
+\end{definition}
+
+\begin{proposition}[保守力的等价判据]
+设 $\boldsymbol{F}=\boldsymbol{F}(\boldsymbol{r})$ 是仅依赖于空间位置的单值力场，则 $\boldsymbol{F}$ 为保守力，当且仅当它沿空间任意闭合路径所作的功为零：
+\[
+  \oint \boldsymbol{F}\cdot\dd\boldsymbol{r} = 0.
+\]
+\end{proposition}
+
+\begin{proof}
+设 $L_1$ 与 $L_2$ 是连接空间任意两点 $a,b$ 的两条路径。将 $L_1$（从 $a$ 到 $b$）与反向路径 $-L_2$（从 $b$ 回到 $a$）拼接成一条闭合路径 $C = L_1 + (-L_2)$，则
+\[
+  \oint_C \boldsymbol{F}\cdot\dd\boldsymbol{r}
+  = \int_{a(L_1)}^{b} \boldsymbol{F}\cdot\dd\boldsymbol{r} + \int_{b(-L_2)}^{a} \boldsymbol{F}\cdot\dd\boldsymbol{r}
+  = \int_{a(L_1)}^{b} \boldsymbol{F}\cdot\dd\boldsymbol{r} - \int_{a(L_2)}^{b} \boldsymbol{F}\cdot\dd\boldsymbol{r}.
+\]
+因此，对任意 $a,b$ 及任意路径 $L_1,L_2$ 有 $\displaystyle\int_{a(L_1)}^b \boldsymbol{F}\cdot\dd\boldsymbol{r} = \int_{a(L_2)}^b \boldsymbol{F}\cdot\dd\boldsymbol{r}$，当且仅当对任意闭合路径 $C$ 有 $\displaystyle\oint_C \boldsymbol{F}\cdot\dd\boldsymbol{r} = 0$。
+\end{proof}
+
+\section{动能与动能定理}
+\subsection{质点动能定理}
+由第一节的推导，直接得到质点的动能与动能定理（对应课件 \S\,3-2，p.90）。
+
+\begin{theorem}[质点动能定理]
+在惯性参考系中，质量为 $m$、速率为 $v$ 的质点具有\textbf{动能} $E_k = \dfrac{1}{2}mv^2$。在质点从位置 $a$ 运动到位置 $b$ 的过程中，\textbf{合外力对质点所作的功等于质点动能的增量}：
+\[
+  A_{ab} = \int_a^b \boldsymbol{F}_{\text{合}}\cdot\dd\boldsymbol{r}
+  = \frac{1}{2}mv_b^2 - \frac{1}{2}mv_a^2
+  = E_{kb} - E_{ka} = \Delta E_k.
+\]
+\end{theorem}
+
+\noindent\textbf{物理意义：}动能是物体运动时所具有的能量，是运动状态的单值函数（状态量），综合反映了物体运动的某种状况；而功是过程量，量度合外力在某一过程中使物体动能发生改变的多少。
+
+\subsection{质点系的动能定理}
+设一质点系由 $n$ 个相互作用的质点组成（对应课件 p.91）。对第 $i$ 个质点（$i=1,2,\dots,n$），记其受到的外力合力为 $\boldsymbol{F}_{i\text{外}}$、系统内其余质点对它的内力合力为 $\boldsymbol{F}_{i\text{内}}$，在某一过程中合外力与合内力对它所作的总功为 $A_i = A_{i\text{外}} + A_{i\text{内}}$。由质点动能定理，
+\[
+  A_i = E_{ki2} - E_{ki1}\qquad (i=1,2,\dots,n).
+\]
+对全部 $n$ 个质点求和：
+\[
+  \sum_{i=1}^n A_i = \sum_{i=1}^n E_{ki2} - \sum_{i=1}^n E_{ki1}.
+\]
+记系统总动能 $E_k = \sum_{i=1}^n E_{ki} = \sum_{i=1}^n \frac{1}{2}m_i v_i^2$，外力总功 $A_{\text{外}} = \sum_{i=1}^n A_{i\text{外}}$，内力总功 $A_{\text{内}} = \sum_{i=1}^n A_{i\text{内}}$，于是得到质点系的动能定理。
+
+\begin{theorem}[质点系的动能定理]
+在惯性参考系中，质点系在运动过程中，\textbf{所有外力和内力对系统所作的功之和等于系统总动能的增量}：
+\[
+  A_{\text{外}} + A_{\text{内}} = E_{k2} - E_{k1}.
+\]
+\end{theorem}
+
+\noindent\textbf{注（内力功之和一般不为零）：}虽然一对相互作用的内力满足牛顿第三定律 $\boldsymbol{F}_{12} = -\boldsymbol{F}_{21}$，其矢量和与冲量之和恒为零，但它们在微元位移 $\dd\boldsymbol{r}_1,\dd\boldsymbol{r}_2$ 上所作元功之和为
+\[
+  \dd A_{12} + \dd A_{21}
+  = \boldsymbol{F}_{12}\cdot\dd\boldsymbol{r}_1 + \boldsymbol{F}_{21}\cdot\dd\boldsymbol{r}_2
+  = \boldsymbol{F}_{12}\cdot(\dd\boldsymbol{r}_1 - \dd\boldsymbol{r}_2)
+  = \boldsymbol{F}_{12}\cdot\dd\boldsymbol{r}_{12},
+\]
+其中 $\dd\boldsymbol{r}_{12}$ 是质点 $1$ 相对质点 $2$ 的元位移。只要两质点间存在沿内力方向的相对位移（例如弹簧伸缩、物体相互摩擦滑行、炸药爆炸），内力功之和就不为零。因此，在应用质点系动能定理时绝不能遗漏 $A_{\text{内}}$。
+
+\section{势能}
+\subsection{势能的定义与基本性质}
+保守力沿闭合路径做功为零，这意味着保守力的功可以写成某个仅与位置有关的状态函数的始末差值（对应课件 \S\,3-3，p.92--95）。功是能量变化的量度，与保守力作功相联系的这种能量由系统内物体的相互作用及相对位置决定，称为\textbf{势能}，记为 $E_p$。
+
+\begin{definition}[势能]
+在保守力场中，规定保守力从初位置 $a$ 到末位置 $b$ 所作的功在数值上等于系统势能的减少（即势能的负增量）：
+\[
+  A_{\text{保}} = \int_a^b \boldsymbol{F}_{\text{保}}\cdot\dd\boldsymbol{r}
+  = -(E_{p\text{末}} - E_{p\text{初}})
+  = E_{p\text{初}} - E_{p\text{末}}.
+\]
+选定某一参考位置 $\boldsymbol{r}_0$ 为\textbf{势能零点}，令 $E_p(\boldsymbol{r}_0) = 0$，则空间任意位置 $\boldsymbol{r}$ 处的势能定义为
+\[
+  E_p(\boldsymbol{r}) = \int_{\boldsymbol{r}}^{\boldsymbol{r}_0\text{（零势能点）}} \boldsymbol{F}_{\text{保}}\cdot\dd\boldsymbol{r}.
+\]
+即\textbf{空间某点的势能在数值上等于质点从该点移动到势能零点时保守力所作的功}。
+\end{definition}
+
+关于势能必须牢记以下三条基本性质：
+\begin{enumerate}
+  \item \textbf{势能属于系统}：势能取决于系统内物体之间相互作用的形式以及它们之间的相对位置，因此势能是属于相互作用的\textbf{物体系统}的，不是单个物体所孤立具有的（如重力势能属于“物体—地球”系统，弹性势能属于“弹簧—物体”系统）。
+  \item \textbf{势能的相对性与势能差的绝对性}：某一点的势能值取决于\textbf{势能零点}的选取，因而只有相对意义（固定势能零点后，仅平移坐标原点不改变该物理位置的势能值）；而任意两位置间的势能差 $E_{p1}-E_{p2} = \int_1^2 \boldsymbol{F}_{\text{保}}\cdot\dd\boldsymbol{r}$ 只由保守力作功决定，与势能零点的选择无关，具有绝对物理意义。
+  \item \textbf{零点选取的灵活性}：解题时可根据问题特点自由选取使表达式最简的坐标原点和势能零点，但在同一问题中须保持统一。
+\end{enumerate}
+
+\subsection{常见势能公式与弹性势能的一般形式}
+将第二节求得的三种保守力的功直接与 $A_{\text{保}} = E_{pa} - E_{pb}$ 对照，即可得到标准势能零点下的三种常见势能公式（表~\ref{tab:potentials}，对应课件 p.96）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{三种常见保守力的势能公式}
+  \label{tab:potentials}
+  \begin{tabular}{lll}
+    \toprule
+    势能类型 & 势能公式 & 对应的标准势能零点 \\
+    \midrule
+    重力势能 & $E_p = mgh$ & 地面（$h=0$） \\
+    弹性势能 & $E_p = \dfrac{1}{2}kx^2$ & 弹簧自由端原长处（$x=0$） \\
+    万有引力势能 & $E_p = -G_0\dfrac{Mm}{r}$ & 无限远处（$r\to\infty$） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在涉及竖直悬挂弹簧或组合系统的问题中，往往不把坐标原点或势能零点放在弹簧原长处，此时需要用到弹性势能的一般形式（对应课件 p.97）。
+
+\begin{proposition}[弹性势能的一般形式]
+设弹簧原长对应的坐标为 $x_0$，任选坐标 $x_1$ 处为弹性势能零点（即 $E_p(x_1) = 0$），则物体位于坐标 $x$ 处时，系统的弹性势能为
+\[
+  E_p(x) = \frac{1}{2}k(x-x_0)^2 - \frac{1}{2}k(x_1-x_0)^2.
+\]
+\end{proposition}
+
+\begin{proof}
+在坐标 $x'$ 处，弹簧相对原长的伸长量为 $x'-x_0$，弹性力为 $\boldsymbol{F}_k = -k(x'-x_0)\,\boldsymbol{i}$。由势能定义，质点从 $x$ 移至零势能点 $x_1$ 时弹性力做功为
+\begin{align*}
+  E_p(x)
+  &= \int_x^{x_1} \boldsymbol{F}_k\cdot\dd\boldsymbol{r}
+  = \int_x^{x_1} -k(x'-x_0)\,\dd x' \\
+  &= \left[-\frac{1}{2}k(x'-x_0)^2\right]_x^{x_1}
+  = \frac{1}{2}k(x-x_0)^2 - \frac{1}{2}k(x_1-x_0)^2.
+\end{align*}
+\end{proof}
+
+\noindent\textbf{特例：}
+\begin{itemize}
+  \item 若选弹簧原长为势能零点（$x_1 = x_0$），则 $E_p(x) = \dfrac{1}{2}k(x-x_0)^2$；
+  \item 若进一步选原长为坐标原点（$x_1 = x_0 = 0$），则退化为标准形式 $E_p(x) = \dfrac{1}{2}kx^2$。
+\end{itemize}
+
+\begin{example}[竖直弹簧木板系统的总势能，课件例 4，p.98]\label{ex:spring-potential}
+用一劲度系数为 $k$ 的轻弹簧将质量分别为 $m_1$ 和 $m_2$ 的上下两水平木板连接，下板置于水平面上。以平衡位置为重力和弹性势能的零点，写出上板、弹簧和地球系统的总势能。
+\end{example}
+
+\begin{proof}[解]
+取竖直向上为 $x$ 轴正方向，坐标原点 $O$ 设在上板 $m_1$ 的静止平衡位置（$x=0$）。
+
+在平衡位置时，弹簧处于压缩状态，设其压缩量为 $x_0$（即弹簧原长位于 $x = x_0$ 处）。由上板 $m_1$ 的静力平衡条件得
+\[
+  m_1 g = k x_0.
+\]
+当上板 $m_1$ 运动至任意坐标 $x$ 处时：
+\begin{enumerate}
+  \item \textbf{弹性势能}：以平衡位置 $x_1 = 0$ 为弹性势能零点，代入弹性势能一般形式，有
+  \[
+    E_{pk} = \frac{1}{2}k(x-x_0)^2 - \frac{1}{2}k(0-x_0)^2
+    = \frac{1}{2}k(x-x_0)^2 - \frac{1}{2}kx_0^2
+    = \frac{1}{2}kx^2 - kx_0 x.
+  \]
+  \item \textbf{重力势能}：以平衡位置 $x=0$ 为重力势能零点，有
+  \[
+    E_{pg} = m_1 g x.
+  \]
+\end{enumerate}
+将两项相加，利用平衡条件 $m_1 g = k x_0$ 消去一次项，得系统总势能为
+\[
+  E_p = E_{pk} + E_{pg}
+  = \frac{1}{2}kx^2 - kx_0 x + m_1 g x
+  = \frac{1}{2}kx^2.
+\]
+\noindent\textbf{另解验算：}上板在坐标 $x$ 处受到的重力与弹力合力为 $F_{\text{保}} = -m_1 g + k(x_0 - x) = (kx_0 - m_1 g) - kx = -kx$，直接从 $x$ 积分到零势能点 $0$，即得 $E_p(x) = \int_x^0 (-kx')\,\dd x' = \frac{1}{2}kx^2$。可见，以平衡位置为原点和势能零点后，重力势能与弹性势能的一次交叉项恰好抵消，总势能具有极其简洁的纯二次形式。
+\end{proof}
+
+\section{功能原理与机械能守恒定律}
+\subsection{系统的功能原理}
+下面从质点系动能定理出发，引入机械能并导出功能原理（对应课件 p.99；注：原课件该页标题误印为“\S\,4-4”，按章序实为 \S\,3-4）。
+
+将质点系的所有内力按性质分为\textbf{保守内力}与\textbf{非保守内力}，则内力总功可分解为
+\[
+  A_{\text{内}} = A_{\text{保内}} + A_{\text{非保内}}.
+\]
+代入质点系动能定理 $A_{\text{外}} + A_{\text{内}} = E_{k2} - E_{k1}$，得
+\[
+  A_{\text{外}} + A_{\text{保内}} + A_{\text{非保内}} = E_{k2} - E_{k1}.
+\]
+由于保守内力所作的功等于系统势能的减少，即 $A_{\text{保内}} = -(E_{p2} - E_{p1})$，将其代入上式并移项整理：
+\[
+  A_{\text{外}} - (E_{p2} - E_{p1}) + A_{\text{非保内}} = E_{k2} - E_{k1}
+  \implies A_{\text{外}} + A_{\text{非保内}} = (E_{k2} + E_{p2}) - (E_{k1} + E_{p1}).
+\]
+定义系统的\textbf{总机械能}为总动能与总势能之和：$E = E_k + E_p$，由此得到系统的功能原理。
+
+\begin{theorem}[功能原理]
+在惯性参考系中，质点系在运动过程中，\textbf{所有外力的功和系统内非保守内力的功的总和，等于系统机械能的增量}：
+\[
+  A_{\text{外}} + A_{\text{非保内}} = E_2 - E_1.
+\]
+\end{theorem}
+
+\begin{example}[粗糙桌面链条滑落，课件例 5，p.100]
+一匀质链条总长为 $l$，质量为 $m$，放在水平桌面上并使其一端下垂，下垂的长度为 $a$。设链条与桌面间的滑动摩擦系数为 $\mu$，令链条从静止开始运动（假设 $a$ 足够大以使链条能开始下滑）。求：
+\begin{enumerate}
+  \item 到链条刚离开桌面的过程中，摩擦力对链条做了多少功？
+  \item 链条刚离开桌面时的速率是多少？
+\end{enumerate}
+\end{example}
+
+\begin{proof}[解]
+\begin{enumerate}
+  \item 设链条下垂部分的长度为 $x$（$a\le x\le l$），则此时留在桌面上的链条长度为 $l-x$，质量为 $\dfrac{m}{l}(l-x)$。桌面对链条的支持力等于桌上部分的重力，故滑动摩擦力大小为
+  \[
+    f = \mu\frac{mg}{l}(l-x),
+  \]
+  方向与链条在桌面上的运动方向相反。当链条下垂长度由 $x$ 增加到 $x+\dd x$ 时，桌上部分移动位移大小为 $\dd x$，摩擦力做元功 $\dd A_f = \boldsymbol{f}\cdot\dd\boldsymbol{r} = -f\,\dd x$。从 $x=a$ 积分到 $x=l$，得摩擦力做的总功（课件记作 $W_f$）：
+  \begin{align*}
+    A_f &= \int_a^l \boldsymbol{f}\cdot\dd\boldsymbol{r}
+    = -\int_a^l \frac{\mu mg}{l}(l-x)\,\dd x
+    = \left.\frac{\mu mg}{2l}(l-x)^2\right|_a^l \\
+    &= -\frac{\mu mg}{2l}(l-a)^2.
+  \end{align*}
+
+  \item 选“链条和地球”为研究系统，取桌面所在水平面为重力势能零点。运动过程中，桌面支持力垂直于位移不做功，只有外力（桌面摩擦力）做功 $A_{\text{外}} = A_f$，系统内非保守内力功 $A_{\text{非保内}} = 0$。
+  \begin{itemize}
+    \item \textbf{初态}（下垂长度为 $a$，静止）：动能 $E_{k1}=0$；桌上部分势能为零，下垂部分质量为 $\dfrac{a}{l}m$，其质心位于桌面下方 $\dfrac{a}{2}$ 处，故
+    \[
+      E_1 = 0 + \frac{a}{l}mg\left(-\frac{a}{2}\right) = -mg\frac{a^2}{2l}.
+    \]
+    \item \textbf{末态}（链条刚离开桌面，速率为 $v$）：整条链条质心位于桌面下方 $\dfrac{l}{2}$ 处，故
+    \[
+      E_2 = \frac{1}{2}mv^2 + mg\left(-\frac{l}{2}\right) = \frac{1}{2}mv^2 - \frac{1}{2}mgl.
+    \]
+  \end{itemize}
+  对系统应用功能原理 $A_f = E_2 - E_1$：
+  \[
+    -\frac{\mu mg}{2l}(l-a)^2
+    = \frac{1}{2}mv^2 - \frac{1}{2}mgl - \left(-mg\frac{a^2}{2l}\right)
+    = \frac{1}{2}mv^2 - \frac{mg(l^2-a^2)}{2l}.
+  \]
+  两边消去 $m$ 并整理，得
+  \[
+    \frac{1}{2}v^2 = \frac{g}{2l}\bigl[(l^2-a^2) - \mu(l-a)^2\bigr]
+    \implies v = \sqrt{\frac{g}{l}\bigl[(l^2-a^2) - \mu(l-a)^2\bigr]}.
+  \]
+\end{enumerate}
+\noindent\textbf{合理性检查：}链条由静止自发启动下滑须克服最大静摩擦力，即 $a>\mu_s(l-a)$（其中 $\mu_s$ 为静摩擦系数，一般满足 $\mu_s\ge\mu$）；在此前提下，滑动过程中必有 $a>\mu(l-a)$，从而 $(l^2-a^2)-\mu(l-a)^2 = (l-a)[(l+a)-\mu(l-a)] > l(l-a) > 0$，根号内恒正。
+\end{proof}
+
+\subsection{机械能守恒定律}
+在功能原理 $A_{\text{外}} + A_{\text{非保内}} = E_2 - E_1$ 中，若满足 $A_{\text{外}} + A_{\text{非保内}} = 0$，则立即得到机械能守恒定律（对应课件 p.101）。
+
+\begin{theorem}[机械能守恒定律]
+在惯性参考系中，如果一个系统在运动过程的任意子区间内都只有保守内力作功，其它非保守内力和一切外力都不作功，或者所作功的代数和恒为零（即对任意子过程均有 $A_{\text{外}} + A_{\text{非保内}} = 0$），那么系统的总机械能在整个过程中保持不变：
+\[
+  E_2 = E_1\qquad\text{（即 } E_k + E_p = \text{常量）}.
+\]
+\end{theorem}
+
+以下四道课件例题集中展示了机械能守恒定律与牛顿第二定律、质心势能及系统选零技巧的综合应用。
+
+\begin{example}[单摆水平释放后的绳子拉力，课件例 6，p.102]
+质量为 $m$ 的小球系在轻绳的一端，绳的另一端固定在墙上的 $O$ 点（设绳长为 $l$）。先使绳子伸直并处于水平状态，然后由静止释放小球。求当绳子摆下 $\theta$ 角时，绳子对小球的拉力 $T$。
+\end{example}
+
+\begin{proof}[解]
+选“小球和地球”为系统。运动过程中，外力（绳子拉力 $T$）始终沿径向指向圆心 $O$，与小球的瞬时速度垂直，故拉力不做功；系统只有保守内力（重力）做功，机械能守恒。
+
+取 $O$ 点所在水平面为重力势能零点：
+\begin{itemize}
+  \item 初态（水平静止）：$E_1 = 0$；
+  \item 末态（摆下 $\theta$ 角，小球低于 $O$ 点高度 $l\sin\theta$，速率为 $v$）：
+  \[
+    E_2 = \frac{1}{2}mv^2 - mgl\sin\theta.
+  \]
+\end{itemize}
+由机械能守恒 $E_2 = E_1$，得
+\[
+  \frac{1}{2}mv^2 - mgl\sin\theta = 0
+  \implies v = \sqrt{2gl\sin\theta}.
+\]
+在摆下 $\theta$ 角的位置，沿径向（指向圆心 $O$ 为正）对小球列牛顿第二定律。由于绳子与水平方向成 $\theta$ 角，重力沿径向向外的分量为 $mg\sin\theta$，因此
+\[
+  T - mg\sin\theta = m\frac{v^2}{l}.
+\]
+代入 $v^2 = 2gl\sin\theta$，解得
+\[
+  T = mg\sin\theta + m\frac{2gl\sin\theta}{l} = 3mg\sin\theta.
+\]
+可见绳子拉力与绳长 $l$ 无关（当小球摆至最低点 $\theta = \frac{\pi}{2}$ 时，$T = 3mg$）。
+\end{proof}
+
+\begin{example}[宇宙飞船脱离地球引力的逃逸速度，课件例 7，p.103]
+由地面沿铅直方向发射质量为 $m$ 的宇宙飞船。求宇宙飞船能脱离地球引力所需的最小初速度（逃逸速度）。不计空气阻力及其它天体作用力，设地球半径为 $R = 6.4\times 10^6\,\mathrm{m}$。
+\end{example}
+
+\begin{proof}[解]
+选“宇宙飞船和地球”为系统。忽略地球的反冲及空气阻力，过程中只有万有引力（保守内力）作功，系统机械能守恒。
+
+取无限远处（$r\to\infty$）为万有引力势能零点，设地球质量为 $M$。飞船由地面（$r=R$）以初速度 $v_0$ 发射，到达无穷远处时速度为 $v_\infty$。由机械能守恒得
+\[
+  -G_0\frac{Mm}{R} + \frac{1}{2}mv_0^2
+  = \lim_{r_\infty\to\infty}\left(-G_0\frac{Mm}{r_\infty}\right) + \frac{1}{2}mv_\infty^2
+  = \frac{1}{2}mv_\infty^2.
+\]
+脱离地球引力所需的最小初速度对应飞船到达无穷远处时速度恰好减为零的临界情形，即 $v_\infty = 0$。于是
+\[
+  \frac{1}{2}mv_0^2 = G_0\frac{Mm}{R}
+  \implies v_0 = \sqrt{\frac{2G_0 M}{R}}.
+\]
+忽略地球自转，地球表面重力近似等于万有引力：$G_0\dfrac{Mm}{R^2} = mg$，即 $\dfrac{G_0 M}{R^2} = g$，故 $G_0 M = gR^2$。代入上式并取 $g = 9.8\,\mathrm{m/s^2}$：
+\[
+  v_0 = \sqrt{2gR}
+  = \sqrt{2\times 9.8\times 6.4\times 10^6}
+  = \sqrt{125.44\times 10^6}
+  = 1.12\times 10^4\,\mathrm{m/s}
+  = 11.2\,\mathrm{km/s}.
+\]
+\end{proof}
+
+\begin{example}[光滑木钉上的匀质链条滑落，课件例 8，p.104]
+一长度为 $2l$ 的匀质链条，平衡地悬挂在一光滑圆柱形木钉上。若从静止开始滑动（受到微小扰动），求当链条刚离开木钉时的速率（木钉的直径可以忽略）。
+\end{example}
+
+\begin{proof}[解]
+设链条单位长度的质量（线密度）为 $\lambda$，则链条总质量为 $2\lambda l$。选“链条和地球”为系统，因木钉光滑，支持力始终垂直于链条运动方向不做功，只有重力作功，系统机械能守恒。
+
+取木钉中心 $O$ 所在水平面为重力势能零点：
+\begin{itemize}
+  \item \textbf{初态}：链条对称悬挂，左右两段各长 $l$、质量各为 $\lambda l$，各自质心均位于 $O$ 点下方 $\dfrac{l}{2}$ 处（总质心 $C$ 位于 $O$ 点下方 $\dfrac{l}{2}$ 处），且静止，故
+  \[
+    E_1 = -2(\lambda l)g\cdot\frac{l}{2} = -\lambda g l^2.
+  \]
+  \item \textbf{末态}（按课件 p.104 理想化假设，链条始终沿光滑木钉/光滑导管滑行直至末端完全竖直离开）：整条长为 $2l$ 的链条竖直垂下，其总质心 $C'$ 位于 $O$ 点下方 $l$ 处，各部分均以速率 $v$ 向下运动，故
+  \[
+    E_2 = -(2\lambda l)gl + \frac{1}{2}(2\lambda l)v^2 = -2\lambda g l^2 + \lambda l v^2.
+  \]
+\end{itemize}
+由机械能守恒 $E_1 = E_2$，得
+\[
+  -\lambda g l^2 = -2\lambda g l^2 + \lambda l v^2
+  \implies \lambda l v^2 = \lambda g l^2
+  \implies v = \sqrt{lg}.
+\]
+\noindent\textbf{物理模型注记：}上述 $v=\sqrt{lg}$ 为课件与常规习题中“链条受光滑导向约束直至末端滑离木钉”的标准结论。若链条仅自由搭在无上侧导向的细木钉上，设两侧下垂长度分别为 $l+x$ 与 $l-x$，接触阶段由能量守恒得 $v^2 = gx^2/l$、加速度 $a = gx/l$，木钉对链条的竖直支持力为 $N = 2\lambda g l - 2\lambda x a - 2\lambda v^2 = 2\lambda g(l - 2x^2/l)$，当 $x = l/\sqrt{2}$ 时支持力即降为零，链条会提前脱离木钉，此时首次脱离速率为 $\sqrt{gl/2}$。
+\end{proof}
+
+\begin{example}[弹簧连接上下木板的临界压缩量，课件例 9，p.105]
+用一劲度系数为 $k$ 的轻弹簧将质量分别为 $m_1$ 和 $m_2$ 的上下两水平木板连接，下板放在地面上。若下压上木板 $m_1$ 至其\textbf{平衡位置}下方 $x_1$ 处静止释放，问：$x_1$ 至少为多大值时，下木板 $m_2$ 会开始向上运动？
+\end{example}
+
+\begin{proof}[解]
+建立竖直向上的坐标轴 $x$，取上木板 $m_1$ 的静止平衡位置为坐标原点 $O$，同时取平衡位置为重力和弹性势能的零点。
+
+平衡时，弹簧被压缩量 $x_0$ 满足 $k x_0 = m_1 g$（弹簧原长位于 $x = x_0$ 处）。在下板 $m_2$ 离开地面之前，下板保持静止、地面支持力不做功，选“上板 $m_1$、弹簧与地球”为系统，无外力及非保守内力作功，系统机械能守恒。由上文竖直弹簧振子势能例题（课件例 4）的结论，系统总势能为 $E_p(x) = \dfrac{1}{2}kx^2$。
+
+设释放后上板 $m_1$ 能上升到的最高位置在平衡位置上方 $x_2$ 处（坐标 $x = x_2$），此时上板瞬时速率为零：
+\begin{itemize}
+  \item 初态（$x = -x_1$，静止）：$E_1 = E_{p1} = \dfrac{1}{2}k(-x_1)^2 = \dfrac{1}{2}kx_1^2$；
+  \item 末态（$x = x_2$，静止）：$E_2 = E_{p2} = \dfrac{1}{2}kx_2^2$。
+\end{itemize}
+由机械能守恒 $E_2 - E_1 = 0$ 及 $x_1,x_2 > 0$，立即得
+\[
+  x_2 = x_1.
+\]
+当上板上升到最高点 $x = x_2$ 时，弹簧的真实伸长量为 $\Delta l = x_2 - x_0$，故弹簧对下板 $m_2$ 施加向上的拉力 $F_{\text{拉}} = k(x_2 - x_0)$。对下板 $m_2$ 在竖直方向受力分析（重力 $m_2 g$ 向下、地面支持力 $N$ 向上、弹簧拉力 $F_{\text{拉}}$ 向上），有
+\[
+  N + k(x_2 - x_0) = m_2 g
+  \implies N = m_2 g + k x_0 - k x_2.
+\]
+代入平衡关系 $k x_0 = m_1 g$，得
+\[
+  N = (m_1 + m_2)g - k x_2.
+\]
+下板 $m_2$ 恰好开始向上运动的临界条件是地面支持力减为零，即 $N = 0$：
+\[
+  (m_1 + m_2)g - k x_2 = 0
+  \implies x_2 = \frac{m_1 + m_2}{k}g.
+\]
+结合 $x_1 = x_2$，得临界下压距离为
+\[
+  x_1 = \frac{m_1 + m_2}{k}g.
+\]
+因此，下板离开地面开始向上运动所需的下压距离下界（临界值）为 $x_{1,\text{临界}} = \dfrac{m_1 + m_2}{k}g$：当 $x_1 = \dfrac{m_1 + m_2}{k}g$ 时，上板到达最高点瞬间仅恰好使地面支持力 $N=0$，随后上板回落、弹簧拉力减小，下板并不实际上升；只有当 $x_1 > \dfrac{m_1 + m_2}{k}g$ 时，下木板 $m_2$ 才会实际离开地面开始向上运动。
+\end{proof}
+
+\section{本章配套作业与复习要点}
+\subsection{课件配套习题摘录}
+以下作业题号逐字摘录自课件第 106 页（p.106）：
+\begin{quote}
+  \textbf{习题(指导书P.49)}：1, 3, 5, 7, 9; 13, 15, 17, 19, 21, 23.
+\end{quote}
+（注意：题号中跳过了第 11 题。）
+
+\subsection{高频考点与易错点提醒}
+\begin{enumerate}
+  \item \textbf{质点系内力功之和一般不为零}：作用力与反作用力的冲量之和恒为零（动量定理中内力抵消），但只要相互作用的两物体之间存在沿力方向的相对位移，一对内力所作的总功 $\boldsymbol{F}_{12}\cdot\dd\boldsymbol{r}_{12}$ 就不为零。切勿将质点系动能定理误写为“$A_{\text{外}} = \Delta E_k$”。
+  \item \textbf{明确系统边界，避免重力功与重力势能重复计入}：若所选研究系统包含地球，重力属于保守内力，通过重力势能变化体现，不再计入 $A_{\text{外}}$；若系统不包含地球，重力属于外力，计入 $A_{\text{外}}$，此时机械能中不应包含重力势能。弹簧弹力与弹性势能同理。
+  \item \textbf{区分元弧长 $\dd s = |\dd\boldsymbol{r}|$ 与径向微分 $\dd r = \dd|\boldsymbol{r}|$}：在曲线运动中，元位移的大小是弧长微分 $\dd s$，而万有引力做功中的 $\dd r$ 是矢径长度的改变量，满足 $\boldsymbol{r}\cdot\dd\boldsymbol{r} = r\,\dd r$。两者仅在沿径向\textbf{向外}作直线运动时满足 $\dd s = \dd r$（沿径向向内运动时 $\dd r < 0$，有 $\dd s = -\dd r$）。
+  \item \textbf{连续体（链条、液体等）势能的质心算法}：计算匀质链条等连续体的重力势能时，分段找出各均匀段的质心高度（如桌面链条问题与光滑木钉链条问题），可大幅简化积分过程；计算变质量摩擦力做功时，仍需取微元位移 $\dd x$ 写出变力表达式后再积分。
+  \item \textbf{竖直弹簧振子选平衡位置为势能零点时的形变量辨析}：选平衡位置为原点和总势能零点后，系统总势能可化简为 $\frac{1}{2}kx^2$（例 4 与例 9）；但在分析弹簧对另一物体（如下板 $m_2$）的弹力大小时，必须使用弹簧相对\textbf{自然原长}的真实形变量 $x - x_0$，切不可误把相对平衡位置的位移 $x$ 直接当作弹簧伸长量。
+\end{enumerate}
+
+\end{document}
