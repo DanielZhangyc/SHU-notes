@@ -13,6 +13,7 @@
 % halo:end
 % 编译：lualatex 05-04-factorization-over-number-fields.tex（运行两次）
 % 北京大学数学系前代数小组编《高等代数》第六版，第一章「多项式」，§8 至 §9 及习题 26，书页 18–22、30，PDF 第 23–27、35 页。
+% 课堂增补来源：2026年12月17日课堂手写笔记与板书（习题 26 附近增补欧拉公式推导、x^n-1 无重根性、n=1,2,3,4 具体分解与 m|n 时的整除关系及几何解释；修正手写稿末行因子指数笔误为 2\pi j\mathrm{i}/n）。
 \RequirePackage{iftex}
 \RequireLuaTeX
 \documentclass[UTF8, fontset=fandol, a4paper, 12pt]{ctexart}
@@ -128,15 +129,29 @@
 设 $n$ 为正整数，分别在复数域 $\mathbb{C}$ 与实数域 $\mathbb{R}$ 上分解多项式 $x^n-1$。
 \end{example}
 \begin{proof}[解]
-在复数域中，方程 $x^n=1$ 的根为 $n$ 个互不相同的 $n$ 次单位根
+先求在 $\mathbb{C}[x]$ 中的分解。为此先由指数幂级数给出欧拉公式：虚数单位 $\mathrm{i}$ 的幂以 $4$ 为周期循环，即 $\mathrm{i}^0=1,\ \mathrm{i}^1=\mathrm{i},\ \mathrm{i}^2=-1,\ \mathrm{i}^3=-\mathrm{i},\ \mathrm{i}^4=1$，从而对一切非负整数 $k$ 有 $\mathrm{i}^{2k}=(-1)^k$，$\mathrm{i}^{2k+1}=(-1)^k\mathrm{i}$。对任意实数 $\theta$，指数幂级数 $\sum_{m=0}^{\infty}(\mathrm{i}\theta)^m/m!$ 的绝对值级数为 $\sum_{m=0}^{\infty}|\theta|^m/m!=e^{|\theta|}<\infty$，从而绝对收敛，可按偶次项与奇次项重排拆分为实部与虚部：
+\begin{align*}
+  e^{\mathrm{i}\theta}
+  &=1+\mathrm{i}\theta+\frac{(\mathrm{i}\theta)^2}{2!}+\frac{(\mathrm{i}\theta)^3}{3!}+\frac{(\mathrm{i}\theta)^4}{4!}+\cdots\\
+  &=\left(1-\frac{\theta^2}{2!}+\frac{\theta^4}{4!}-\cdots\right)
+   +\mathrm{i}\left(\theta-\frac{\theta^3}{3!}+\frac{\theta^5}{5!}-\cdots\right)
+  =\cos\theta+\mathrm{i}\sin\theta.
+\end{align*}
+
+考察 $x^n-1$ 的无重根性。其形式微商为 $(x^n-1)'=nx^{n-1}$（当 $n=1$ 时为 $1$），对任意正整数 $n$ 均有恒等式 $\frac{1}{n}x\cdot(nx^{n-1})-(x^n-1)=1$，故 $(x^n-1,nx^{n-1})=1$，这表明 $x^n-1$ 在 $\mathbb{C}$ 中没有重根，恰有 $n$ 个互不相同的复根。
+
+从复平面的几何角度看，$x=1$ 显然是 $x^n-1$ 的一个实根，位于单位圆 $|z|=1$ 上。由欧拉公式，将其绕原点逆时针每次旋转角 $2\pi/n$（即乘以 $\cos\frac{2\pi}{n}+\mathrm{i}\sin\frac{2\pi}{n}=e^{\frac{2\pi\mathrm{i}}{n}}$），依次得到单位圆周上的 $n$ 个等分点：
 \[
   \zeta_j=e^{\mathrm{i}\theta_j}=\cos\theta_j+\mathrm{i}\sin\theta_j,
   \qquad \theta_j=\frac{2\pi j}{n},\qquad j=0,1,\ldots,n-1.
 \]
-由于首项系数为 $1$ 且恰有 $n$ 个互异根，$x^n-1$ 在 $\mathbb{C}[x]$ 中的分解为
+直接验证 $\zeta_j^n=e^{2\pi j\mathrm{i}}=\cos(2\pi j)+\mathrm{i}\sin(2\pi j)=1$，且因 $0=\theta_0<\theta_1<\cdots<\theta_{n-1}<2\pi$，这 $n$ 个点互不相同，因而正是 $x^n-1$ 的全部 $n$ 个复根（称为 $n$ 次单位根）。由于首项系数为 $1$，$x^n-1$ 在 $\mathbb{C}[x]$ 中的分解为
 \[
-  x^n-1=\prod_{j=0}^{n-1}\left(x-e^{\mathrm{i}\theta_j}\right).
+  x^n-1
+  =\prod_{j=0}^{n-1}\left(x-e^{\frac{2\pi j\mathrm{i}}{n}}\right)
+  =(x-1)\left(x-e^{\frac{2\pi\mathrm{i}}{n}}\right)\cdots\left(x-e^{\frac{2\pi(n-1)\mathrm{i}}{n}}\right)
 \]
+（当 $n=1$ 时仅有一项 $x-1$）。
 
 再求在 $\mathbb{R}[x]$ 中的分解。先找出实根：当 $j=0$ 时 $\zeta_0=1$；当 $n$ 为偶数且 $j=n/2$ 时 $\theta_{n/2}=\pi$，对应实根 $\zeta_{n/2}=-1$；其余下标 $j$ 均满足 $0<\theta_j<2\pi$ 且 $\theta_j\ne\pi$，对应非实复根。
 
@@ -165,6 +180,43 @@
 \]
 其中 $n$ 为偶数时 $\varepsilon=1$，$n$ 为奇数时 $\varepsilon=0$。
 \end{proof}
+
+作为上述结论的具体实例，列出 $n=1,2,3,4$ 时 $x^n-1$ 在 $\mathbb{R}[x]$ 与 $\mathbb{C}[x]$ 中的分解：
+\begin{itemize}
+  \item $n=1$：$x-1$；
+  \item $n=2$：$x^2-1=(x-1)(x+1)$；
+  \item $n=3$：三个三次单位根分别为 $\zeta_0=1$、$\zeta_1=e^{\frac{2\pi\mathrm{i}}{3}}=-\frac{1}{2}+\frac{\sqrt{3}}{2}\mathrm{i}$ 与 $\zeta_2=e^{\frac{4\pi\mathrm{i}}{3}}=-\frac{1}{2}-\frac{\sqrt{3}}{2}\mathrm{i}$，故
+  \[
+    x^3-1=(x-1)(x^2+x+1)
+    =(x-1)\left(x+\frac{1}{2}-\frac{\sqrt{3}}{2}\mathrm{i}\right)\left(x+\frac{1}{2}+\frac{\sqrt{3}}{2}\mathrm{i}\right);
+  \]
+  \item $n=4$：四个四次单位根为 $1,\mathrm{i},-1,-\mathrm{i}$，故
+  \[
+    x^4-1=(x-1)(x+1)(x^2+1)=(x-1)(x+1)(x+\mathrm{i})(x-\mathrm{i}).
+  \]
+\end{itemize}
+
+进一步观察不同次数 $x^m-1$ 与 $x^n-1$ 之间的整除关系，可以将等比求和的代数恒等式与单位圆等分点的包含关系对应起来。
+
+\begin{proposition}[$m\mid n$ 时 $x^m-1$ 与 $x^n-1$ 的整除关系]
+设 $m,n$ 为正整数且 $m\mid n$，写 $n=md$（$d$ 为正整数）。则 $(x^m-1)\mid(x^n-1)$，且有
+\[
+  x^n-1=x^{md}-1=(x^m-1)\sum_{t=0}^{d-1}x^{tm}
+  =(x^m-1)\bigl(x^{(d-1)m}+x^{(d-2)m}+\cdots+1\bigr)
+\]
+（当 $d=1$ 时右端商式为 $1$）。
+\end{proposition}
+\begin{proof}
+将右端直接展开并用等比求和（逐项相消），得
+\[
+  (x^m-1)\sum_{t=0}^{d-1}x^{tm}
+  =\sum_{t=0}^{d-1}x^{(t+1)m}-\sum_{t=0}^{d-1}x^{tm}
+  =x^{dm}-1=x^n-1,
+\]
+故 $(x^m-1)\mid(x^n-1)$。
+\end{proof}
+
+从复平面单位圆的几何意义来看，$x^n-1$ 的根是自点 $1$ 起将单位圆周 $n$ 等分的全部点 $\zeta_j=e^{\frac{2\pi j\mathrm{i}}{n}}$（$j=0,1,\ldots,n-1$），而 $x^m-1$ 的根是将单位圆周 $m$ 等分的全部点 $e^{\frac{2\pi r\mathrm{i}}{m}}$（$r=0,1,\ldots,m-1$）。当 $n=md$ 时，$e^{\frac{2\pi r\mathrm{i}}{m}}=e^{\frac{2\pi(rd)\mathrm{i}}{n}}=\zeta_{rd}$（$r=0,1,\ldots,m-1$），即从 $n$ 等分点中每隔 $d$ 个点取一点，恰好得到全部 $m$ 等分点，因此单位圆的 $m$ 等分点集包含在 $n$ 等分点集之内。由于 $x^m-1$ 与 $x^n-1$ 在 $\mathbb{C}$ 中均无重根，这一根集的包含关系恰对应于整除关系 $(x^m-1)\mid(x^n-1)$；而商式 $\sum_{t=0}^{d-1}x^{tm}=x^{(d-1)m}+x^{(d-2)m}+\cdots+1$ 的全部 $n-m$ 个根，正是从单位圆的 $n$ 等分点中去掉 $m$ 等分点后剩余的全部等分点（即所有满足 $d\nmid j$ 的 $\zeta_j$）。
 
 \section{本原多项式与高斯引理}
 
