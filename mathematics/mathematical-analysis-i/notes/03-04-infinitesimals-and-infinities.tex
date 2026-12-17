@@ -137,17 +137,50 @@
 这表明以 $g$ 近似代替 $f$ 时，二者之差相对于 $g$ 为高阶无穷小。
 
 \subsection*{常用等价无穷小}
-利用上一节建立的比值极限，可以汇总出一组常用的等价关系。当 $x\to0$ 时，有
-\[
- \begin{gathered}
- \sin x\sim x,\quad \tan x\sim x,\quad
- \arcsin x\sim x,\quad \arctan x\sim x,\\
- e^x-1\sim x,\qquad\ln(1+x)\sim x,\\
- 1-\cos x\sim\frac{x^2}{2},\qquad
- (1+x)^\alpha-1\sim\alpha x\quad(\alpha\ne0).
- \end{gathered}
-\]
-最后一式须要求 $\alpha\ne0$，因为当 $\alpha=0$ 时两端恒为零，无法形成比值趋于 $1$ 的等价关系；不过极限公式 $[(1+x)^\alpha-1]/x\to\alpha$ 本身对一切实数 $\alpha$ 均成立。
+设 $u\to0$，角度以弧度计。下表中每个原式都与同一行右栏的主部等价。常数 $a>0$ 且 $a\ne1$，$\alpha$ 为非零实常数，$n$ 为正整数。
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{1.4em}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{lcc}
+\hline
+类型 & 原式 & 等价无穷小 \\
+\hline
+正弦与正切 & $\sin u$，$\tan u$ & $u$ \\
+反三角函数 & $\arcsin u$，$\arctan u$ & $u$ \\
+余弦与正割 & $1-\cos u$，$\sec u-1$ & $u^2/2$ \\
+余弦的对数 & $\ln(\cos u)$ & $-u^2/2$ \\
+反余弦 & $\arccos(1-u)$（$u\to0^+$） & $\sqrt{2u}$ \\
+\hline
+指数函数 & $e^u-1$，$1-e^{-u}$ & $u$ \\
+一般指数 & $a^u-1$ & $u\ln a$ \\
+自然对数 & $\ln(1+u)$，$-\ln(1-u)$ & $u$ \\
+一般对数 & $\log_a(1+u)$ & $u/\ln a$ \\
+幂函数 & $(1+u)^\alpha-1$ & $\alpha u$ \\
+平方根 & $\sqrt{1+u}-1$，$1-\sqrt{1-u}$ & $u/2$ \\
+$n$ 次根 & $\sqrt[n]{1+u}-1$ & $u/n$ \\
+根式之差 & $\sqrt{1+u}-\sqrt{1-u}$ & $u$ \\
+变指数幂 & $(1+u)^{1/u}-e$ & $-eu/2$ \\
+\hline
+双曲函数 & $\sinh u$，$\tanh u$ & $u$ \\
+双曲余弦 & $\cosh u-1$ & $u^2/2$ \\
+\hline
+指数余项 & $e^u-1-u$ & $u^2/2$ \\
+对数余项 & $u-\ln(1+u)$ & $u^2/2$ \\
+正弦与反正弦 & $u-\sin u$，$\arcsin u-u$ & $u^3/6$ \\
+正切与反正切 & $\tan u-u$，$u-\arctan u$ & $u^3/3$ \\
+正切与正弦 & $\tan u-\sin u$ & $u^3/2$ \\
+余弦余项 & $\cos u-1+u^2/2$ & $u^4/24$ \\
+\hline
+\end{tabular}
+\end{center}
+
+这里的 $u$ 可以是任意趋于零且最终非零的函数。例如，当 $x\to0$ 时，取 $u=2x^2$，由 $n$ 次根公式得 $\sqrt[3]{1+2x^2}-1\sim 2x^2/3$。
+
+幂函数一行要求 $\alpha\ne0$，因为当 $\alpha=0$ 时原式与主部恒为零，二者的比值无定义，但 $[(1+u)^\alpha-1]/u\to\alpha$ 对一切实数 $\alpha$ 均成立。
+
+表中最后六行给出低阶项抵消后整个差式的主部，可由后文的泰勒公式求得。例如，$\sin u=u-u^3/6+o(u^3)$，故 $u-\sin u\sim u^3/6$。
 
 \section{等价代换与和差式}
 由于等价无穷小量的比值趋于 $1$，在求乘积或商的极限时，可以将因子替换为形式更简单的等价量。
