@@ -1,0 +1,369 @@
+% !TeX program = lualatex
+% halo:begin
+% {
+%   "version": 1,
+%   "publish": false,
+%   "course": "higher-algebra-i",
+%   "section": "5.1",
+%   "title": "高等代数（一）5.1：数域、一元多项式与整除",
+%   "categories": ["study-notes"],
+%   "tags": ["mathematics"],
+%   "excerpt": "数域的定义、典型例子与最小数域性质，一元多项式环的形式定义、运算法则与次数公式，以及带余除法、整除关系与扩域不变性。"
+% }
+% halo:end
+% 编译：lualatex 05-01-polynomials-and-division.tex（运行两次）
+% 北京大学数学系前代数小组编《高等代数》第六版，第一章「多项式」，§1 至 §3，书页 1–8，PDF 第 6–13 页。
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[UTF8, fontset=fandol, a4paper, 12pt]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{example}[definition]{例题}
+\renewcommand{\proofname}{证明}
+\setlist[enumerate]{leftmargin=2em, itemsep=0.2em, topsep=0.3em}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 高等代数（一）5.1}
+\fancyhead[R]{\small 数域、一元多项式与整除}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+
+\title{数域、一元多项式与整除}
+\author{Yuchen Zhang}
+\date{整理日期：2026年12月17日}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}\vspace{0.6em}
+    \@author\par\vspace{0.2em}
+    {\small\@date\par}
+  \end{center}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\section{数域}
+
+在代数运算中，同一个问题在不同的数集范围内往往有不同的回答：整数集内无法普遍进行除法，有理数范围内虽可作非零除法，某些二次方程却未必有解。有理数集 $\mathbb{Q}$、实数集 $\mathbb{R}$ 与复数集 $\mathbb{C}$ 虽各有差异，但它们都共有关于加、减、乘、除四则运算的基本代数性质。为了在同一框架下讨论多项式的运算与整除，首先引入数域的概念。
+
+\begin{definition}[数域]
+设 $P\subseteq\mathbb{C}$ 是由一些复数组成的集合，且 $0,1\in P$。若对任意 $a,b\in P$（$a$ 与 $b$ 可以相同），都有
+\[
+  a+b,\quad a-b,\quad ab\in P,
+  \qquad\text{且当 }b\ne0\text{ 时，}\frac{a}{b}\in P,
+\]
+即 $P$ 对加法、减法、乘法及非零除法封闭，则称 $P$ 为一个\textbf{数域}。
+\end{definition}
+
+显然，全体有理数集 $\mathbb{Q}$、全体实数集 $\mathbb{R}$ 以及全体复数集 $\mathbb{C}$ 都是数域。相反，全体整数集 $\mathbb{Z}$ 不是数域，因为 $1,2\in\mathbb{Z}$，而商 $1/2\notin\mathbb{Z}$，对除法不封闭。
+
+在 $\mathbb{Q}$ 与 $\mathbb{C}$ 之间还存在许多其他数域，下面通过具体例子说明如何依据定义检验封闭性。
+
+\begin{example}[数域 $\mathbb{Q}(\sqrt{2})$]
+证明集合
+\[
+  \mathbb{Q}(\sqrt{2})=\{a+b\sqrt{2}\mid a,b\in\mathbb{Q}\}
+\]
+构成一个数域。
+\end{example}
+\begin{proof}
+显然 $\mathbb{Q}(\sqrt{2})\subseteq\mathbb{R}\subseteq\mathbb{C}$。取 $a=b=0$ 得 $0\in\mathbb{Q}(\sqrt{2})$，取 $a=1,b=0$ 得 $1\in\mathbb{Q}(\sqrt{2})$。
+
+任取 $a+b\sqrt{2},c+d\sqrt{2}\in\mathbb{Q}(\sqrt{2})$，其中 $a,b,c,d\in\mathbb{Q}$。计算它们的和、差与乘积，得
+\begin{align*}
+  (a+b\sqrt{2})\pm(c+d\sqrt{2})&=(a\pm c)+(b\pm d)\sqrt{2},\\
+  (a+b\sqrt{2})(c+d\sqrt{2})&=(ac+2bd)+(ad+bc)\sqrt{2}.
+\end{align*}
+由于 $\mathbb{Q}$ 对加、减、乘法封闭，上述结果中的有理部分与 $\sqrt{2}$ 的系数均属于 $\mathbb{Q}$，故 $\mathbb{Q}(\sqrt{2})$ 对加、减、乘法封闭。
+
+再证除法封闭性。设 $a+b\sqrt{2}\ne0$，先说明 $a-b\sqrt{2}\ne0$。若不然，有 $a=b\sqrt{2}$：当 $b=0$ 时必有 $a=0$，与 $a+b\sqrt{2}\ne0$ 矛盾；当 $b\ne0$ 时则得 $\sqrt{2}=a/b\in\mathbb{Q}$，与 $\sqrt{2}$ 为无理数矛盾。因此 $a^2-2b^2=(a+b\sqrt{2})(a-b\sqrt{2})$ 是非零有理数，对商作分母有理化可得
+\[
+  \frac{c+d\sqrt{2}}{a+b\sqrt{2}}
+  =\frac{(c+d\sqrt{2})(a-b\sqrt{2})}{(a+b\sqrt{2})(a-b\sqrt{2})}
+  =\frac{ac-2bd}{a^2-2b^2}+\frac{ad-bc}{a^2-2b^2}\sqrt{2}.
+\]
+由于等式右端的两个系数均为有理数，该商仍属于 $\mathbb{Q}(\sqrt{2})$。综上，$\mathbb{Q}(\sqrt{2})$ 是一个数域。
+\end{proof}
+
+除上述带根号的数域外，由圆周率 $\pi$ 的整系数有理式全体也可以构造数域。
+
+\begin{example}[由 $\pi$ 构成的有理分式数域]
+证明所有形如
+\[
+  \frac{a_0+a_1\pi+\cdots+a_n\pi^n}{b_0+b_1\pi+\cdots+b_m\pi^m}
+\]
+的数组成一个数域，其中 $n,m$ 为任意非负整数，$a_i,b_j\in\mathbb{Z}$，且分母 $b_0+b_1\pi+\cdots+b_m\pi^m\ne0$。
+\end{example}
+\begin{proof}
+记该集合为 $K$，并将分子、分母分别简记为整系数表达式 $A(\pi)$ 与 $B(\pi)$。取 $A(\pi)=0,B(\pi)=1$ 得 $0\in K$；取 $A(\pi)=1,B(\pi)=1$ 得 $1\in K$。
+
+任取 $A(\pi)/B(\pi),C(\pi)/D(\pi)\in K$，其中 $B(\pi)\ne0,D(\pi)\ne0$。因为两个关于 $\pi$ 的整系数表达式的和、差、积仍可整理为关于 $\pi$ 的整系数表达式，所以
+\[
+  \frac{A(\pi)}{B(\pi)}\pm\frac{C(\pi)}{D(\pi)}
+  =\frac{A(\pi)D(\pi)\pm B(\pi)C(\pi)}{B(\pi)D(\pi)}\in K,
+  \qquad
+  \frac{A(\pi)}{B(\pi)}\cdot\frac{C(\pi)}{D(\pi)}
+  =\frac{A(\pi)C(\pi)}{B(\pi)D(\pi)}\in K,
+\]
+其中分母 $B(\pi)D(\pi)\ne0$。若 $C(\pi)/D(\pi)\ne0$，则必有 $C(\pi)\ne0$，从而 $B(\pi)C(\pi)\ne0$，于是
+\[
+  \frac{A(\pi)}{B(\pi)}\div\frac{C(\pi)}{D(\pi)}
+  =\frac{A(\pi)D(\pi)}{B(\pi)C(\pi)}\in K.
+\]
+故 $K$ 对四则运算封闭，是一个数域。
+\end{proof}
+
+需要指出，仅对部分运算封闭并不能保证数集成为数域。例如，全体奇数组成的数集对乘法封闭，但两个奇数之和为偶数，对加、减法不封闭；又如，$\sqrt{2}$ 的全体整数倍 $\{k\sqrt{2}\mid k\in\mathbb{Z}\}$ 对加、减法封闭，但 $\sqrt{2}\cdot\sqrt{2}=2$ 不在其中，对乘、除法不封闭。因此这两个数集都不是数域。
+
+尽管数域的种类繁多，但只要一个数集包含 $0$ 与 $1$ 并对四则运算封闭，它的规模就不可能小于有理数域。
+
+\begin{proposition}[最小数域]
+任意数域 $P$ 都包含有理数域 $\mathbb{Q}$，因而每个数域都是无限集，$\mathbb{Q}$ 是最小的数域。
+\end{proposition}
+\begin{proof}
+设 $P$ 为任意数域，由定义知 $0,1\in P$。根据 $P$ 对加法的封闭性，由 $1\in P$ 反复加 $1$，通过数学归纳法可知全体正整数 $1,2,3,\ldots$ 均属于 $P$。又因为 $0\in P$ 且 $P$ 对减法封闭，对任意正整数 $n$ 均有 $-n=0-n\in P$，从而全体整数 $\mathbb{Z}\subseteq P$。
+
+最后，任取有理数 $r\in\mathbb{Q}$，可将其写为 $r=p/q$，其中 $p,q\in\mathbb{Z}$ 且 $q\ne0$。因为 $p,q\in P$ 且 $q\ne0$，由 $P$ 对除法的封闭性得 $r=p/q\in P$。因此 $\mathbb{Q}\subseteq P$，进而 $P$ 必为无限集。
+\end{proof}
+
+\section{一元多项式及其运算}
+
+确定了系数所在的数域 $P$ 之后，引入一个符号（或称未定元、文字）$x$，便可以在抽象形式下定义一元多项式。将多项式视为形式表达式而非仅看作数的函数，便于统一处理 $x$ 代表未知数、矩阵或其他代数对象时的公共运算规律。
+
+\begin{definition}[一元多项式]
+设 $P$ 为数域，$n$ 为非负整数。形如
+\[
+  a_nx^n+a_{n-1}x^{n-1}+\cdots+a_1x+a_0
+\]
+的形式表达式称为数域 $P$ 上的一个\textbf{一元多项式}，其中 $a_0,a_1,\ldots,a_n\in P$。式中的 $a_kx^k$ 称为\textbf{$k$ 次项}，$a_k$ 称为\textbf{$k$ 次项系数}。通常用 $f(x),g(x),\ldots$ 或简记为 $f,g,\ldots$ 表示多项式。
+\end{definition}
+
+形式表达式允许添入或删去系数为零的项，因此多项式的相等应按非零项的对应系数来判定。
+
+\begin{definition}[多项式相等、零多项式与次数]
+设 $f(x),g(x)$ 是数域 $P$ 上的两个一元多项式。
+\begin{enumerate}
+  \item 若除去系数为零的项外，$f(x)$ 与 $g(x)$ 的同次项系数完全相等，则称 $f(x)$ 与 $g(x)$ \textbf{相等}，记作 $f(x)=g(x)$。
+  \item 系数全为零的多项式称为\textbf{零多项式}，记作 $0$。
+  \item 在 $f(x)=a_nx^n+a_{n-1}x^{n-1}+\cdots+a_0$ 中，若 $a_n\ne0$，则称 $a_nx^n$ 为 $f(x)$ 的\textbf{首项}，$a_n$ 为\textbf{首项系数}，$n$ 为 $f(x)$ 的\textbf{次数}，记作 $\partial(f(x))=n$（或 $\partial(f)=n$）。特别地，首项系数为 $1$ 的多项式称为\textbf{首一多项式}。
+\end{enumerate}
+\end{definition}
+
+由上述约定可知，非零常数多项式的次数为 $0$，而零多项式是唯一不定义次数的多项式。下文凡书写符号 $\partial(f)$ 时，均默认 $f\ne0$。
+
+下面在数域 $P$ 上的一元多项式之间引入加法、减法与乘法。设
+\[
+  f(x)=\sum_{i=0}^n a_ix^i,\qquad g(x)=\sum_{j=0}^m b_jx^j,
+\]
+不失一般性设 $n\ge m$，并在 $g(x)$ 中补充 $b_{m+1}=\cdots=b_n=0$，则规定和、差与乘积分别为
+\[
+  f(x)\pm g(x)=\sum_{i=0}^n(a_i\pm b_i)x^i,
+  \qquad
+  f(x)g(x)=\sum_{s=0}^{n+m}\left(\sum_{i+j=s}a_ib_j\right)x^s,
+\]
+其中在乘积的 $s$ 次项系数 $\sum_{i+j=s}a_ib_j$ 中，当 $i>n$ 或 $j>m$ 时约定对应系数为零。因为数域 $P$ 对加、减、乘法封闭，所得结果仍是数域 $P$ 上的一元多项式。
+
+由于数域中没有两个非零元素相乘为零的情形，多项式乘法与加法对次数的影响十分规整。
+
+\begin{proposition}[次数公式]
+设 $f,g$ 是数域 $P$ 上的两个非零一元多项式，则：
+\begin{enumerate}
+  \item 当 $f\pm g\ne0$ 时，$\partial(f\pm g)\le\max\{\partial(f),\partial(g)\}$；特别地，若 $\partial(f)\ne\partial(g)$，则上式取等号。
+  \item $fg\ne0$，且 $\partial(fg)=\partial(f)+\partial(g)$，同时 $fg$ 的首项系数等于 $f$ 与 $g$ 的首项系数之积。
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+设 $\partial(f)=n,\partial(g)=m$，首项分别为 $a_nx^n$ 与 $b_mx^m$，其中 $a_n\ne0,b_m\ne0$。
+
+对于第一条，在 $f\pm g$ 中高于 $\max\{n,m\}$ 次的项系数均为零，故当 $f\pm g\ne0$ 时其次数不超过 $\max\{n,m\}$。若 $n>m$，则 $f\pm g$ 的 $n$ 次项系数仍为 $a_n\ne0$，故次数恰为 $n$；$n<m$ 时同理。若 $n=m$，则 $n$ 次项系数 $a_n\pm b_m$ 可能为零，此时次数严格小于 $n$。
+
+对于第二条，在乘积 $fg$ 中，任取 $s>n+m$，若 $i+j=s$ 则必有 $i>n$ 或 $j>m$，故 $s$ 次项系数为零；而当 $s=n+m$ 时，唯一同时满足 $i\le n,j\le m$ 的下标对为 $(i,j)=(n,m)$，所以 $x^{n+m}$ 的系数恰为 $a_nb_m$。由于 $a_n\ne0,b_m\ne0$ 且两者在数域 $P$ 中，必有 $a_nb_m\ne0$。因此 $fg\ne0$，首项为 $a_nb_mx^{n+m}$，次数为 $n+m$。
+\end{proof}
+
+通过数学归纳法，乘积的次数公式立即推广到有限个非零多项式：若 $f_1,\ldots,f_k\ne0$，则 $f_1\cdots f_k\ne0$ 且 $\partial(f_1\cdots f_k)=\partial(f_1)+\cdots+\partial(f_k)$。
+
+与数的运算相仿，多项式的加法与乘法满足以下基本运算规律。
+
+\begin{proposition}[多项式的基本运算规律]
+对数域 $P$ 上任意一元多项式 $f,g,h$，下列规律均成立：
+\begin{enumerate}
+  \item 加法交换律：$f+g=g+f$；
+  \item 加法结合律：$(f+g)+h=f+(g+h)$；
+  \item 乘法交换律：$fg=gf$；
+  \item 乘法结合律：$(fg)h=f(gh)$；
+  \item 乘法对加法的分配律：$f(g+h)=fg+fh$；
+  \item 乘法消去律：若 $fg=fh$ 且 $f\ne0$，则 $g=h$。
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+前三条与第五条直接由对应系数在数域 $P$ 中满足相应运算律即可验证。下面重点证明乘法结合律与乘法消去律。
+
+设 $f(x)=\sum_{i=0}^n a_ix^i$，$g(x)=\sum_{j=0}^m b_jx^j$，$h(x)=\sum_{k=0}^l c_kx^k$。在 $(fg)h$ 中，$fg$ 的 $s$ 次项系数为 $\sum_{i+j=s}a_ib_j$，因此 $(fg)h$ 的 $t$ 次项系数为
+\[
+  \sum_{s+k=t}\left(\sum_{i+j=s}a_ib_j\right)c_k
+  =\sum_{i+j+k=t}a_ib_jc_k.
+\]
+另一方面，$gh$ 的 $r$ 次项系数为 $\sum_{j+k=r}b_jc_k$，因此 $f(gh)$ 的 $t$ 次项系数为
+\[
+  \sum_{i+r=t}a_i\left(\sum_{j+k=r}b_jc_k\right)
+  =\sum_{i+j+k=t}a_ib_jc_k.
+\]
+两侧对每个非负整数 $t$ 均有相同的 $t$ 次项系数，故 $(fg)h=f(gh)$。
+
+对于乘法消去律，由 $fg=fh$ 移项并用分配律得 $f(g-h)=0$。若 $g-h\ne0$，因已知 $f\ne0$，由次数公式可知 $f(g-h)\ne0$，矛盾。故 $g-h=0$，即 $g=h$。
+\end{proof}
+
+\begin{definition}[一元多项式环]
+系数在数域 $P$ 中的全体一元多项式连同上述加法与乘法，称为数域 $P$ 上的\textbf{一元多项式环}，记作 $P[x]$，其中 $P$ 称为 $P[x]$ 的\textbf{系数域}。
+\end{definition}
+
+\section{带余除法}
+
+在一元多项式环 $P[x]$ 中，加、减、乘三种运算可以普遍进行，但作为乘法逆运算的除法一般并不封闭，这一点与整数环 $\mathbb{Z}$ 极为相似。正如整数之间存在带余除法一样，在 $P[x]$ 中也可以用一个非零多项式去除另一个多项式，得到唯一确定的商式与余式。以下固定数域 $P$，并在 $P[x]$ 中展开讨论。
+
+\begin{theorem}[带余除法]
+对 $P[x]$ 中任意两个多项式 $f(x)$ 与 $g(x)$，其中 $g(x)\ne0$，一定存在唯一的 $q(x),r(x)\in P[x]$，使得
+\[
+  f(x)=q(x)g(x)+r(x),
+\]
+并且满足 $r(x)=0$ 或 $\partial(r(x))<\partial(g(x))$。这里 $q(x)$ 称为 $g(x)$ 除 $f(x)$ 的\textbf{商式}（简称商），$r(x)$ 称为\textbf{余式}（简称余）。
+\end{theorem}
+\begin{proof}
+分存在性与唯一性两部分证明。
+
+\textbf{存在性。}若 $f(x)=0$，取 $q(x)=0,r(x)=0$ 即可。以下设 $f(x)\ne0$，记 $\partial(f)=n$，$\partial(g)=m$，对 $f(x)$ 的次数 $n$ 作第二数学归纳法。
+
+当 $n<m$ 时，取 $q(x)=0,r(x)=f(x)$，显然满足要求。设 $n\ge m$，并假设对一切次数小于 $n$ 的非零多项式定理均已成立。设 $f(x)$ 与 $g(x)$ 的首项分别为 $ax^n$ 与 $bx^m$（$a,b\in P$ 且 $a,b\ne0$）。因为 $P$ 是数域，有 $b^{-1}a\in P$，且多项式 $b^{-1}ax^{n-m}g(x)$ 与 $f(x)$ 具有相同的首项 $ax^n$。令
+\[
+  f_1(x)=f(x)-b^{-1}ax^{n-m}g(x),
+\]
+则 $f(x)$ 的 $n$ 次项被消去，故 $f_1(x)=0$ 或 $\partial(f_1)<n$。
+\begin{itemize}
+  \item 若 $f_1(x)=0$，直接取 $q(x)=b^{-1}ax^{n-m}$，$r(x)=0$，即得 $f(x)=q(x)g(x)+r(x)$。
+  \item 若 $f_1(x)\ne0$，则 $\partial(f_1)<n$，由归纳假设存在 $q_1(x),r_1(x)\in P[x]$，使
+  \[
+    f_1(x)=q_1(x)g(x)+r_1(x),
+    \qquad r_1(x)=0\text{ 或 }\partial(r_1)<\partial(g).
+  \]
+  代回 $f_1(x)$ 的定义，得
+  \[
+    f(x)=\bigl(q_1(x)+b^{-1}ax^{n-m}\bigr)g(x)+r_1(x),
+  \]
+  故取 $q(x)=q_1(x)+b^{-1}ax^{n-m}$ 与 $r(x)=r_1(x)$ 即满足全部条件。
+\end{itemize}
+由归纳法原理，商式与余式总是存在的。
+
+\textbf{唯一性。}设另有 $q'(x),r'(x)\in P[x]$ 使 $f(x)=q'(x)g(x)+r'(x)$，且 $r'(x)=0$ 或 $\partial(r')<\partial(g)$。两式相减整理得
+\[
+  \bigl(q(x)-q'(x)\bigr)g(x)=r'(x)-r(x).
+\]
+若 $q(x)\ne q'(x)$，因 $g(x)\ne0$，由次数公式知左端非零且
+\[
+  \partial\bigl((q-q')g\bigr)=\partial(q-q')+\partial(g)\ge\partial(g).
+\]
+由此右端 $r'(x)-r(x)$ 也必非零，故 $r(x)$ 与 $r'(x)$ 至少有一个非零：若其中恰有一个为零，则 $\partial(r'-r)$ 等于另一个非零余式的次数，从而小于 $\partial(g)$；若两者均非零，由次数公式有 $\partial(r'-r)\le\max\{\partial(r'),\partial(r)\}<\partial(g)$。无论哪种情形都与左端次数不小于 $\partial(g)$ 矛盾。因此必有 $q(x)=q'(x)$，代回上式立即得 $r(x)=r'(x)$。
+\end{proof}
+
+上述存在性证明同时给出了求商与余式的具体算法：只要被除式的次数不低于除式的次数，就用合适的单项式乘以除式消去首项，逐步降低次数直至余式为零或次数低于除式。下面通过具体计算演示这一过程。
+
+\begin{example}[多项式长除法]
+设 $f(x)=3x^3+4x^2-5x+6$，$g(x)=x^2-3x+1$，用 $g(x)$ 除 $f(x)$，求商式与余式。
+\end{example}
+\begin{proof}[解]
+先比较首项 $3x^3$ 与 $x^2$，取商的第一项为 $3x$，计算一次消去：
+\[
+  f_1(x)=f(x)-3x\,g(x)=(3x^3+4x^2-5x+6)-(3x^3-9x^2+3x)=13x^2-8x+6.
+\]
+由于 $\partial(f_1)=2\ge\partial(g)=2$，继续比较首项 $13x^2$ 与 $x^2$，取商的下一项为 $13$，再消去首项：
+\[
+  r(x)=f_1(x)-13g(x)=(13x^2-8x+6)-(13x^2-39x+13)=31x-7.
+\]
+此时 $\partial(r)=1<\partial(g)=2$，过程停止。将两步合并，有
+\[
+  3x^3+4x^2-5x+6=(3x+13)(x^2-3x+1)+(31x-7),
+\]
+故商式为 $q(x)=3x+13$，余式为 $r(x)=31x-7$。
+\end{proof}
+
+\section{整除的概念与性质}
+
+当带余除法所得的余式为零时，就出现了一个多项式恰好等于另一个多项式倍数的特殊情形，这便是多项式间的整除关系。
+
+\begin{definition}[整除]
+设 $f(x),g(x)\in P[x]$。若存在 $h(x)\in P[x]$，使得
+\[
+  f(x)=g(x)h(x),
+\]
+则称 $g(x)$ \textbf{整除} $f(x)$，记作 $g(x)\mid f(x)$；否则称 $g(x)$ 不能整除 $f(x)$，记作 $g(x)\nmid f(x)$。当 $g(x)\mid f(x)$ 时，称 $g(x)$ 是 $f(x)$ 的\textbf{因式}，$f(x)$ 是 $g(x)$ 的\textbf{倍式}。
+\end{definition}
+
+当 $g(x)\ne0$ 且 $g(x)\mid f(x)$ 时，由乘法消去律可知满足 $f(x)=g(x)h(x)$ 的商 $h(x)$ 唯一确定，有时也记作 $f(x)/g(x)$。由带余除法的唯一性，可直接得到非零除数情形下整除性的等价判别。
+
+\begin{theorem}[整除的余式判别]
+设 $f(x),g(x)\in P[x]$ 且 $g(x)\ne0$，则 $g(x)\mid f(x)$ 的充要条件是 $g(x)$ 除 $f(x)$ 的余式为零。
+\end{theorem}
+\begin{proof}
+设 $f(x)=q(x)g(x)+r(x)$，其中 $r(x)=0$ 或 $\partial(r)<\partial(g)$。若 $r(x)=0$，则 $f(x)=q(x)g(x)$，按定义有 $g(x)\mid f(x)$。
+
+反之，若 $g(x)\mid f(x)$，则存在 $h(x)\in P[x]$ 使 $f(x)=h(x)g(x)=h(x)g(x)+0$。由带余除法中商式与余式的唯一性，必有 $q(x)=h(x)$ 且 $r(x)=0$。
+\end{proof}
+
+需注意，带余除法要求除数 $g(x)\ne0$，但整除定义本身允许 $g(x)=0$：此时 $f(x)=0\cdot h(x)=0$，即零多项式只整除零多项式。此外，由定义直接可见以下基本事实：
+\begin{itemize}
+  \item 任意多项式都整除自身，即 $f(x)\mid f(x)$（因为 $f=1\cdot f$）；
+  \item 任意多项式都整除零多项式，即 $f(x)\mid 0$（因为 $0=0\cdot f$）；
+  \item 任意非零常数（零次多项式）$c\in P$ 都整除任意多项式 $f(x)$（因为 $f=c\cdot(c^{-1}f)$）；
+  \item 若 $g(x)\mid f(x)$ 且 $f(x)\ne0$，则 $g(x)\ne0$ 且 $\partial(g)\le\partial(f)$。
+\end{itemize}
+
+下面总结整除关系最常用的三条代数性质。
+
+\begin{proposition}[整除的基本性质]
+设 $f,g,h,g_1,\ldots,g_r\in P[x]$，则：
+\begin{enumerate}
+  \item $f\mid g$ 且 $g\mid f$ 的充要条件是存在非零常数 $c\in P$，使得 $f=cg$；
+  \item 传递性：若 $f\mid g$ 且 $g\mid h$，则 $f\mid h$；
+  \item 组合整除性：若 $f\mid g_i$（$i=1,2,\ldots,r$），则对任意 $u_1,\ldots,u_r\in P[x]$，均有
+  \[
+    f\mid\bigl(u_1g_1+u_2g_2+\cdots+u_rg_r\bigr).
+  \]
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+\textbf{性质 1。}先证必要性。由 $f\mid g$ 与 $g\mid f$，存在 $h_1,h_2\in P[x]$ 使得 $g=h_1f$ 且 $f=h_2g$，从而 $f=h_2h_1f$。若 $f=0$，则 $g=h_1\cdot 0=0$，取 $c=1$ 即有 $f=cg$。若 $f\ne0$，由乘法消去律得 $h_2h_1=1$。两边取次数得 $\partial(h_2)+\partial(h_1)=\partial(1)=0$，由于多项式次数非负，必有 $\partial(h_1)=\partial(h_2)=0$，即 $h_2$ 为非零常数 $c\in P$，于是 $f=cg$。充分性显然：若 $f=cg$（$c\ne0$），则同时有 $g=c^{-1}f$，故 $g\mid f$ 且 $f\mid g$。
+
+\textbf{性质 2。}由 $f\mid g$ 与 $g\mid h$，存在 $g_1,h_1\in P[x]$ 使 $g=g_1f$ 且 $h=h_1g$，代入得 $h=(h_1g_1)f$，故 $f\mid h$。
+
+\textbf{性质 3。}由 $f\mid g_i$，存在 $h_i\in P[x]$ 使 $g_i=h_if$（$i=1,\ldots,r$），于是
+\[
+  u_1g_1+u_2g_2+\cdots+u_rg_r=(u_1h_1+u_2h_2+\cdots+u_rh_r)f,
+\]
+故 $f$ 整除该组合。
+\end{proof}
+
+形如 $u_1g_1+\cdots+u_rg_r$ 的多项式称为 $g_1,\ldots,g_r$ 的一个\textbf{组合}。由性质 1 与传递性立即可见：对任意非零常数 $c\in P$，$f(x)$ 与 $cf(x)$ 具有完全相同的因式与倍式。因此，在讨论整除性时，常常可以将非零多项式替换为其某个非零常数倍（例如化为首一多项式）而不改变整除关系。
+
+最后考察系数域扩大对带余除法和整除性的影响。若把两个属于 $P[x]$ 的多项式放到更大的数域 $K$ 中去作除法，是否可能出现原来不能整除而扩域后变为整除的情形？答案是否定的。
+
+\begin{proposition}[整除性在扩域下的不变性]
+设 $P\subseteq K$ 是两个数域，$f(x),g(x)\in P[x]$ 且 $g(x)\ne0$。则在 $K[x]$ 中用 $g(x)$ 除 $f(x)$ 所得的商式与余式，与在 $P[x]$ 中所得的商式与余式完全相同。特别地，$g(x)$ 在 $P[x]$ 中整除 $f(x)$，当且仅当 $g(x)$ 在 $K[x]$ 中整除 $f(x)$。
+\end{proposition}
+\begin{proof}
+设在 $P[x]$ 中作带余除法得到 $f(x)=q(x)g(x)+r(x)$，其中 $q,r\in P[x]$ 且 $r=0$ 或 $\partial(r)<\partial(g)$。因为 $P\subseteq K$，必有 $q,r\in K[x]$，上述等式及余式的次数条件在 $K[x]$ 中同样成立。由 $K[x]$ 中带余除法的唯一性可知，$q(x)$ 与 $r(x)$ 也正是在 $K[x]$ 中用 $g(x)$ 除 $f(x)$ 的商式与余式。特别地，余式是否为零在两个多项式环中完全一致，故整除关系不随系数域的扩大而改变。
+\end{proof}
+
+需要分辨的是，上述不变性针对的是\textbf{两个给定多项式}之间的整除关系；若要在更大的数域中为单个多项式寻找新的因式，结论则依赖于系数域。例如，$x^2-2$ 在 $\mathbb{Q}[x]$ 中不能分解为一次因式的乘积，但在扩大到 $\mathbb{R}[x]$ 后有分解 $x^2-2=(x-\sqrt{2})(x+\sqrt{2})$。
+\end{document}

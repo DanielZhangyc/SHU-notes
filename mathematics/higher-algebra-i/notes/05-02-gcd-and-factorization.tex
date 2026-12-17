@@ -1,0 +1,312 @@
+% !TeX program = lualatex
+% halo:begin
+% {
+%   "version": 1,
+%   "publish": false,
+%   "course": "higher-algebra-i",
+%   "section": "5.2",
+%   "title": "高等代数（一）5.2：最大公因式与因式分解",
+%   "categories": ["study-notes"],
+%   "tags": ["mathematics"],
+%   "excerpt": "最大公因式的定义与辗转相除法、线性表示，互素及其整除性质，不可约多项式与因式分解唯一性定理，以及由标准分解式求最大公因式。"
+% }
+% halo:end
+% 编译：lualatex 05-02-gcd-and-factorization.tex（运行两次）
+% 北京大学数学系前代数小组编《高等代数》第六版，第一章「多项式」，§4 至 §5，书页 8–14，PDF 第 13–19 页。
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[UTF8, fontset=fandol, a4paper, 12pt]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{example}[definition]{例题}
+\renewcommand{\proofname}{证明}
+\setlist[enumerate]{leftmargin=2em, itemsep=0.2em, topsep=0.3em}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 高等代数（一）5.2}
+\fancyhead[R]{\small 最大公因式与因式分解}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+
+\title{最大公因式与因式分解}
+\author{Yuchen Zhang}
+\date{整理日期：2026年12月17日}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}\vspace{0.6em}
+    \@author\par\vspace{0.2em}
+    {\small\@date\par}
+  \end{center}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\section{最大公因式与辗转相除法}
+
+以下固定数域 $P$，在多项式环 $P[x]$ 中讨论整除与分解问题。若多项式 $\varphi(x)$ 既是 $f(x)$ 的因式，又是 $g(x)$ 的因式，则称 $\varphi(x)$ 为 $f(x)$ 与 $g(x)$ 的一个\textbf{公因式}。在所有公因式中，起核心作用的是能够被一切公因式整除的最大公因式。
+
+\begin{definition}[最大公因式]
+设 $f(x),g(x)\in P[x]$。称 $d(x)\in P[x]$ 为 $f(x)$ 与 $g(x)$ 的一个\textbf{最大公因式}，若它满足以下两条条件：
+\begin{enumerate}
+  \item $d(x)\mid f(x)$ 且 $d(x)\mid g(x)$，即 $d(x)$ 是 $f(x)$ 与 $g(x)$ 的公因式；
+  \item 若 $\varphi(x)$ 是 $f(x)$ 与 $g(x)$ 的任一公因式，则 $\varphi(x)\mid d(x)$。
+\end{enumerate}
+\end{definition}
+
+按定义，对任意多项式 $f(x)$，因为 $f(x)\mid 0$ 且任何与 $f(x)$ 的公因式都整除 $f(x)$，所以 $f(x)$ 本身就是 $f(x)$ 与 $0$ 的一个最大公因式。特别地，两个零多项式的最大公因式为 $0$。
+
+若 $d_1(x)$ 与 $d_2(x)$ 都是 $f(x)$ 与 $g(x)$ 的最大公因式，则由定义的两条条件立即有 $d_1\mid d_2$ 与 $d_2\mid d_1$，从而存在非零常数 $c\in P$ 使 $d_1(x)=cd_2(x)$。可见最大公因式在相差非零常数倍的意义下是唯一的。当 $f(x),g(x)$ 不全为零时，它们的最大公因式必非零，约定用记号
+\[
+  \bigl(f(x),g(x)\bigr)
+\]
+专门表示首项系数为 $1$ 的那个最大公因式；并约定 $(0,0)=0$。
+
+有了定义之后，首先需要确认任意两个多项式的最大公因式确实存在，并给出实际求法。证明依赖带余除法下公因式集合的不变性。
+
+\begin{proposition}[带余除法保持公因式]
+设 $f(x),g(x),q(x),r(x)\in P[x]$ 满足 $f(x)=q(x)g(x)+r(x)$，则 $f(x),g(x)$ 的公因式与 $g(x),r(x)$ 的公因式完全相同。特别地，它们具有相同的最大公因式。
+\end{proposition}
+\begin{proof}
+若 $\varphi\mid g$ 且 $\varphi\mid r$，则 $\varphi$ 整除它们的组合 $qg+r=f$，故 $\varphi$ 是 $f,g$ 的公因式。反之，若 $\varphi\mid f$ 且 $\varphi\mid g$，则 $\varphi$ 整除 $r=f-qg$，故 $\varphi$ 是 $g,r$ 的公因式。两对多项式的公因式集合一致，因而最大公因式也完全一致。
+\end{proof}
+
+反复应用上述命题降低多项式的次数，便得到最大公因式的存在性定理及其线性组合表示。
+
+\begin{theorem}[最大公因式的存在性与线性表示]
+对 $P[x]$ 中任意两个多项式 $f(x),g(x)$，最大公因式 $d(x)$ 存在，并且存在 $u(x),v(x)\in P[x]$，使得
+\[
+  d(x)=u(x)f(x)+v(x)g(x).
+\]
+\end{theorem}
+\begin{proof}
+若 $f,g$ 中至少有一个为零，不妨设 $g=0$。此时 $f$ 即为一个最大公因式，且有 $f=1\cdot f+1\cdot 0$；当 $f\ne0$ 时两边同乘 $f$ 首项系数的倒数，即得首一最大公因式 $(f,0)$ 的线性表示。
+
+以下设 $g\ne0$。令 $r_0=f,r_1=g$，连续作带余除法：先用 $r_1$ 除 $r_0$ 得商 $q_1$ 与余式 $r_2$；若 $r_2\ne0$，再用 $r_2$ 除 $r_1$ 得商 $q_2$ 与余式 $r_3$；如此继续下去。由于各非零余式的次数严格递减，即
+\[
+  \partial(r_1)>\partial(r_2)>\partial(r_3)>\cdots\ge0,
+\]
+这一过程必在有限步后终止于零余式。设最后一个非零余式为 $r_s$（$s\ge1$），于是得到一串等式
+\begin{align*}
+  r_0&=q_1r_1+r_2,\\
+  r_1&=q_2r_2+r_3,\\
+  &\ \ \vdots\\
+  r_{s-2}&=q_{s-1}r_{s-1}+r_s,\\
+  r_{s-1}&=q_sr_s+0.
+\end{align*}
+由命题 1.2，相邻两对多项式具有相同的最大公因式，从而依次逆推可知 $f,g$ 的最大公因式与 $r_s,0$ 的最大公因式相同。因为 $r_s$ 是 $r_s$ 与 $0$ 的最大公因式，故 $r_s$ 即为 $f$ 与 $g$ 的一个最大公因式。
+
+再证线性表示。若 $s=1$，则 $r_1=g=0\cdot f+1\cdot g$；若 $s=2$，由第一个等式直接得 $r_2=r_0-q_1r_1=1\cdot f+(-q_1)g$，结论均成立。若 $s\ge3$，从倒数第二个等式出发写出 $r_s=r_{s-2}-q_{s-1}r_{s-1}$，再用前一个等式 $r_{s-1}=r_{s-3}-q_{s-2}r_{s-2}$ 消去 $r_{s-1}$，得
+\[
+  r_s=(1+q_{s-1}q_{s-2})r_{s-2}-q_{s-1}r_{s-3}.
+\]
+此后继续向上依次消去 $r_{s-2},\ldots,r_2$（当 $s=3$ 时上式已不含 $r_2$ 及更高下标项），合并同类项后便将 $r_s$ 表示为 $r_0=f$ 与 $r_1=g$ 的组合 $r_s=u_1f+v_1g$。最后将等式两边同除以 $r_s$ 的首项系数 $c$，即得首一最大公因式 $(f,g)=(c^{-1}u_1)f+(c^{-1}v_1)g$。
+\end{proof}
+
+上述求最大公因式的逐步带余除法过程称为\textbf{辗转相除法}（或欧几里得算法）。下面通过一个具体例子展示计算与回代的全过程。
+
+\begin{example}[辗转相除法与线性表示]
+设 $f(x)=x^4+3x^3-x^2-4x-3$，$g(x)=3x^3+10x^2+2x-3$。求 $(f(x),g(x))$，并求 $u(x),v(x)\in\mathbb{Q}[x]$，使 $(f(x),g(x))=u(x)f(x)+v(x)g(x)$。
+\end{example}
+\begin{proof}[解]
+依次用带余除法作辗转相除，记录每一步的商式与余式：
+\begin{align*}
+  f(x)&=\left(\frac{1}{3}x-\frac{1}{9}\right)g(x)+r_1(x),
+  & r_1(x)&=-\frac{5}{9}x^2-\frac{25}{9}x-\frac{10}{3},\\
+  g(x)&=\left(-\frac{27}{5}x+9\right)r_1(x)+r_2(x),
+  & r_2(x)&=9x+27,\\
+  r_1(x)&=\left(-\frac{5}{81}x-\frac{10}{81}\right)r_2(x)+0.
+\end{align*}
+最后一个非零余式为 $r_2(x)=9x+27=9(x+3)$，将其化为首一多项式，得
+\[
+  \bigl(f(x),g(x)\bigr)=x+3.
+\]
+
+接着从第二个等式出发回代，将 $r_2(x)$ 表示为 $f(x)$ 与 $g(x)$ 的组合：
+\begin{align*}
+  9x+27
+  &=g(x)-\left(-\frac{27}{5}x+9\right)r_1(x)\\
+  &=g(x)-\left(-\frac{27}{5}x+9\right)\left[f(x)-\left(\frac{1}{3}x-\frac{1}{9}\right)g(x)\right]\\
+  &=\left(\frac{27}{5}x-9\right)f(x)+\left[1-\left(\frac{27}{5}x-9\right)\left(\frac{1}{3}x-\frac{1}{9}\right)\right]g(x)\\
+  &=\left(\frac{27}{5}x-9\right)f(x)+\left(-\frac{9}{5}x^2+\frac{18}{5}x\right)g(x).
+\end{align*}
+等式两边同除以 $9$，得
+\[
+  x+3=\left(\frac{3}{5}x-1\right)f(x)+\left(-\frac{1}{5}x^2+\frac{2}{5}x\right)g(x).
+\]
+因此可取 $u(x)=\dfrac{3}{5}x-1$，$v(x)=-\dfrac{1}{5}x^2+\dfrac{2}{5}x$。
+\end{proof}
+
+\section{互素与多个多项式的最大公因式}
+
+当两个多项式的最大公因式为 $1$ 时，它们在整除意义下没有非平凡的公共因子，这类关系在因式分解中起着关键作用。
+
+\begin{definition}[互素]
+若 $P[x]$ 中两个多项式 $f(x),g(x)$ 满足 $(f(x),g(x))=1$，则称 $f(x)$ 与 $g(x)$ \textbf{互素}（也称\textbf{互质}）。
+\end{definition}
+
+按定义，$f(x)$ 与 $g(x)$ 互素等价于它们除去零次多项式（非零常数）外没有其他公因式。结合最大公因式的线性表示，可以直接得到互素的代数判别法。
+
+\begin{theorem}[互素的充要条件]
+$P[x]$ 中两个多项式 $f(x),g(x)$ 互素的充要条件是存在 $u(x),v(x)\in P[x]$，使得
+\[
+  u(x)f(x)+v(x)g(x)=1.
+\]
+\end{theorem}
+\begin{proof}
+必要性直接由定理 1.3 得出。下面证充分性：设存在 $u,v\in P[x]$ 使 $uf+vg=1$，记 $\varphi(x)$ 为 $f,g$ 的一个最大公因式。因为 $\varphi\mid f$ 且 $\varphi\mid g$，由组合整除性有 $\varphi\mid (uf+vg)=1$。由此可知 $\varphi$ 必为非零常数，故 $(f,g)=1$，即 $f$ 与 $g$ 互素。
+\end{proof}
+
+利用等式 $uf+vg=1$，可以迅速导出互素多项式的两条常用整除性质。
+
+\begin{theorem}[互素的整除性质]
+若 $(f(x),g(x))=1$ 且 $f(x)\mid g(x)h(x)$，则 $f(x)\mid h(x)$。
+\end{theorem}
+\begin{proof}
+由 $(f,g)=1$ 及定理 2.2，存在 $u,v\in P[x]$ 使得 $uf+vg=1$。两边同乘 $h$，得
+\[
+  u(x)f(x)h(x)+v(x)g(x)h(x)=h(x).
+\]
+因为 $f\mid f$ 且 $f\mid gh$，故 $f$ 整除左端的两项，从而 $f\mid h$。
+\end{proof}
+
+\begin{proposition}[互素因式的乘积整除]
+若 $f_1(x)\mid g(x)$，$f_2(x)\mid g(x)$，且 $(f_1(x),f_2(x))=1$，则 $f_1(x)f_2(x)\mid g(x)$。
+\end{proposition}
+\begin{proof}
+由 $f_1\mid g$，存在 $h_1\in P[x]$ 使 $g=f_1h_1$。再由 $f_2\mid g=f_1h_1$ 及 $(f_1,f_2)=1$，应用定理 2.3 得 $f_2\mid h_1$，即存在 $h_2\in P[x]$ 使 $h_1=f_2h_2$。代入前式得 $g=f_1f_2h_2$，因此 $f_1f_2\mid g$。
+\end{proof}
+
+最大公因式与互素的概念可以自然推广到任意 $s$（$s\ge2$）个多项式 $f_1(x),\ldots,f_s(x)\in P[x]$。称 $d(x)\in P[x]$ 为 $f_1,\ldots,f_s$ 的一个\textbf{最大公因式}，若 $d\mid f_i$（$i=1,\ldots,s$），且任何同时整除 $f_1,\ldots,f_s$ 的多项式 $\varphi$ 都满足 $\varphi\mid d$。当 $f_1,\ldots,f_s$ 不全为零时，仍记其首一最大公因式为 $(f_1,\ldots,f_s)$；若 $(f_1,\ldots,f_s)=1$，则称它们\textbf{互素}。
+
+\begin{proposition}[多个多项式最大公因式的递推求法]
+设 $f_1,\ldots,f_s\in P[x]$（$s\ge2$）不全为零，则它们的最大公因式存在，且存在 $u_1,\ldots,u_s\in P[x]$ 使得
+\[
+  (f_1,f_2,\ldots,f_s)=u_1f_1+u_2f_2+\cdots+u_sf_s.
+\]
+进一步地，当 $s\ge3$ 时（约定全为零时 $(0,\ldots,0)=0$），满足递推关系 $(f_1,f_2,\ldots,f_s)=\bigl((f_1,\ldots,f_{s-1}),f_s\bigr)$。
+\end{proposition}
+\begin{proof}
+对 $s\ge2$ 作数学归纳法。当 $s=2$ 时，存在性与线性表示已由定理 1.3 证明。
+
+设 $s\ge3$，并假设对 $s-1$ 个多项式结论已成立。记 $d'=(f_1,\ldots,f_{s-1})$（若前 $s-1$ 项全为零，则按约定 $d'=0$，此时仍有 $d'=0\cdot f_1+\cdots+0\cdot f_{s-1}$），于是总存在 $v_1,\ldots,v_{s-1}\in P[x]$ 使 $d'=v_1f_1+\cdots+v_{s-1}f_{s-1}$。因为 $f_1,\ldots,f_s$ 不全为零，故 $d'$ 与 $f_s$ 不全为零，令 $d=(d',f_s)$。由 $d\mid d'$ 且 $d'\mid f_i$（$1\le i\le s-1$）得 $d\mid f_i$，又 $d\mid f_s$，故 $d$ 是 $f_1,\ldots,f_s$ 的公因式。反之，若 $\varphi$ 同时整除 $f_1,\ldots,f_s$，则 $\varphi\mid d'$ 且 $\varphi\mid f_s$，从而 $\varphi\mid d$。结合 $d$ 首一可知 $d=(f_1,\ldots,f_s)$，递推关系得证。最后由定理 1.3 存在 $w,u_s\in P[x]$ 使 $d=wd'+u_sf_s$，代入 $d'$ 的线性表示即得 $d=(wv_1)f_1+\cdots+(wv_{s-1})f_{s-1}+u_sf_s$。
+\end{proof}
+
+需要区分多个多项式的\textbf{互素}与\textbf{两两互素}：两两互素必导致整体互素，但反之不成立。例如，$x,x^2,x+1$ 满足 $(x,x^2,x+1)=((x,x^2),x+1)=(x,x+1)=1$，整体互素，但 $(x,x^2)=x\ne1$，并不两两互素。
+
+\section{不可约多项式}
+
+正如任意大于 $1$ 的整数可以分解为素数的乘积一样，为了在多项式环 $P[x]$ 中建立类似的因式分解理论，需要先明确与素数相对应的基本构造块，即不可约多项式。
+
+需要注意的是，“不能再分解”并非多项式自身的绝对属性，而是依赖于系数所在的数域 $P$。例如，考察多项式 $x^4-4$：在有理数域 $\mathbb{Q}$ 上分解为 $(x^2-2)(x^2+2)$ 后，两个二次因式均无有理根，不能再分解为 $\mathbb{Q}[x]$ 中的一次因式；但在数域 $\mathbb{Q}(\sqrt{2})$ 或实数域 $\mathbb{R}$ 上，它可进一步分解为 $(x-\sqrt{2})(x+\sqrt{2})(x^2+2)$；而在复数域 $\mathbb{C}$ 上，还可以完全分解为四个一次因式 $(x-\sqrt{2})(x+\sqrt{2})(x-\sqrt{2}\,\mathrm{i})(x+\sqrt{2}\,\mathrm{i})$。
+
+\begin{definition}[不可约多项式]
+设 $p(x)\in P[x]$ 且 $\partial(p)\ge1$。若 $p(x)$ 不能表示成 $P[x]$ 中两个次数都低于 $\partial(p)$ 的多项式的乘积，则称 $p(x)$ 是数域 $P$ 上的\textbf{不可约多项式}；否则称 $p(x)$ 在数域 $P$ 上\textbf{可约}。
+\end{definition}
+
+按此定义，任意一次多项式在任何数域上都是不可约的，因为它的次数为 $1$，不可能写成两个正次数多项式的乘积。若将上述对 $x^4-4$ 的讨论整理成例题，可以更清晰地体会系数域对不可约性的影响。
+
+\begin{example}[不同数域上的不可约因式]
+比较多项式 $x^4-4$ 在数域 $\mathbb{Q}$、$\mathbb{R}$ 与 $\mathbb{C}$ 上的不可约因式分解。
+\end{example}
+\begin{proof}[解]
+在 $\mathbb{Q}[x]$ 中，有 $x^4-4=(x^2-2)(x^2+2)$。若二次多项式在数域 $P$ 上可约，则必分解为两个一次因式的乘积，从而在 $P$ 中存在根。由于方程 $x^2-2=0$ 与 $x^2+2=0$ 均无有理根，故 $x^2-2$ 与 $x^2+2$ 在 $\mathbb{Q}$ 上都不可约。
+
+在 $\mathbb{R}[x]$ 中，$x^2-2=(x-\sqrt{2})(x+\sqrt{2})$ 可约，而 $x^2+2$ 无实根，因而不可约，故分解为
+\[
+  x^4-4=(x-\sqrt{2})(x+\sqrt{2})(x^2+2).
+\]
+
+在 $\mathbb{C}[x]$ 中，$x^2+2$ 进一步分解为 $(x-\sqrt{2}\,\mathrm{i})(x+\sqrt{2}\,\mathrm{i})$，故分解为四个一次不可约因式之积：
+\[
+  x^4-4=(x-\sqrt{2})(x+\sqrt{2})(x-\sqrt{2}\,\mathrm{i})(x+\sqrt{2}\,\mathrm{i}).
+\]
+\end{proof}
+
+从整除的角度看，一个正次数多项式 $p(x)\in P[x]$ 不可约，等价于它的因式只有两类：非零常数，以及它自身的非零常数倍 $cp(x)$（$c\ne0$）。由此立即可知，不可约多项式 $p(x)$ 与任意多项式 $f(x)\in P[x]$ 之间只有两种可能关系：设 $d(x)=(p(x),f(x))$，因为 $d\mid p$，所以或者 $d(x)=1$（即 $(p,f)=1$），或者 $d(x)$ 是 $p(x)$ 的非零常数倍（即 $p\mid f$）。这一非此即彼的二分性质直接导出不可约多项式的核心性质。
+
+\begin{theorem}[不可约多项式的整除性质]
+若 $p(x)$ 是数域 $P$ 上的不可约多项式，且 $p(x)\mid f(x)g(x)$，则必有 $p(x)\mid f(x)$ 或 $p(x)\mid g(x)$。
+\end{theorem}
+\begin{proof}
+若 $p\mid f$，结论已成立。若 $p\nmid f$，则由上述二分性质必有 $(p,f)=1$。因为 $p\mid fg$，由定理 2.3 立即推出 $p\mid g$。
+\end{proof}
+
+对因式的个数作数学归纳，定理 3.3 可以直接推广到有限个多项式的乘积：若不可约多项式 $p(x)$ 整除 $f_1(x)f_2(x)\cdots f_s(x)$，则 $p(x)$ 至少整除其中一个因子 $f_i(x)$。
+
+\section{因式分解唯一性定理与标准分解式}
+
+借助不可约多项式的整除性质，现在可以证明一元多项式环中最基本的结构定理。
+
+\begin{theorem}[因式分解及唯一性定理]
+数域 $P$ 上每一个次数不小于 $1$ 的多项式 $f(x)$ 都可以唯一地分解成数域 $P$ 上若干个不可约多项式的乘积。所谓唯一性是指，若有两个分解式
+\[
+  f(x)=p_1(x)p_2(x)\cdots p_s(x)=q_1(x)q_2(x)\cdots q_t(x),
+\]
+其中 $p_i(x)$（$1\le i\le s$）与 $q_j(x)$（$1\le j\le t$）均为数域 $P$ 上的不可约多项式，则必有 $s=t$，且适当调整因式的排列次序后，存在非零常数 $c_1,\ldots,c_s\in P$，使得
+\[
+  p_i(x)=c_iq_i(x),\qquad i=1,2,\ldots,s.
+\]
+\end{theorem}
+\begin{proof}
+分存在性与唯一性两部分证明。
+
+\textbf{存在性。}对 $f(x)$ 的次数 $n=\partial(f)$ 作第二数学归纳法。当 $n=1$ 时，$f(x)$ 本身是一次不可约多项式，结论成立。
+
+设 $n>1$，并假设一切次数小于 $n$ 且不小于 $1$ 的多项式均可分解为不可约多项式的乘积。若 $f(x)$ 本身不可约，结论已成立。若 $f(x)$ 可约，则存在 $f_1(x),f_2(x)\in P[x]$ 使 $f(x)=f_1(x)f_2(x)$，且 $1\le\partial(f_1)<n$，$1\le\partial(f_2)<n$。由归纳假设，$f_1(x)$ 与 $f_2(x)$ 均可分解为不可约多项式的乘积，将两个分解式相乘即得 $f(x)$ 的分解式。由归纳法原理，存在性得证。
+
+\textbf{唯一性。}设
+\[
+  f(x)=p_1(x)p_2(x)\cdots p_s(x)=q_1(x)q_2(x)\cdots q_t(x),
+\]
+对左侧不可约因式的个数 $s$ 作数学归纳法。当 $s=1$ 时，$f(x)=p_1(x)$ 不可约，因而右侧不可能出现两个或更多正次数因式之积，必有 $t=1$ 且 $p_1(x)=q_1(x)$（取 $c_1=1$），结论成立。
+
+设对不可约因式个数为 $s-1$（$s\ge2$）时唯一性已证。由等式可知 $p_1\mid q_1q_2\cdots q_t$。根据定理 3.3 的推广，$p_1$ 必整除右侧的某一个因式；不妨调整右侧次序使 $p_1\mid q_1$。由于 $q_1$ 不可约且 $p_1$ 非常数，必存在非零常数 $c_1\in P$ 使 $p_1(x)=c_1q_1(x)$。代入原等式并由乘法消去律消去 $q_1(x)$，得
+\[
+  p_2(x)\cdots p_s(x)=\bigl(c_1^{-1}q_2(x)\bigr)q_3(x)\cdots q_t(x).
+\]
+注意到 $c_1^{-1}q_2(x)$ 仍是不可约多项式，左侧恰有 $s-1$ 个不可约因式，由归纳假设有 $s-1=t-1$（即 $s=t$），且适当重排 $q_2,\ldots,q_s$ 的次序后，存在非零常数 $c_2',c_3,\ldots,c_s$ 使 $p_2=c_2'(c_1^{-1}q_2)$ 与 $p_i=c_iq_i$（$i=3,\ldots,s$）。令 $c_2=c_2'c_1^{-1}\ne0$，即完成归纳，唯一性得证。
+\end{proof}
+
+在 $f(x)$ 的不可约因式分解中，可以将每个不可约因式的首项系数提取出来，使其全部成为首一不可约多项式，再把相同的首一不可约因式合并成幂的形式，由此得到\textbf{标准分解式}
+\[
+  f(x)=c\,p_1(x)^{r_1}p_2(x)^{r_2}\cdots p_s(x)^{r_s},
+\]
+其中 $c\in P$ 是 $f(x)$ 的首项系数，$p_1,\ldots,p_s$ 是互不相同的首一不可约多项式，$r_1,\ldots,r_s$ 是正整数。除去因式的排列次序，标准分解式完全唯一。
+
+一旦已知两个非零多项式的标准分解式，便可以直接写出它们的最大公因式。
+
+\begin{proposition}[由标准分解式求最大公因式]
+设 $f(x),g(x)\in P[x]$ 均非零。将两式中出现的全部首一不可约因式合并列为互不相同的 $p_1,\ldots,p_s$，允许对应指数取 $0$，从而写成
+\[
+  f(x)=a\prod_{i=1}^s p_i(x)^{m_i},\qquad
+  g(x)=b\prod_{i=1}^s p_i(x)^{n_i},
+\]
+其中 $a,b\in P\setminus\{0\}$，$m_i,n_i$ 为非负整数。则
+\[
+  \bigl(f(x),g(x)\bigr)=\prod_{i=1}^s p_i(x)^{\min\{m_i,n_i\}}.
+\]
+\end{proposition}
+\begin{proof}
+记 $d(x)=\prod_{i=1}^s p_i(x)^{\min\{m_i,n_i\}}$。因为 $\min\{m_i,n_i\}\le m_i$ 且 $\min\{m_i,n_i\}\le n_i$，显然 $d\mid f$ 且 $d\mid g$，同时 $d(x)$ 为首一多项式。
+
+另一方面，设 $\varphi(x)$ 是 $f,g$ 的任一公因式，不妨将其化为首一多项式。若 $\varphi=1$，显然 $\varphi\mid d$；若 $\partial(\varphi)\ge1$，考虑 $\varphi$ 的标准分解式。由 $\varphi\mid f$ 与 $\varphi\mid g$ 及因式分解唯一性定理可知，$\varphi$ 的不可约因式只能取自 $p_1,\ldots,p_s$，记作 $\varphi=\prod_{i=1}^s p_i^{k_i}$（$k_i\ge0$），且每个指数必同时满足 $k_i\le m_i$ 与 $k_i\le n_i$，即 $k_i\le\min\{m_i,n_i\}$。因此 $\varphi\mid d$，故 $d(x)=(f(x),g(x))$。
+\end{proof}
+
+需要指出，因式分解定理在理论上奠定了多项式算术的基础，但它本身并未提供分解任意多项式的普遍算法。实际计算中，当标准分解式已知时，按上述命题逐项取较小指数即可立得最大公因式；当分解式未知时，辗转相除法无需分解因式即可直接算出最大公因式，并能通过回代给出线性表示。
+
+最后值得留意的是，带余除法是一元多项式因式分解理论的出发点。整数环中同样具有带余除法（对任意整数 $a,b$ 且 $b\ne0$，存在唯一整数 $q,r$ 使 $a=qb+r$ 且 $0\le r<|b|$），因此整数的最大公因数、互素与算术基本定理都可以按完全平行的思路建立起来。
+\end{document}

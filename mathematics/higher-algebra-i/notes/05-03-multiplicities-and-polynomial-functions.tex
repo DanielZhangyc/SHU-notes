@@ -1,0 +1,315 @@
+% !TeX program = lualatex
+% halo:begin
+% {
+%   "version": 1,
+%   "publish": false,
+%   "course": "higher-algebra-i",
+%   "section": "5.3",
+%   "title": "高等代数（一）5.3：重因式与多项式函数",
+%   "categories": ["study-notes"],
+%   "tags": ["mathematics"],
+%   "excerpt": "重因式与形式微商的运算规律，重因式的公因式判定与消去方法，余数定理与重根的微商判据，以及根数上界、多项式恒等判据与拉格朗日插值公式。"
+% }
+% halo:end
+% 编译：lualatex 05-03-multiplicities-and-polynomial-functions.tex（运行两次）
+% 北京大学数学系前代数小组编《高等代数》第六版，第一章「多项式」，§6 至 §7、习题 19、20、22、23 及补充题 13，书页 15–17、30、32，PDF 第 20–22、35、37 页。
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[UTF8, fontset=fandol, a4paper, 12pt]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{example}[definition]{例题}
+\renewcommand{\proofname}{证明}
+\setlist[enumerate]{leftmargin=2em, itemsep=0.2em, topsep=0.3em}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 高等代数（一）5.3}
+\fancyhead[R]{\small 重因式与多项式函数}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+
+\title{重因式与多项式函数}
+\author{Yuchen Zhang}
+\date{整理日期：2026年12月17日}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}\vspace{0.6em}
+    \@author\par\vspace{0.2em}
+    {\small\@date\par}
+  \end{center}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\section{重因式与形式微商}
+
+以下固定数域 $P$，在多项式环 $P[x]$ 中讨论。由因式分解唯一性定理可知，任意非常数多项式都有唯一的标准分解式；一个不可约因式在分解式中重复出现的次数，称为它的重数。
+
+\begin{definition}[$k$ 重因式]
+设 $0\ne f(x)\in P[x]$，$p(x)$ 是数域 $P$ 上的不可约多项式，$k$ 为非负整数。若
+\[
+  p(x)^k\mid f(x),\qquad\text{且}\qquad p(x)^{k+1}\nmid f(x),
+\]
+则称 $p(x)$ 是 $f(x)$ 的\textbf{$k$ 重因式}。当 $k=0$ 时，$p(x)$ 不是 $f(x)$ 的因式；当 $k=1$ 时，称 $p(x)$ 为 $f(x)$ 的\textbf{单因式}；当 $k>1$ 时，称 $p(x)$ 为 $f(x)$ 的\textbf{重因式}。
+\end{definition}
+
+若 $f(x)$ 的标准分解式为 $f(x)=c\,p_1(x)^{r_1}p_2(x)^{r_2}\cdots p_s(x)^{r_s}$，则 $p_1,\ldots,p_s$ 分别是 $f(x)$ 的 $r_1,\ldots,r_s$ 重因式。然而，对于一般多项式并没有普遍算法可以求出标准分解式，因此需要一种不经分解即可判别重因式的纯代数方法。为此引入多项式的形式微商。
+
+\begin{definition}[微商与高阶微商]
+设 $f(x)=a_nx^n+a_{n-1}x^{n-1}+\cdots+a_1x+a_0\in P[x]$，规定 $f(x)$ 的\textbf{微商}（也称\textbf{形式导数}）为
+\[
+  f'(x)=na_nx^{n-1}+(n-1)a_{n-1}x^{n-2}+\cdots+a_1=\sum_{i=1}^n ia_ix^{i-1}.
+\]
+特别地，常数多项式（包括零多项式）的微商规定为 $0$。进一步递推定义高阶微商：令 $f^{(0)}(x)=f(x)$，$f^{(1)}(x)=f'(x)$，并对 $k\ge2$ 令 $f^{(k)}(x)=\bigl(f^{(k-1)}(x)\bigr)'$，称为 $f(x)$ 的\textbf{$k$ 阶微商}。
+\end{definition}
+
+这一定义虽源自数学分析中的导数公式，但在代数上完全作为形式运算引入，不涉及极限。因为数域 $P$ 包含 $\mathbb{Q}$，对任意正整数 $n$ 与非零 $a_n\in P$ 均有 $na_n\ne0$，所以 $n$（$n\ge1$）次多项式的微商是 $n-1$ 次多项式，它的 $n$ 阶微商为非零常数 $n!a_n$，而 $n+1$ 阶微商为零多项式。
+
+\begin{proposition}[微商的基本运算公式]
+对任意 $f(x),g(x)\in P[x]$、$c\in P$ 及正整数 $m$，均有
+\begin{enumerate}
+  \item $(f+g)'=f'+g'$，$(cf)'=cf'$；
+  \item 乘积法则：$(fg)'=f'g+fg'$；
+  \item 幂的求导法则：$(f^m)'=mf^{m-1}f'$。
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+第一条直接按同次项系数对照定义即可得出。
+
+对于第二条，先验证两个单项式 $x^i$ 与 $x^j$（$i,j\ge0$）的乘积。当 $i=0$ 或 $j=0$ 时等式显然成立；当 $i,j\ge1$ 时，
+\[
+  (x^ix^j)'=(x^{i+j})'=(i+j)x^{i+j-1}=(ix^{i-1})x^j+x^i(jx^{j-1})=(x^i)'x^j+x^i(x^j)'.
+\]
+对一般多项式 $f=\sum_i a_ix^i$ 与 $g=\sum_j b_jx^j$，将乘积 $fg=\sum_{i,j}a_ib_jx^{i+j}$ 逐项应用第一条与上述单项式等式，得
+\begin{align*}
+  (fg)'&=\sum_{i,j}a_ib_j\bigl((x^i)'x^j+x^i(x^j)'\bigr)\\
+       &=\left(\sum_i a_i(x^i)'\right)\left(\sum_j b_jx^j\right)
+        +\left(\sum_i a_ix^i\right)\left(\sum_j b_j(x^j)'\right)
+        =f'g+fg'.
+\end{align*}
+
+对于第三条，对 $m$ 作归纳：$m=1$ 时显然成立；若对 $m-1$ 成立，则由乘积法则得
+\[
+  (f^m)'=(f^{m-1}f)'=(m-1)f^{m-2}f'\cdot f+f^{m-1}f'=mf^{m-1}f'.
+\]
+\end{proof}
+
+微商之所以能检测重因式，关键在于每求一次微商，任意不可约因式的重数恰好降低 $1$。
+
+\begin{theorem}[不可约因式在微商中的重数]
+若不可约多项式 $p(x)$ 是 $f(x)\in P[x]$ 的 $k$（$k\ge1$）重因式，则 $p(x)$ 是 $f'(x)$ 的 $k-1$ 重因式。
+\end{theorem}
+\begin{proof}
+由假设可将 $f(x)$ 写为 $f(x)=p(x)^kg(x)$，其中 $g(x)\in P[x]$ 且 $p(x)\nmid g(x)$。对等式两边求微商，由命题 1.3 得
+\[
+  f'(x)=kp(x)^{k-1}p'(x)g(x)+p(x)^kg'(x)
+       =p(x)^{k-1}\bigl(kp'(x)g(x)+p(x)g'(x)\bigr).
+\]
+这表明 $p(x)^{k-1}\mid f'(x)$。下面证明 $p(x)^k\nmid f'(x)$，只需说明 $p(x)$ 不能整除括号内的多项式 $h(x)=kp'(x)g(x)+p(x)g'(x)$。
+
+因为 $p(x)$ 不可约，故 $\partial(p)\ge1$，于是 $p'(x)\ne0$ 且 $\partial(p')=\partial(p)-1<\partial(p)$，从而 $p(x)\nmid p'(x)$。又已知 $k\ge1$（在数域 $P$ 中 $k\ne0$）且 $p(x)\nmid g(x)$，由不可约多项式的整除性质可知 $p(x)\nmid kp'(x)g(x)$。另一方面，$p(x)\mid p(x)g'(x)$，因此 $p(x)\nmid h(x)$。由此推出 $p(x)^k\nmid f'(x)$，即 $p(x)$ 是 $f'(x)$ 的 $k-1$ 重因式。
+\end{proof}
+
+反复应用定理 1.4，即可得到高阶微商与重因式之间的系统判别法，并能直接构造出消去所有重因式的多项式。
+
+\begin{proposition}[重因式的判定与消去]
+设 $f(x)\in P[x]$ 是非常数多项式，其标准分解式为 $f(x)=c\,p_1(x)^{r_1}p_2(x)^{r_2}\cdots p_s(x)^{r_s}$。则：
+\begin{enumerate}
+  \item 若不可约多项式 $p(x)$ 是 $f(x)$ 的 $k$（$k\ge1$）重因式，则 $p(x)$ 整除 $f,f',\ldots,f^{(k-1)}$，但不整除 $f^{(k)}$；
+  \item 不可约多项式 $p(x)$ 是 $f(x)$ 的重因式，当且仅当 $p(x)$ 是 $f(x)$ 与 $f'(x)$ 的公因式；
+  \item $f(x)$ 与 $f'(x)$ 的最大公因式及消去重因式后的商分别为
+  \[
+    \bigl(f(x),f'(x)\bigr)=\prod_{i=1}^s p_i(x)^{r_i-1},
+    \qquad
+    \frac{f(x)}{\bigl(f(x),f'(x)\bigr)}=c\prod_{i=1}^s p_i(x);
+  \]
+  \item $f(x)$ 没有重因式，当且仅当 $\bigl(f(x),f'(x)\bigr)=1$。
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+\textbf{性质 1。}对 $k$ 作归纳：$k=1$ 时，由定理 1.4 知 $p$ 是 $f'$ 的 $0$ 重因式，即 $p\nmid f'$。若对 $k-1$ 成立，因 $p$ 是 $f'$ 的 $k-1$ 重因式，由归纳假设知 $p$ 整除 $f',f'',\ldots,f^{(k-1)}$ 而不整除 $f^{(k)}$，加上 $p\mid f$ 即得结论。
+
+\textbf{性质 2。}若 $p$ 是 $f$ 的重因式（重数 $k\ge2$），则由定理 1.4 知 $p$ 在 $f'$ 中重数为 $k-1\ge1$，故 $p\mid f'$，即 $p$ 为 $f,f'$ 的公因式。反之，若 $p\mid f$ 且 $p\mid f'$，则 $p$ 在 $f$ 中的重数至少为 $1$；若为 $1$，定理 1.4 给出 $p\nmid f'$，矛盾，故重数必不小于 $2$。
+
+\textbf{性质 3 与 4。}$(f,f')$ 的每个首一不可约因式必整除 $f$，故只能取自 $p_1,\ldots,p_s$。由定理 1.4，$p_i$ 在 $f$ 中的重数为 $r_i$，在 $f'$ 中的重数为 $r_i-1$，取较小者得 $(f,f')=\prod_{i=1}^s p_i^{r_i-1}$。将 $f$ 除以 $(f,f')$，每个 $p_i$ 的指数恰好降为 $1$，所得商与 $f$ 具有相同的不可约因式且无重因式。特别地，$f$ 无重因式等价于所有 $r_i=1$，即 $(f,f')=1$。
+\end{proof}
+
+由此可见，判断一个多项式有无重因式，以及在解方程前先去掉重因式，只需对 $f(x)$ 与 $f'(x)$ 作辗转相除法即可机械完成，无需事先分解 $f(x)$。
+
+\section{多项式函数、余数定理与重根}
+
+前文始终把多项式看作形式表达式；现在从函数的观点来考察多项式。设 $f(x)=a_nx^n+a_{n-1}x^{n-1}+\cdots+a_0\in P[x]$，任取 $\alpha\in P$（或取自包含 $P$ 的更大数域 $K$），用 $\alpha$ 代替 $x$ 所得的数
+\[
+  f(\alpha)=a_n\alpha^n+a_{n-1}\alpha^{n-1}+\cdots+a_1\alpha+a_0
+\]
+称为 $f(x)$ 在 $x=\alpha$ 处的\textbf{值}。映射 $\alpha\mapsto f(\alpha)$ 确定了数域 $P$ 上的一个\textbf{多项式函数}。由于未定元 $x$ 与数域中的数遵循相同的加法、乘法运算律，代入求值保持和与积：若 $h_1=f+g$，$h_2=fg$，则对任意 $\alpha$ 有
+\[
+  h_1(\alpha)=f(\alpha)+g(\alpha),\qquad h_2(\alpha)=f(\alpha)g(\alpha).
+\]
+
+将带余除法应用于一次除式 $x-\alpha$，立即把多项式的取值与整除性联系起来。
+
+\begin{theorem}[余数定理]
+设 $K\supseteq P$ 为包含 $P$ 的数域（特别可取 $K=P$），$f(x)\in P[x]$，$\alpha\in K$。在 $K[x]$ 中用一次多项式 $x-\alpha$ 去除 $f(x)$，所得的余式等于常数 $f(\alpha)\in K$。
+\end{theorem}
+\begin{proof}
+将 $f(x)$ 视作 $K[x]$ 中的多项式，在 $K[x]$ 中作带余除法，存在 $q(x)\in K[x]$ 与常数 $c\in K$（因余式为零或次数小于 $\partial(x-\alpha)=1$），使得
+\[
+  f(x)=(x-\alpha)q(x)+c.
+\]
+在等式两边令 $x=\alpha$ 代入求值，得 $f(\alpha)=(\alpha-\alpha)q(\alpha)+c=c$。
+\end{proof}
+
+若 $f(\alpha)=0$，则称 $\alpha$ 是 $f(x)$ 在 $K$ 中的一个\textbf{根}（或\textbf{零点}）。由余数定理与整除的余式判别立得：$\alpha\in K$ 是 $f(x)$ 的根，当且仅当在 $K[x]$ 中 $(x-\alpha)\mid f(x)$。进一步地，因为一次多项式 $x-\alpha$ 在 $K[x]$ 中不可约，可以利用因式重数定义根的重数：若 $x-\alpha$ 是 $f(x)$ 在 $K[x]$ 中的 $k$ 重因式，则称 $\alpha$ 为 $f(x)$ 的\textbf{$k$ 重根}；$k=1$ 时称为\textbf{单根}，$k>1$ 时称为\textbf{重根}。
+
+结合重因式的高阶微商性质与余数定理，可以得到用各阶导数值判定 $k$ 重根的充要条件。
+
+\begin{proposition}[重根的微商判据（习题 22）]
+设 $0\ne f(x)\in P[x]$，$\alpha\in P$（或扩域 $K$ 中的数），$k\ge1$。则 $\alpha$ 是 $f(x)$ 的 $k$ 重根的充要条件是
+\[
+  f(\alpha)=f'(\alpha)=\cdots=f^{(k-1)}(\alpha)=0,\qquad f^{(k)}(\alpha)\ne0.
+\]
+\end{proposition}
+\begin{proof}
+\textbf{必要性。}若 $\alpha$ 是 $f(x)$ 的 $k$ 重根，则 $x-\alpha$ 是 $f(x)$ 的 $k$ 重因式。由命题 1.5 的性质 1，$x-\alpha$ 整除 $f,f',\ldots,f^{(k-1)}$，但不整除 $f^{(k)}$。再由余数定理即得 $f(\alpha)=f'(\alpha)=\cdots=f^{(k-1)}(\alpha)=0$ 且 $f^{(k)}(\alpha)\ne0$。
+
+\textbf{充分性。}设条件成立。首先由 $f(\alpha)=0$ 知 $(x-\alpha)\mid f(x)$，且 $f\ne0$，故 $\alpha$ 是 $f(x)$ 的某个正整数 $m$ 重根（$m\ge1$）。按已证的必要性，必有
+\[
+  f(\alpha)=f'(\alpha)=\cdots=f^{(m-1)}(\alpha)=0,\qquad f^{(m)}(\alpha)\ne0.
+\]
+将上式与已知条件比较，第一个在 $\alpha$ 处取值非零的微商阶数唯一确定，故必有 $m=k$，即 $\alpha$ 是 $f(x)$ 的 $k$ 重根。
+\end{proof}
+
+需要特别注意，上述判据中条件 $f(\alpha)=0$ 不可或缺。针对习题 23 所问的断语“若 $\alpha$ 是 $f'(x)$ 的 $m$ 重根，则 $\alpha$ 是 $f(x)$ 的 $m+1$ 重根”，该断语是错误的：求微商时会丢失常数项的信息，仅凭 $f'(\alpha)=0$ 并不能保证 $f(\alpha)=0$。例如，取 $f(x)=x^2+1$，则 $f'(x)=2x$，此时 $\alpha=0$ 是 $f'(x)$ 的 $1$ 重根，但 $f(0)=1\ne0$，$0$ 甚至不是 $f(x)$ 的根。
+
+下面通过两道典型例题，演示重根判据与消去重因式方法的具体应用。
+
+\begin{example}[习题 19]
+设 $(x-1)^2\mid Ax^4+Bx^2+1$，求系数 $A,B$，并去掉该多项式中的重复因式。
+\end{example}
+\begin{proof}[解]
+记 $f(x)=Ax^4+Bx^2+1$，则 $f'(x)=4Ax^3+2Bx$。条件 $(x-1)^2\mid f(x)$ 等价于 $x=1$ 是 $f(x)$ 的至少二重根，由命题 2.2 必有 $f(1)=0$ 且 $f'(1)=0$，即
+\[
+  A+B+1=0,\qquad 4A+2B=0.
+\]
+由第二式得 $B=-2A$，代入第一式得 $-A+1=0$，故 $A=1$，$B=-2$。
+
+此时
+\[
+  f(x)=x^4-2x^2+1=(x^2-1)^2,\qquad f'(x)=4x^3-4x=4x(x^2-1).
+\]
+直接验证 $(x-1)^2\mid (x^2-1)^2$ 成立。进一步地，因为 $x$ 与 $x^2-1$ 互素，故
+\[
+  \bigl(f(x),f'(x)\bigr)=x^2-1.
+\]
+由命题 1.5 的性质 3，去掉重复因式后所得的多项式为
+\[
+  \frac{f(x)}{\bigl(f(x),f'(x)\bigr)}=x^2-1=(x-1)(x+1).
+\]
+又由 $f''(x)=12x^2-4$ 得 $f''(\pm1)=8\ne0$，可知 $1$ 与 $-1$ 均为 $f(x)$ 的二重根。
+\end{proof}
+
+\begin{example}[习题 20]
+证明对任意非负整数 $n$，多项式
+\[
+  F_n(x)=1+x+\frac{x^2}{2!}+\cdots+\frac{x^n}{n!}
+\]
+没有重根。
+\end{example}
+\begin{proof}
+当 $n=0$ 时，$F_0(x)=1$ 为非零常数，没有根，结论显然成立。
+
+设 $n\ge1$。逐项求微商得
+\[
+  F_n'(x)=1+x+\frac{x^2}{2!}+\cdots+\frac{x^{n-1}}{(n-1)!}=F_{n-1}(x),
+\]
+因此两式之差为
+\[
+  F_n(x)-F_n'(x)=\frac{x^n}{n!}.
+\]
+反设 $\alpha$（在复数域 $\mathbb{C}$ 中）是 $F_n(x)$ 的一个重根，则由命题 2.2 有 $F_n(\alpha)=0$ 且 $F_n'(\alpha)=0$。代入上式得 $\alpha^n/n!=0$，从而 $\alpha=0$。但直接代入原式有 $F_n(0)=1\ne0$，产生矛盾。故 $F_n(x)$ 没有重根。
+\end{proof}
+
+\section{根的个数、恒等判据与拉格朗日插值}
+
+将根与一次因式的对应关系放回因式分解唯一性定理中，就能立刻控制一个多项式所能拥有的根的总数。
+
+\begin{theorem}[根的个数上界]
+数域 $P$ 上任意 $n$（$n\ge0$）次多项式 $f(x)$ 在数域 $P$（以及任意包含 $P$ 的数域 $K$）中的根不多于 $n$ 个，其中重根按重数计算。
+\end{theorem}
+\begin{proof}
+当 $n=0$ 时，$f(x)$ 为非零常数，在任何数域中均无根，结论成立。
+
+设 $n\ge1$。任取 $f(x)$ 在扩域 $K\supseteq P$ 中的任意有限个互异根 $\alpha_1,\alpha_2,\ldots,\alpha_s$，设其重数分别为 $k_1,k_2,\ldots,k_s$。由重根的定义，一次不可约多项式 $x-\alpha_i$ 在 $K[x]$ 中恰为 $f(x)$ 的 $k_i$ 重因式。因为 $\alpha_1,\ldots,\alpha_s$ 两两不同，故 $x-\alpha_1,\ldots,x-\alpha_s$ 是 $K[x]$ 中互不相同的首一不可约多项式，由 $K[x]$ 中的因式分解唯一性定理可知
+\[
+  (x-\alpha_1)^{k_1}(x-\alpha_2)^{k_2}\cdots(x-\alpha_s)^{k_s}\mid f(x).
+\]
+比较左右两端的次数，即得
+\[
+  k_1+k_2+\cdots+k_s\le\partial(f)=n.
+\]
+由于每个 $k_i\ge1$，由此先知互异根的个数满足 $s\le n$（从而 $f(x)$ 在 $K$ 中至多只有有限个根），进而全部根按重数计的总数也不超过 $n$。特别地，若 $n$ 次多项式已有 $n$ 个互不相同的根，则必有每个 $k_i=1$，即这 $n$ 个根都是单根。
+\end{proof}
+
+由根的个数上界可以马上回答一个基本问题：两个不同的形式多项式，能否在足够多的点上（乃至在整个数域上）取到完全相同的函数值？
+
+\begin{theorem}[多项式恒等判据]
+设 $f(x),g(x)\in P[x]$ 均为零多项式或次数不超过 $n$。若存在 $P$ 中 $n+1$ 个互不相同的数 $\alpha_1,\alpha_2,\ldots,\alpha_{n+1}$，使得
+\[
+  f(\alpha_i)=g(\alpha_i),\qquad i=1,2,\ldots,n+1,
+\]
+则作为形式多项式必有 $f(x)=g(x)$。
+\end{theorem}
+\begin{proof}
+考虑差式 $h(x)=f(x)-g(x)$。由已知条件，$h(\alpha_i)=f(\alpha_i)-g(\alpha_i)=0$（$i=1,\ldots,n+1$），即 $\alpha_1,\ldots,\alpha_{n+1}$ 是 $h(x)$ 的 $n+1$ 个互不相同的根。若 $h(x)\ne0$，则 $f,g$ 至少有一个非零，无论恰有一个非零还是两者皆非零均有 $\partial(h)\le n$，这与定理 3.1 中“次数不超过 $n$ 的非零多项式至多有 $n$ 个根”矛盾。因此必有 $h(x)=0$，即 $f(x)=g(x)$。
+\end{proof}
+
+如果两个多项式在数域 $P$ 上定义相同的多项式函数（即对一切 $\alpha\in P$ 均有 $f(\alpha)=g(\alpha)$），则称它们\textbf{恒等}。因为任意数域 $P$ 都包含有理数域 $\mathbb{Q}$，含有无穷多个数，所以对任意给定的两个多项式 $f,g\in P[x]$，总存在非负整数 $n$ 使得两式均为零多项式或次数不超过 $n$（若不全为零，取其中非零者的次数最大值即可；若全为零则可取 $n=0$），进而在 $P$ 中取到 $n+1$ 个互异点。由定理 3.2 可知：在数域上，多项式的\textbf{恒等}（函数相等）与\textbf{相等}（形式系数对应相等）完全一致。不过，在今后将未定元替换为矩阵或推广到有限域时，形式表达式的观点依然更为通用。
+
+恒等判据说明，零多项式或次数小于 $s$ 的多项式被它在 $s$ 个互异点上的取值唯一确定。反过来，给定这 $s$ 个点上的任意目标值，是否总能显式构造出这样的多项式？拉格朗日插值公式给出肯定回答。
+
+\begin{theorem}[拉格朗日插值公式（补充题 13）]
+设 $\alpha_1,\alpha_2,\ldots,\alpha_s\in P$ 是 $s$（$s\ge1$）个互不相同的数，$b_1,b_2,\ldots,b_s\in P$ 为任意给定的 $s$ 个数。则满足条件
+\[
+  L(\alpha_i)=b_i,\qquad i=1,2,\ldots,s
+\]
+且为零多项式或次数小于 $s$ 的多项式 $L(x)\in P[x]$ 唯一存在，并且由下式给出：
+\[
+  L(x)=\sum_{i=1}^s b_i\prod_{\substack{1\le j\le s\\ j\ne i}}\frac{x-\alpha_j}{\alpha_i-\alpha_j}.
+\]
+\end{theorem}
+\begin{proof}
+对每个 $i=1,\ldots,s$，构造插值基多项式
+\[
+  \ell_i(x)=\prod_{\substack{1\le j\le s\\ j\ne i}}\frac{x-\alpha_j}{\alpha_i-\alpha_j}.
+\]
+（当 $s=1$ 时空积约定为 $1$。）因为 $\alpha_1,\ldots,\alpha_s$ 两两不同，所有分母 $\alpha_i-\alpha_j$ 均非零，故 $\ell_i(x)\in P[x]$ 且 $\partial(\ell_i)=s-1$。直接代入求值可得：当 $k=i$ 时，乘积中每一项的分子与分母相等，故 $\ell_i(\alpha_i)=1$；当 $k\ne i$ 时，乘积中含因子 $x-\alpha_k$，故 $\ell_i(\alpha_k)=0$。
+
+由此令 $L(x)=\sum_{i=1}^s b_i\ell_i(x)$，则 $L(x)$ 为零多项式或次数不超过 $s-1$，且对任意 $k=1,\ldots,s$ 均有
+\[
+  L(\alpha_k)=\sum_{i=1}^s b_i\ell_i(\alpha_k)=b_k\cdot 1=b_k.
+\]
+这就证明了存在性。若另有零多项式或次数小于 $s$ 的多项式 $L_1(x)$ 满足 $L_1(\alpha_k)=b_k$（$k=1,\ldots,s$），则 $L(x)$ 与 $L_1(x)$ 均为零多项式或次数不超过 $s-1$，且在 $s$ 个互异点上取值相同，由定理 3.2 立得 $L_1(x)=L(x)$，唯一性得证。
+\end{proof}
+
+若记 $F(x)=\prod_{j=1}^s(x-\alpha_j)$，对其求微商并代入 $x=\alpha_i$ 可得 $F'(\alpha_i)=\prod_{j\ne i}(\alpha_i-\alpha_j)$，于是插值基多项式与拉格朗日插值公式也可以紧凑地改写为
+\[
+  \ell_i(x)=\frac{F(x)}{(x-\alpha_i)F'(\alpha_i)},
+  \qquad
+  L(x)=\sum_{i=1}^s\frac{b_iF(x)}{(x-\alpha_i)F'(\alpha_i)}.
+\]
+\end{document}

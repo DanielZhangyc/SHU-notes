@@ -1,0 +1,340 @@
+% !TeX program = lualatex
+% halo:begin
+% {
+%   "version": 1,
+%   "publish": false,
+%   "course": "higher-algebra-i",
+%   "section": "5.4",
+%   "title": "高等代数（一）5.4：复、实与有理系数多项式的分解",
+%   "categories": ["study-notes"],
+%   "tags": ["mathematics"],
+%   "excerpt": "代数基本定理与复、实系数多项式的标准分解式，本原多项式与高斯引理，有理系数分解向整系数分解的归约，以及有理根定理与艾森斯坦不可约判别法。"
+% }
+% halo:end
+% 编译：lualatex 05-04-factorization-over-number-fields.tex（运行两次）
+% 北京大学数学系前代数小组编《高等代数》第六版，第一章「多项式」，§8 至 §9 及习题 26，书页 18–22、30，PDF 第 23–27、35 页。
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[UTF8, fontset=fandol, a4paper, 12pt]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{example}[definition]{例题}
+\renewcommand{\proofname}{证明}
+\setlist[enumerate]{leftmargin=2em, itemsep=0.2em, topsep=0.3em}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 高等代数（一）5.4}
+\fancyhead[R]{\small 复、实与有理系数多项式的分解}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+
+\title{复、实与有理系数多项式的分解}
+\author{Yuchen Zhang}
+\date{整理日期：2026年12月17日}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}\vspace{0.6em}
+    \@author\par\vspace{0.2em}
+    {\small\@date\par}
+  \end{center}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\section{复数域与实数域上的因式分解}
+
+一般数域上的因式分解唯一性定理虽然保证了标准分解式的存在与唯一，却并未指明不可约多项式具体具有怎样的次数。当系数域具体化为最常用的复数域 $\mathbb{C}$、实数域 $\mathbb{R}$ 与有理数域 $\mathbb{Q}$ 时，不可约多项式的结构呈现出截然不同的面貌。
+
+在复数域上，整个分解理论的基石是高斯（Gauss）首先证明的代数基本定理。由于该定理的证明需要借助数学分析或复变函数论的工具，此处直接作为已知结论引用。
+
+\begin{theorem}[代数基本定理]
+每一个次数不小于 $1$ 的复系数多项式在复数域 $\mathbb{C}$ 中至少有一个根。
+\end{theorem}
+
+由余数定理的推论，代数基本定理等价于说：每个次数不小于 $1$ 的复系数多项式在 $\mathbb{C}[x]$ 中至少有一个一次因式。因此，复数域上任何次数大于 $1$ 的多项式都可约，不可约多项式恰好只有一次多项式。结合一般数域上的因式分解唯一性定理，立即得到复系数多项式的分解定理。
+
+\begin{theorem}[复系数多项式因式分解定理]
+每一个次数不小于 $1$ 的复系数多项式在复数域 $\mathbb{C}$ 上都可以唯一地分解成一次因式的乘积。具体地，首项系数为 $a_n$ 的 $n$（$n\ge1$）次复系数多项式具有唯一的标准分解式
+\[
+  f(x)=a_n(x-\alpha_1)^{l_1}(x-\alpha_2)^{l_2}\cdots(x-\alpha_s)^{l_s},
+\]
+其中 $\alpha_1,\ldots,\alpha_s\in\mathbb{C}$ 互不相同，$l_1,\ldots,l_s$ 为正整数且 $l_1+l_2+\cdots+l_s=n$。
+\end{theorem}
+
+上述标准分解式直接表明：每一个 $n$ 次复系数多项式在复数域中恰好有 $n$ 个根（重根按重数计算）。
+
+转向实数域 $\mathbb{R}$ 时，实系数多项式既可以看作 $\mathbb{R}[x]$ 中的元素，也可以放入 $\mathbb{C}[x]$ 中求复根。实系数的特殊之处在于，它的非实复根总是成共轭对且以相同重数出现。
+
+\begin{proposition}[实系数多项式的共轭复根]
+设 $f(x)\in\mathbb{R}[x]$。若复数 $\alpha$ 是 $f(x)$ 的 $k$ 重根，则其共轭复数 $\overline{\alpha}$ 也是 $f(x)$ 的 $k$ 重根。
+\end{proposition}
+\begin{proof}
+记 $f(x)=a_nx^n+a_{n-1}x^{n-1}+\cdots+a_0$，其中 $a_i\in\mathbb{R}$。对任意复多项式 $h(x)=\sum_i c_ix^i\in\mathbb{C}[x]$，用 $\overline{h}(x)=\sum_i\overline{c_i}x^i$ 表示将各项系数取共轭所得的多项式。由复数共轭保持加法与乘法，对任意 $h_1,h_2\in\mathbb{C}[x]$ 及 $\beta\in\mathbb{C}$ 均有 $\overline{h_1h_2}=\overline{h_1}\,\overline{h_2}$ 与 $\overline{h}(\overline{\beta})=\overline{h(\beta)}$。
+
+因为 $f\in\mathbb{R}[x]$，有 $\overline{f}=f$。由 $\alpha$ 是 $f(x)$ 的 $k$ 重根，在 $\mathbb{C}[x]$ 中可写为
+\[
+  f(x)=(x-\alpha)^kg(x),\qquad g(\alpha)\ne0.
+\]
+对等式两边各多项式的系数取共轭，得
+\[
+  f(x)=\overline{f}(x)=(x-\overline{\alpha})^k\overline{g}(x),
+\]
+且 $\overline{g}(\overline{\alpha})=\overline{g(\alpha)}\ne0$，这说明 $(x-\overline{\alpha})$ 不能整除 $\overline{g}(x)$。因此 $\overline{\alpha}$ 也恰是 $f(x)$ 的 $k$ 重根。
+\end{proof}
+
+将每对共轭的非实复根所对应的一次因式相乘，便得到实系数的不可约二次因式，从而完全刻画了实数域上的标准分解式。
+
+\begin{theorem}[实系数多项式因式分解定理]
+实数域 $\mathbb{R}$ 上的不可约多项式恰好只有一次多项式与判别式小于零的二次多项式。每一个次数不小于 $1$ 的实系数多项式在 $\mathbb{R}$ 上都可以唯一地分解为一次因式与不可约二次因式的乘积，其标准分解式为
+\[
+  f(x)=a_n(x-c_1)^{l_1}\cdots(x-c_s)^{l_s}(x^2+p_1x+q_1)^{k_1}\cdots(x^2+p_rx+q_r)^{k_r},
+\]
+其中 $a_n,c_i,p_j,q_j\in\mathbb{R}$，$l_i,k_j$ 为正整数，各一次因式与二次因式互不相同，且满足 $p_j^2-4q_j<0$（$j=1,\ldots,r$）。
+\end{theorem}
+\begin{proof}
+先确定 $\mathbb{R}[x]$ 中二次多项式 $x^2+px+q$ 的不可约性。当判别式 $p^2-4q\ge0$ 时，它在 $\mathbb{R}$ 中有实根，从而可分解为两个实系数一次因式的乘积；当 $p^2-4q<0$ 时，它没有实根，故无一次因式，在 $\mathbb{R}$ 上不可约。
+
+下面对实系数多项式 $f(x)$ 的次数 $n$ 作第二数学归纳法，证明它可分解为一次因式与实不可约二次因式的乘积（从而也说明任何次数大于 $2$ 的实多项式均是可约的）。当 $n=1$ 时结论显然成立；设对次数小于 $n$（$n\ge2$）的实系数多项式结论已证。
+
+由代数基本定理，$f(x)$ 至少有一个复根 $\alpha\in\mathbb{C}$。
+\begin{itemize}
+  \item 若 $\alpha\in\mathbb{R}$，则 $(x-\alpha)\mid f(x)$，可写 $f(x)=(x-\alpha)f_1(x)$，其中 $f_1(x)\in\mathbb{R}[x]$ 为 $n-1$ 次多项式。
+  \item 若 $\alpha\notin\mathbb{R}$，写 $\alpha=u+v\mathrm{i}$（$u,v\in\mathbb{R}$ 且 $v\ne0$）。由命题 1.3，$\overline{\alpha}=u-v\mathrm{i}$ 也是 $f(x)$ 的根且 $\overline{\alpha}\ne\alpha$，因此 $(x-\alpha)(x-\overline{\alpha})$ 在 $\mathbb{C}[x]$ 中整除 $f(x)$。展开乘积得
+  \[
+    (x-\alpha)(x-\overline{\alpha})=x^2-(\alpha+\overline{\alpha})x+\alpha\overline{\alpha}=x^2-2ux+(u^2+v^2).
+  \]
+  这是一个实系数二次多项式，其判别式为 $(-2u)^2-4(u^2+v^2)=-4v^2<0$，故在 $\mathbb{R}$ 上不可约。由整除性在扩域下的不变性，该二次式在 $\mathbb{R}[x]$ 中整除 $f(x)$，于是 $f(x)=\bigl(x^2-2ux+(u^2+v^2)\bigr)f_2(x)$，其中 $f_2(x)\in\mathbb{R}[x]$ 为 $n-2$ 次多项式（若 $n=2$ 则 $f_2$ 为非零实常数）。
+\end{itemize}
+对次数更低的实多项式 $f_1(x)$ 或 $f_2(x)$（当其次数不小于 $1$ 时）应用归纳假设，即证得分解式的存在性。唯一性则直接由一般数域上的因式分解唯一性定理给出。
+\end{proof}
+
+下面利用上述两定理分解典型的二项式 $x^n-1$。
+
+\begin{example}[习题 26]
+设 $n$ 为正整数，分别在复数域 $\mathbb{C}$ 与实数域 $\mathbb{R}$ 上分解多项式 $x^n-1$。
+\end{example}
+\begin{proof}[解]
+在复数域中，方程 $x^n=1$ 的根为 $n$ 个互不相同的 $n$ 次单位根
+\[
+  \zeta_j=e^{\mathrm{i}\theta_j}=\cos\theta_j+\mathrm{i}\sin\theta_j,
+  \qquad \theta_j=\frac{2\pi j}{n},\qquad j=0,1,\ldots,n-1.
+\]
+由于首项系数为 $1$ 且恰有 $n$ 个互异根，$x^n-1$ 在 $\mathbb{C}[x]$ 中的分解为
+\[
+  x^n-1=\prod_{j=0}^{n-1}\left(x-e^{\mathrm{i}\theta_j}\right).
+\]
+
+再求在 $\mathbb{R}[x]$ 中的分解。先找出实根：当 $j=0$ 时 $\zeta_0=1$；当 $n$ 为偶数且 $j=n/2$ 时 $\theta_{n/2}=\pi$，对应实根 $\zeta_{n/2}=-1$；其余下标 $j$ 均满足 $0<\theta_j<2\pi$ 且 $\theta_j\ne\pi$，对应非实复根。
+
+对满足 $1\le j<n/2$ 的每个整数 $j$，注意到 $\theta_{n-j}=2\pi-\theta_j$，因此 $\zeta_{n-j}=\overline{\zeta_j}$ 且 $n-j\ne j$。将这对共轭根对应的一次因式相乘，得
+\[
+  (x-\zeta_j)(x-\overline{\zeta_j})
+  =x^2-(\zeta_j+\overline{\zeta_j})x+\zeta_j\overline{\zeta_j}
+  =x^2-2x\cos\theta_j+1.
+\]
+由于 $0<\theta_j<\pi$，有 $\sin\theta_j>0$，故该二次式的判别式 $4\cos^2\theta_j-4=-4\sin^2\theta_j<0$，在 $\mathbb{R}$ 上不可约。
+
+将所有实根与共轭对合并（空积约定为 $1$），得 $x^n-1$ 在 $\mathbb{R}[x]$ 中的标准分解式：
+\begin{itemize}
+  \item 当 $n=2m+1$ 为奇数时，
+  \[
+    x^n-1=(x-1)\prod_{j=1}^{m}\left(x^2-2x\cos\frac{2\pi j}{n}+1\right);
+  \]
+  \item 当 $n=2m$ 为偶数时，
+  \[
+    x^n-1=(x-1)(x+1)\prod_{j=1}^{m-1}\left(x^2-2x\cos\frac{2\pi j}{n}+1\right).
+  \]
+\end{itemize}
+两种情形也可以统一写作
+\[
+  x^n-1=(x-1)(x+1)^{\varepsilon}\prod_{1\le j<n/2}\left(x^2-2x\cos\frac{2\pi j}{n}+1\right),
+\]
+其中 $n$ 为偶数时 $\varepsilon=1$，$n$ 为奇数时 $\varepsilon=0$。
+\end{proof}
+
+\section{本原多项式与高斯引理}
+
+与复数域（仅一次不可约）和实数域（仅一次、二次不可约）相比，有理数域 $\mathbb{Q}$ 上的因式分解要复杂得多。本节和下一节围绕两个核心结论展开：其一，把有理系数多项式的因式分解归结为整系数多项式的因式分解，并由此解决有理根的求法；其二，证明在 $\mathbb{Q}[x]$ 中存在任意正次数的不可约多项式。
+
+对任一非零有理系数多项式 $f(x)\in\mathbb{Q}[x]$，总可以先乘以各系数分母的公倍数 $c\in\mathbb{Z}\setminus\{0\}$ 将其化为整系数多项式 $cf(x)\in\mathbb{Z}[x]$，再提出全部系数的最大公因数 $d$，写成 $f(x)=(d/c)\,g(x)$，其中 $g(x)\in\mathbb{Z}[x]$ 的各项系数不再有异于 $\pm1$ 的公因子。例如，
+\[
+  \frac{2}{3}x^4-2x^2-\frac{2}{5}x=\frac{2}{15}(5x^4-15x^2-3x).
+\]
+这自然引出本原多项式的概念。
+
+\begin{definition}[本原多项式]
+若非零整系数多项式 $g(x)=b_nx^n+b_{n-1}x^{n-1}+\cdots+b_0\in\mathbb{Z}[x]$ 的全部系数 $b_n,b_{n-1},\ldots,b_0$ 没有异于 $\pm1$ 的公因子（即全部系数的最大公因数为 $1$），则称 $g(x)$ 为\textbf{本原多项式}。
+\end{definition}
+
+由上面的过程可知，任意非零 $f(x)\in\mathbb{Q}[x]$ 都可以表示为 $f(x)=r\,g(x)$，其中 $r\in\mathbb{Q}\setminus\{0\}$，$g(x)\in\mathbb{Z}[x]$ 是本原多项式。下面说明这种分解在相差正负号的意义下是唯一的。
+
+\begin{proposition}[本原表示的唯一性]
+设 $g(x)\in\mathbb{Z}[x]$ 为本原多项式，$r\in\mathbb{Q}$。
+\begin{enumerate}
+  \item 若 $r\,g(x)\in\mathbb{Z}[x]$，则必有 $r\in\mathbb{Z}$；
+  \item 若 $f(x)=r\,g(x)=r_1g_1(x)\ne0$，其中 $r,r_1\in\mathbb{Q}$ 且 $g,g_1$ 均为本原多项式，则 $r=\pm r_1$ 且 $g(x)=\pm g_1(x)$。
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+\textbf{性质 1。}若 $r=0$ 结论显然。设 $r\ne0$，写成既约分数 $r=a/b$，其中 $a,b\in\mathbb{Z}$，$b>0$ 且 $(a,b)=1$。因为 $rg(x)\in\mathbb{Z}[x]$，所以 $b$ 整除 $a\,g(x)$ 的每一个系数。又 $(a,b)=1$，故 $b$ 整除 $g(x)$ 的每一个系数。由于 $g(x)$ 本原，必有 $b=1$，即 $r=a\in\mathbb{Z}$。
+
+\textbf{性质 2。}由 $rg=r_1g_1$ 得 $(r/r_1)g(x)=g_1(x)\in\mathbb{Z}[x]$，由性质 1 知 $m=r/r_1$ 为整数。同理，由 $(r_1/r)g_1(x)=g(x)$ 知 $1/m=r_1/r$ 也是整数，故 $m=\pm1$，即 $r=\pm r_1$ 且 $g(x)=\pm g_1(x)$。
+\end{proof}
+
+因为 $f(x)$ 与其本原部分 $g(x)$ 只相差非零有理常数倍，所以 $f(x)$ 在 $\mathbb{Q}[x]$ 中的分解等价于 $g(x)$ 在 $\mathbb{Q}[x]$ 中的分解。要将 $\mathbb{Q}[x]$ 中的分解进一步化归到 $\mathbb{Z}[x]$ 中，关键在于下面的高斯引理。
+
+\begin{theorem}[高斯引理]
+两个本原多项式的乘积仍然是本原多项式。
+\end{theorem}
+\begin{proof}
+设 $f(x)=\sum_{u=0}^n a_ux^u$ 与 $g(x)=\sum_{v=0}^m b_vx^v$ 为两个本原多项式，令它们的乘积为
+\[
+  h(x)=f(x)g(x)=\sum_{k=0}^{n+m}d_kx^k,\qquad d_k=\sum_{u+v=k}a_ub_v.
+\]
+用反证法。假设 $h(x)$ 不是本原多项式，则其全部系数有一个异于 $\pm1$ 的公因子，从而存在素数 $p$ 整除 $h(x)$ 的每一个系数 $d_k$。
+
+因为 $f(x)$ 本原，$p$ 不能整除 $f(x)$ 的全部系数，故存在最小的非负整数 $i$ 使得 $p\nmid a_i$（即当 $u<i$ 时均有 $p\mid a_u$）。同理，因为 $g(x)$ 本原，存在最小的非负整数 $j$ 使得 $p\nmid b_j$（即当 $v<j$ 时均有 $p\mid b_v$）。
+
+考察乘积 $h(x)$ 中 $x^{i+j}$ 的系数：
+\[
+  d_{i+j}=a_ib_j+\sum_{\substack{u+v=i+j\\ u<i}}a_ub_v+\sum_{\substack{u+v=i+j\\ v<j}}a_ub_v.
+\]
+在右侧两个和式中，每一项或者满足 $u<i$（从而 $p\mid a_u$），或者满足 $v<j$（从而 $p\mid b_v$），因此这两个和式均被 $p$ 整除。另一方面，按假设 $p\mid d_{i+j}$，由此推出 $p\mid a_ib_j$。但 $p$ 是素数，故必有 $p\mid a_i$ 或 $p\mid b_j$，与 $i,j$ 的选取矛盾。因此 $h(x)$ 必为本原多项式。
+\end{proof}
+
+借助高斯引理，非零整系数多项式能否在 $\mathbb{Q}[x]$ 中分解为两个正次数多项式之积，与它能否在 $\mathbb{Z}[x]$ 中分解为两个正次数多项式之积完全等价（此处仅考察次数严格降低的分解，不计整数环中提出非 $\pm1$ 常因子的情形，例如 $2x=2\cdot x$ 在 $\mathbb{Q}[x]$ 中仍不可约）。
+
+\begin{theorem}[有理系数分解向整系数分解的归约]
+如果一个非零整系数多项式 $f(x)\in\mathbb{Z}[x]$ 能够分解成两个正次数（即次数都低于 $\partial(f)$）的有理系数多项式 $g(x),h(x)$ 的乘积，那么它一定能分解成两个整系数多项式的乘积，且这两个整系数因式的次数分别等于 $\partial(g)$ 与 $\partial(h)$。
+\end{theorem}
+\begin{proof}
+设 $f(x)=g(x)h(x)$，其中 $g,h\in\mathbb{Q}[x]$ 且 $\partial(g)<\partial(f)$，$\partial(h)<\partial(f)$。将三个非零多项式分别表为有理数与本原多项式之积：
+\[
+  f(x)=af_1(x),\qquad g(x)=rg_1(x),\qquad h(x)=sh_1(x),
+\]
+其中 $f_1,g_1,h_1\in\mathbb{Z}[x]$ 均为本原多项式，$a\in\mathbb{Z}\setminus\{0\}$，$r,s\in\mathbb{Q}\setminus\{0\}$。代入分解式得
+\[
+  af_1(x)=(rs)\,g_1(x)h_1(x).
+\]
+由高斯引理，$g_1(x)h_1(x)$ 是本原多项式；再由命题 2.2 的性质 2，必有 $rs=\pm a\in\mathbb{Z}$。于是
+\[
+  f(x)=\bigl((rs)g_1(x)\bigr)h_1(x),
+\]
+其中 $(rs)g_1(x)$ 与 $h_1(x)$ 都是整系数多项式，且次数分别等于 $\partial(g)$ 与 $\partial(h)$，均低于 $\partial(f)$。
+\end{proof}
+
+按照完全相同的论证，可以得到一条在求有理根时直接用到的推论。
+
+\begin{proposition}[本原整除的整系数商]
+设 $f(x),g(x)\in\mathbb{Z}[x]$ 且 $g(x)$ 是本原多项式。若存在 $h(x)\in\mathbb{Q}[x]$ 使得 $f(x)=g(x)h(x)$，则必有 $h(x)\in\mathbb{Z}[x]$。
+\end{proposition}
+\begin{proof}
+若 $f(x)=0$，则 $h(x)=0\in\mathbb{Z}[x]$。若 $f(x)\ne0$，则 $h(x)\ne0$，将其表为 $h(x)=sh_1(x)$，其中 $s\in\mathbb{Q}$，$h_1(x)\in\mathbb{Z}[x]$ 为本原多项式。于是 $f(x)=s\,g(x)h_1(x)$。由高斯引理，$g(x)h_1(x)$ 是本原多项式；又 $f(x)\in\mathbb{Z}[x]$，根据命题 2.2 的性质 1 必有 $s\in\mathbb{Z}$，从而 $h(x)=sh_1(x)\in\mathbb{Z}[x]$。
+\end{proof}
+
+\section{有理根与不可约性判别}
+
+利用命题 2.5，可以将求非零整系数（从而任意非零有理系数）多项式全部有理根的问题转化为有限次验证：若常数项 $a_0=0$，则 $0$ 是 $f(x)$ 的根，先提出 $x$ 的最高次幂将 $f(x)$ 写成 $x^k\tilde{f}(x)$（$k\ge1$）使 $\tilde{f}(0)\ne0$，再对常数项非零的 $\tilde{f}(x)$ 寻找其余有理根。
+
+\begin{theorem}[有理根定理]
+设 $f(x)=a_nx^n+a_{n-1}x^{n-1}+\cdots+a_1x+a_0\in\mathbb{Z}[x]$，其中 $n\ge1$ 且 $a_n\ne0$。若既约分数 $r/s$（$r,s\in\mathbb{Z}$，$s>0$，$(r,s)=1$）是 $f(x)$ 的一个有理根，则必有
+\[
+  s\mid a_n,\qquad r\mid a_0.
+\]
+特别地，当 $a_0\ne0$ 时，$s$ 与 $r$ 各自只有有限个整数候选，全部有理根可经有限次代入求得；若还满足 $a_n=1$（首一整系数多项式），则其全部有理根都是整数，且均为 $a_0$ 的因子。若 $a_0=0$，则 $0$ 是根，需先提出 $x$ 的最高次幂化归为常数项非零的情形，再列举其余有理根的有限候选集。
+\end{theorem}
+\begin{proof}
+因为 $r/s$ 是 $f(x)$ 的根，由余数定理的推论可知在 $\mathbb{Q}[x]$ 中有 $(x-r/s)\mid f(x)$，等价地 $(sx-r)\mid f(x)$。由于 $(r,s)=1$，整系数一次多项式 $sx-r$ 是本原多项式。由命题 2.5，商式必为整系数多项式，即存在整数 $b_{n-1},b_{n-2},\ldots,b_0$，使得
+\[
+  a_nx^n+a_{n-1}x^{n-1}+\cdots+a_0=(sx-r)(b_{n-1}x^{n-1}+b_{n-2}x^{n-2}+\cdots+b_0).
+\]
+比较等式两端的首项系数与常数项，得
+\[
+  a_n=sb_{n-1},\qquad a_0=-rb_0,
+\]
+从而 $s\mid a_n$ 且 $r\mid a_0$。当 $a_n=1$ 时，由 $s>0$ 且 $s\mid 1$ 必有 $s=1$，故 $r/s=r$ 为整除 $a_0$ 的整数。
+\end{proof}
+
+\begin{example}[求高次方程的全部有理根]
+求方程 $2x^4-x^3+2x-3=0$ 的全部有理根。
+\end{example}
+\begin{proof}[解]
+记 $f(x)=2x^4-x^3+2x-3$。由定理 3.1，若既约分数 $r/s$（$s>0$）是其有理根，则 $s\mid 2$（即 $s\in\{1,2\}$）且 $r\mid -3$（即 $r\in\{\pm1,\pm3\}$）。因此全部可能的有理根候选为
+\[
+  \pm1,\quad \pm3,\quad \pm\frac{1}{2},\quad \pm\frac{3}{2}.
+\]
+
+先代入 $x=1$，得 $f(1)=2-1+2-3=0$，故 $1$ 是方程的一个有理根。用 $x-1$ 除 $f(x)$，分解得
+\[
+  f(x)=(x-1)(2x^3+x^2+x+3).
+\]
+记 $g(x)=2x^3+x^2+x+3$。注意到当 $x>0$ 时，$g(x)$ 的各项均为正数，因而 $g(x)>0$，这立即排除了所有正的候选根 $1,3,1/2,3/2$。只需检验余下的四个负候选值：
+\begin{align*}
+  g(-1)&=-2+1-1+3=1\ne0,\\
+  g(-3)&=-54+9-3+3=-45\ne0,\\
+  g\left(-\frac{1}{2}\right)&=-\frac{1}{4}+\frac{1}{4}-\frac{1}{2}+3=\frac{5}{2}\ne0,\\
+  g\left(-\frac{3}{2}\right)&=-\frac{27}{4}+\frac{9}{4}-\frac{3}{2}+3=-3\ne0.
+\end{align*}
+由此可知 $g(x)$ 没有有理根，故原方程的唯一有理根为 $x=1$。
+\end{proof}
+
+对于二次或三次多项式，在数域 $P$ 上可约等价于至少有一个一次因式，亦即在 $P$ 中存在根。因此，有理根定理直接给出了判定二次、三次有理系数多项式不可约性的完整方法。
+
+\begin{example}[三次多项式的有理不可约性]
+证明 $f(x)=x^3-5x+1$ 在有理数域 $\mathbb{Q}$ 上不可约。
+\end{example}
+\begin{proof}
+由于 $\partial(f)=3$，若 $f(x)$ 在 $\mathbb{Q}$ 上可约，则必分解为一个一次因式与一个二次因式的乘积，从而 $f(x)$ 在 $\mathbb{Q}$ 中至少有一个有理根。
+
+又 $f(x)$ 是首一整系数多项式，由定理 3.1，其有理根只可能是常数项 $1$ 的整数因子，即 $\pm1$。直接计算得
+\[
+  f(1)=1-5+1=-3\ne0,\qquad f(-1)=-1+5+1=5\ne0,
+\]
+均不为零。因此 $f(x)$ 无有理根，在有理数域 $\mathbb{Q}$ 上不可约。
+\end{proof}
+
+然而，当次数不小于 $4$ 时，没有有理根已不足以推出不可约性。例如，$(x^2+1)(x^2+2)=x^4+3x^2+2$ 既无有理根也无实根，却在 $\mathbb{Q}[x]$ 中分解为两个二次因式之积。为了直接判定任意高次整系数多项式的不可约性，可以考察各项系数关于某个素数的整除分布，这便是经典的艾森斯坦判别法。
+
+\begin{theorem}[艾森斯坦（Eisenstein）判别法]
+设 $f(x)=a_nx^n+a_{n-1}x^{n-1}+\cdots+a_1x+a_0\in\mathbb{Z}[x]$（$n\ge1$）。若存在素数 $p$，满足以下三个条件：
+\begin{enumerate}
+  \item $p\nmid a_n$；
+  \item $p\mid a_{n-1},a_{n-2},\ldots,a_0$；
+  \item $p^2\nmid a_0$；
+\end{enumerate}
+则 $f(x)$ 在有理数域 $\mathbb{Q}$ 上不可约。
+\end{theorem}
+\begin{proof}
+用反证法。假设 $f(x)$ 在 $\mathbb{Q}$ 上可约，由定理 2.4，$f(x)$ 可以分解为两个次数低于 $n$ 的整系数多项式的乘积：
+\[
+  f(x)=(b_lx^l+b_{l-1}x^{l-1}+\cdots+b_0)(c_mx^m+c_{m-1}x^{m-1}+\cdots+c_0),
+\]
+其中 $b_i,c_j\in\mathbb{Z}$，$1\le l<n$，$1\le m<n$ 且 $l+m=n$。
+
+比较两端的首项系数与常数项，有 $a_n=b_lc_m$ 及 $a_0=b_0c_0$。由条件 2 知 $p\mid a_0=b_0c_0$，由于 $p$ 是素数，故 $p\mid b_0$ 或 $p\mid c_0$；又由条件 3 知 $p^2\nmid a_0$，因此 $p$ 不能同时整除 $b_0$ 与 $c_0$。不妨设 $p\mid b_0$ 且 $p\nmid c_0$。
+
+另一方面，由条件 1 知 $p\nmid a_n=b_lc_m$，所以 $p\nmid b_l$。因此系数序列 $b_0,b_1,\ldots,b_l$ 中必存在最小的下标 $k$（满足 $1\le k\le l<n$）使得 $p\nmid b_k$，而对一切 $0\le i<k$ 均有 $p\mid b_i$。
+
+考察 $f(x)$ 中 $x^k$ 的系数（约定当 $j>m$ 时 $c_j=0$）：
+\[
+  a_k=b_kc_0+b_{k-1}c_1+\cdots+b_1c_{k-1}+b_0c_k.
+\]
+因为 $k<n$，由条件 2 知 $p\mid a_k$；同时右侧除 $b_kc_0$ 外的每一项都含有因子 $b_i$（$i<k$），故均被 $p$ 整除。由此必得 $p\mid b_kc_0$。但 $p$ 是素数且 $p\nmid b_k$、$p\nmid c_0$，产生矛盾。因此 $f(x)$ 在 $\mathbb{Q}$ 上不可约。
+\end{proof}
+
+作为艾森斯坦判别法的直接推论，对任意正整数 $n$，考虑多项式 $f(x)=x^n+2$。取素数 $p=2$，有 $2\nmid 1$（首项系数），其余各项系数均为 $0$ 或 $2$（均可被 $2$ 整除），且常数项满足 $2^2\nmid 2$，故 $x^n+2$ 在 $\mathbb{Q}$ 上不可约。这表明与复数域和实数域不同，有理数域上存在任意正次数的不可约多项式。
+\end{document}

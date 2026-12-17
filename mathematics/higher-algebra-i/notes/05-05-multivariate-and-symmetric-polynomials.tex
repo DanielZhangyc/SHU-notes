@@ -1,0 +1,328 @@
+% !TeX program = lualatex
+% halo:begin
+% {
+%   "version": 1,
+%   "publish": false,
+%   "course": "higher-algebra-i",
+%   "section": "5.5",
+%   "title": "高等代数（一）5.5：多元多项式与对称多项式",
+%   "categories": ["study-notes"],
+%   "tags": ["mathematics"],
+%   "excerpt": "多元多项式环与字典排列法、乘积的首项定理与齐次分解、韦达公式与对称多项式基本定理，以及幂和表示法与二次、三次多项式判别式的推导。"
+% }
+% halo:end
+% 编译：lualatex 05-05-multivariate-and-symmetric-polynomials.tex（运行两次）
+% 北京大学数学系前代数小组编《高等代数》第六版，第一章「多项式」，§10 至 §11 及习题 18，书页 22–29、30，PDF 第 27–35 页。
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[UTF8, fontset=fandol, a4paper, 12pt]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{example}[definition]{例题}
+\renewcommand{\proofname}{证明}
+\setlist[enumerate]{leftmargin=2em, itemsep=0.2em, topsep=0.3em}
+\setlength{\headheight}{16pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 高等代数（一）5.5}
+\fancyhead[R]{\small 多元多项式与对称多项式}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+
+\title{多元多项式与对称多项式}
+\author{Yuchen Zhang}
+\date{整理日期：2026年12月17日}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}\vspace{0.6em}
+    \@author\par\vspace{0.2em}
+    {\small\@date\par}
+  \end{center}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\section{多元多项式与字典排列法}
+
+前面各节讨论了含有一个未定元的一元多项式；在研究多项式的根与系数关系等问题时，常常需要同时处理多个未定元，即多元多项式。以下固定数域 $P$。
+
+\begin{definition}[多元多项式环]
+设 $x_1,x_2,\ldots,x_n$ 是 $n$ 个文字（未定元）。形如
+\[
+  ax_1^{k_1}x_2^{k_2}\cdots x_n^{k_n}
+\]
+的表达式称为\textbf{单项式}，其中系数 $a\in P$，各指数 $k_1,k_2,\ldots,k_n$ 为非负整数。若两个单项式中各相同文字的幂次完全相同（即有序数组 $(k_1,\ldots,k_n)$ 相同），则称它们为\textbf{同类项}。有限个单项式的和
+\[
+  f(x_1,x_2,\ldots,x_n)=\sum_{k_1,\ldots,k_n}a_{k_1\cdots k_n}x_1^{k_1}x_2^{k_2}\cdots x_n^{k_n}
+\]
+称为数域 $P$ 上的\textbf{$n$ 元多项式}。与一元情形类似地定义相等、加、减、乘运算，系数在数域 $P$ 中的全体 $n$ 元多项式构成数域 $P$ 上的\textbf{$n$ 元多项式环}，记作 $P[x_1,x_2,\ldots,x_n]$。
+\end{definition}
+
+对非零单项式 $ax_1^{k_1}\cdots x_n^{k_n}$（$a\ne0$），称指数之和 $k_1+k_2+\cdots+k_n$ 为该单项式的\textbf{次数}。将一个非零多项式合并同类项后，其中系数非零的单项式的最高次数称为该\textbf{多项式的次数}，记作 $\partial(f)$；零多项式仍不定义次数。例如，多项式 $3x_1^2x_2^2+2x_1x_2^2x_3+x_3^3$ 中三项的次数依次为 $4,4,3$，故其次数为 $4$。
+
+与一元多项式一样，多元多项式也可以看作函数：任取数域 $P$（或扩域）中的 $n$ 个数 $c_1,\ldots,c_n$，代入得函数值 $f(c_1,\ldots,c_n)$，且代入求值保持多项式的加法与乘法。
+
+在一元多项式中，各项可以按次数高低自然排成降幂顺序；然而在多元多项式中，不同类的单项式可能具有相同的次数（如 $x_1^2x_2^2$ 与 $x_1x_2^2x_3$），仅靠次数无法给出统一的排列次序。为此，通过模仿词典的排序规则引入字典排列法。
+
+\begin{definition}[字典排列法与首项]
+固定未定元的顺序 $x_1,x_2,\ldots,x_n$，每个单项式类唯一对应一个非负整数 $n$ 元有序数组 $(k_1,k_2,\ldots,k_n)$。对两个有序数组 $(k_1,\ldots,k_n)$ 与 $(l_1,\ldots,l_n)$，若差数组
+\[
+  k_1-l_1,\quad k_2-l_2,\quad \ldots,\quad k_n-l_n
+\]
+中第一个非零的数是正数（即存在 $1\le i\le n$ 使得 $k_1=l_1,\ldots,k_{i-1}=l_{i-1}$ 且 $k_i>l_i$），则称 $(k_1,\ldots,k_n)$ \textbf{先于}（或大于）$(l_1,\ldots,l_n)$，记作
+\[
+  (k_1,k_2,\ldots,k_n)>(l_1,l_2,\ldots,l_n).
+\]
+按此顺序将非零多项式各项由先到后排列的方法称为\textbf{字典排列法}，排在最前面的非零单项式称为该多项式的\textbf{首项}。
+\end{definition}
+
+按上述规定，任意两个 $n$ 元有序数组 $\alpha,\beta$ 之间恰有 $\alpha>\beta$、$\alpha=\beta$、$\beta>\alpha$ 三种关系之一成立。又因分量之差满足 $k_j-m_j=(k_j-l_j)+(l_j-m_j)$，若 $\alpha>\beta$ 且 $\beta>\gamma$，在两个差数组首次出现非零分量的较小位置上，$\alpha-\gamma$ 的分量必为正，从而 $\alpha>\gamma$，即字典序具有传递性。
+
+例如，$(1,3,2)>(1,2,4)$，因为第二位上 $3>2$。当 $n=1$ 时，字典排列法恰好退化为一元多项式的降幂排法；但当 $n\ge2$ 时，首项未必是次数最高的项。例如，多项式 $x_1^3+2x_1x_2^3+x_2^5$ 按字典排列法已排好顺序，其首项为三次项 $x_1^3$，而多项式本身的次数为 $5$。
+
+虽然字典序未必与总次数一致，但它对多项式乘法却保持良好的相容性。
+
+\begin{theorem}[乘积的首项定理]
+设 $f,g\in P[x_1,x_2,\ldots,x_n]$ 均非零，则乘积 $fg$ 非零，且 $fg$ 的首项等于 $f$ 的首项与 $g$ 的首项之积。
+\end{theorem}
+\begin{proof}
+为书写简洁，对非负整数有序数组 $\alpha=(\alpha_1,\ldots,\alpha_n)$ 记 $x^{\alpha}=x_1^{\alpha_1}\cdots x_n^{\alpha_n}$。设 $f$ 与 $g$ 的首项分别为 $ax^{\alpha}$ 与 $bx^{\beta}$，其中 $a,b\in P\setminus\{0\}$。
+
+首先注意到字典序对向量加法具有保序性：若 $\alpha>\gamma$，则在 $\alpha-\gamma$ 首次非零的位置上，对任意 $\delta$ 有 $(\alpha+\delta)-(\gamma+\delta)=\alpha-\gamma$，故 $\alpha+\delta>\gamma+\delta$。
+
+展开乘积 $fg$ 时，除首项乘积 $abx^{\alpha+\beta}$ 外，其余任一展开项形如 $cd\,x^{\gamma+\delta}$，其中 $(\gamma,\delta)\ne(\alpha,\beta)$ 且 $\gamma\le\alpha$、$\delta\le\beta$：
+\begin{itemize}
+  \item 若 $\gamma=\alpha$ 而 $\delta<\beta$，则 $\alpha+\beta>\alpha+\delta=\gamma+\delta$；
+  \item 若 $\gamma<\alpha$ 而 $\delta=\beta$，则 $\alpha+\beta>\gamma+\beta=\gamma+\delta$；
+  \item 若 $\gamma<\alpha$ 且 $\delta<\beta$，则由保序性与传递性有 $\alpha+\beta>\gamma+\beta>\gamma+\delta$。
+\end{itemize}
+由此可见，展开式中没有任何其他项与 $abx^{\alpha+\beta}$ 同类，且该项严格先于其余所有项。因为数域中 $ab\ne0$，该项不能被抵消，故 $fg\ne0$ 且首项恰为 $abx^{\alpha+\beta}$。
+\end{proof}
+
+由定理 1.3 对因子个数作归纳，立即得到两条直接推论：
+\begin{enumerate}
+  \item 若 $f_1,\ldots,f_m\in P[x_1,\ldots,x_n]$ 均非零，则 $f_1f_2\cdots f_m$ 的首项等于各个 $f_i$ 的首项之积；
+  \item 若 $f\ne0$ 且 $g\ne0$，则 $fg\ne0$（无零因子性，因而多元多项式环同样满足乘法消去律）。
+\end{enumerate}
+
+\section{齐次成分与乘积的次数}
+
+首项定理保证了多元多项式环没有零因子；若要进一步证明多元多项式乘积的次数仍等于各因子次数之和，可以将多项式按各项的总次数拆分为齐次部分。
+
+\begin{definition}[齐次多项式与齐次成分]
+若非零多元多项式 $f\in P[x_1,\ldots,x_n]$ 中每一个非零单项式的次数都等于 $m$，则称 $f$ 为\textbf{$m$ 次齐次多项式}。将任意 $m$ 次多项式 $f$ 中同次数的非零单项式归并在一起，可唯一地写成
+\[
+  f(x_1,\ldots,x_n)=\sum_{i=0}^m f_i(x_1,\ldots,x_n),
+\]
+其中每个 $f_i$ 为零或为 $i$ 次齐次多项式，且 $f_m\ne0$。称 $f_i$ 为 $f$ 的\textbf{$i$ 次齐次成分}。
+\end{definition}
+
+例如，$2x_1x_2x_3^2+x_1^2x_2^2+3x_1^4$ 是一个 $4$ 次齐次多项式。显然，一个 $i$ 次齐次多项式与一个 $j$ 次齐次多项式的乘积（由无零因子性知其非零）仍是齐次多项式，且次数恰为 $i+j$。
+
+\begin{proposition}[多元多项式乘积的次数公式]
+设 $f,g\in P[x_1,\ldots,x_n]$ 均非零，次数分别为 $m$ 与 $l$，其齐次分解为 $f=\sum_{i=0}^m f_i$（$f_m\ne0$）与 $g=\sum_{j=0}^l g_j$（$g_l\ne0$）。则乘积 $h=fg$ 的 $k$ 次齐次成分为
+\[
+  h_k=\sum_{i+j=k}f_ig_j,\qquad 0\le k\le m+l.
+\]
+特别地，最高次齐次成分为 $h_{m+l}=f_mg_l\ne0$，从而 $\partial(fg)=\partial(f)+\partial(g)$。
+\end{proposition}
+\begin{proof}
+将 $f=\sum_{i=0}^m f_i$ 与 $g=\sum_{j=0}^l g_j$ 逐项相乘，每个非零乘积 $f_ig_j$ 均为 $i+j$ 次齐次多项式。按总次数 $k=i+j$ 归并，即得 $h=\sum_{k=0}^{m+l}h_k$，其中 $h_k=\sum_{i+j=k}f_ig_j$ 为零或 $k$ 次齐次多项式。当 $k=m+l$ 时，和式中仅有一项 $h_{m+l}=f_mg_l$。由于 $f_m\ne0$ 且 $g_l\ne0$，由定理 1.3 的无零因子性知 $f_mg_l\ne0$，故 $h$ 的最高次项次数恰为 $m+l$，即 $\partial(fg)=\partial(f)+\partial(g)$。
+\end{proof}
+
+\section{对称多项式与基本定理}
+
+对称多项式是多元多项式中最重要的一类，它直接源于一元多项式的根与系数的关系。设首一 $n$ 次多项式 $f(t)=t^n+a_1t^{n-1}+\cdots+a_n$ 在包含系数域的数域（如复数域 $\mathbb{C}$）中有全部 $n$ 个根 $\alpha_1,\alpha_2,\ldots,\alpha_n$（按重数列出），则
+\[
+  t^n+a_1t^{n-1}+\cdots+a_n=(t-\alpha_1)(t-\alpha_2)\cdots(t-\alpha_n).
+\]
+展开右端时，欲得到 $t^{n-k}$ 项，须在 $n$ 个因子中任选 $k$ 个取其常数项 $-\alpha_{i_r}$，其余 $n-k$ 个因子取 $t$。比较两端 $t^{n-k}$ 的系数，便得到\textbf{韦达（Vieta）公式}（根与系数的关系）：
+\[
+  (-1)^k a_k=\sum_{1\le i_1<i_2<\cdots<i_k\le n}\alpha_{i_1}\alpha_{i_2}\cdots\alpha_{i_k},
+  \qquad k=1,2,\ldots,n.
+\]
+显见，右端每一式在任意交换两个根的位置后都保持不变，即多项式的系数对称地依赖于它的根。由此抽象出一般的对称多项式概念。
+
+\begin{definition}[对称多项式与初等对称多项式]
+设 $f(x_1,x_2,\ldots,x_n)\in P[x_1,x_2,\ldots,x_n]$。
+\begin{enumerate}
+  \item 若对任意 $1\le i<j\le n$，对换 $x_i$ 与 $x_j$ 的位置后多项式保持不变，即
+  \[
+    f(x_1,\ldots,x_i,\ldots,x_j,\ldots,x_n)=f(x_1,\ldots,x_j,\ldots,x_i,\ldots,x_n),
+  \]
+  则称 $f$ 为\textbf{$n$ 元对称多项式}。
+  \item 称以下 $n$ 个对称多项式为 $x_1,\ldots,x_n$ 的\textbf{初等对称多项式}：
+  \begin{align*}
+    \sigma_1&=x_1+x_2+\cdots+x_n,\\
+    \sigma_2&=\sum_{1\le i<j\le n}x_ix_j=x_1x_2+x_1x_3+\cdots+x_{n-1}x_n,\\
+    &\ \ \vdots\\
+    \sigma_k&=\sum_{1\le i_1<\cdots<i_k\le n}x_{i_1}x_{i_2}\cdots x_{i_k},\\
+    &\ \ \vdots\\
+    \sigma_n&=x_1x_2\cdots x_n.
+  \end{align*}
+\end{enumerate}
+\end{definition}
+
+例如，$x_1^2x_2+x_2^2x_1+x_1^2x_3+x_3^2x_1+x_2^2x_3+x_3^2x_2$ 是一个三元对称多项式。由定义不难看出，对称多项式的和、差、积仍是对称多项式；更一般地，若 $g(y_1,\ldots,y_m)$ 是任意 $m$ 元多项式，而 $f_1,\ldots,f_m$ 均为 $n$ 元对称多项式，则复合结果 $g(f_1,\ldots,f_m)$ 仍是 $n$ 元对称多项式。特别地，初等对称多项式的任意多项式 $\varphi(\sigma_1,\ldots,\sigma_n)$ 必然是对称多项式。
+
+反过来，是否每一个对称多项式都可以表示为初等对称多项式的多项式？若能如此，任何关于方程根的对称多项式的值，就都可以不必求根而直接用方程的系数算出来。下面的基本定理给出完整解答。
+
+\begin{theorem}[对称多项式基本定理]
+对数域 $P$ 上任意 $n$ 元对称多项式 $f(x_1,\ldots,x_n)\in P[x_1,\ldots,x_n]$，存在唯一的 $n$ 元多项式 $\varphi(y_1,\ldots,y_n)\in P[y_1,\ldots,y_n]$，使得
+\[
+  f(x_1,x_2,\ldots,x_n)=\varphi(\sigma_1,\sigma_2,\ldots,\sigma_n).
+\]
+\end{theorem}
+\begin{proof}
+分存在性与唯一性两部分证明。
+
+\textbf{存在性。}若 $f=0$，取 $\varphi=0$ 即可。以下设 $f\ne0$，按字典排列法其首项为
+\[
+  ax_1^{l_1}x_2^{l_2}\cdots x_n^{l_n},\qquad a\ne0.
+\]
+先证该首项的指数必满足单调不增条件
+\[
+  l_1\ge l_2\ge\cdots\ge l_n\ge0.
+\]
+若不然，存在 $1\le i<n$ 使 $l_i<l_{i+1}$。因为 $f$ 是对称多项式，对换 $x_i$ 与 $x_{i+1}$ 后，多项式仍等于 $f$，故 $f$ 中必然包含项 $ax_1^{l_1}\cdots x_i^{l_{i+1}}x_{i+1}^{l_i}\cdots x_n^{l_n}$。该项的指数数组在第 $i$ 位大于原首项而在前 $i-1$ 位相同，严格先于首项，矛盾。
+
+由于 $l_1\ge l_2\ge\cdots\ge l_n\ge0$，差值 $l_1-l_2,l_2-l_3,\ldots,l_{n-1}-l_n,l_n$ 均为非负整数，可以构造初等对称多项式的单项式
+\[
+  \varphi_1=a\,\sigma_1^{l_1-l_2}\sigma_2^{l_2-l_3}\cdots\sigma_{n-1}^{l_{n-1}-l_n}\sigma_n^{l_n}.
+\]
+注意到 $\sigma_1,\sigma_2,\ldots,\sigma_n$ 按字典排列法的首项依次为 $x_1,x_1x_2,\ldots,x_1x_2\cdots x_n$。由定理 1.3 的推论，$\varphi_1$ 展开后的首项为
+\[
+  a\,x_1^{l_1-l_2}(x_1x_2)^{l_2-l_3}\cdots(x_1x_2\cdots x_n)^{l_n}
+  =ax_1^{l_1}x_2^{l_2}\cdots x_n^{l_n},
+\]
+恰与 $f$ 的首项相同。作差 $f_1=f-\varphi_1$，则 $f_1$ 仍是对称多项式；若 $f_1\ne0$，其首项严格后于 $f$ 的首项。
+
+只要余下的对称多项式非零，就重复上述消去首项的步骤，得到对称多项式序列
+\[
+  f,\quad f_1=f-\varphi_1,\quad f_2=f_1-\varphi_2,\quad \ldots,
+\]
+其中每个 $\varphi_r$ 都是 $\sigma_1,\ldots,\sigma_n$ 的单项式，且各非零 $f_r$ 的首项按字典序严格递减。设序列中某一非零 $f_r$ 的首项为 $bx_1^{p_1}x_2^{p_2}\cdots x_n^{p_n}$。因为 $f$ 的首项先于它，故必有 $p_1\le l_1$；又因为 $f_r$ 对称，其首项指数同样满足 $p_1\ge p_2\ge\cdots\ge p_n\ge0$。合起来即有
+\[
+  l_1\ge p_1\ge p_2\ge\cdots\ge p_n\ge0.
+\]
+每个分量 $p_j$ 都只能取 $0,1,\ldots,l_1$ 这 $l_1+1$ 个值，满足上述条件的 $n$ 元数组至多只有 $(l_1+1)^n$ 个，即仅有有限个。因此该序列不可能无限进行，必存在正整数 $h$ 使 $f_h=0$。于是 $f=\varphi_1+\varphi_2+\cdots+\varphi_h$，即表示为 $\sigma_1,\ldots,\sigma_n$ 的多项式。
+
+\textbf{唯一性。}假设另有多项式 $\psi\in P[y_1,\ldots,y_n]$ 满足 $f=\psi(\sigma_1,\ldots,\sigma_n)$，令 $F=\varphi-\psi\in P[y_1,\ldots,y_n]$，则 $F(\sigma_1,\ldots,\sigma_n)=0$。只需证明 $F=0$。
+
+反设 $F\ne0$，将 $F$ 写成不同类非零单项式的和。对 $F$ 中任意单项式 $c\,y_1^{b_1}y_2^{b_2}\cdots y_n^{b_n}$（$c\ne0$），代入 $y_j=\sigma_j$ 后，由定理 1.3 知其首项为 $c\,x_1^{l_1}x_2^{l_2}\cdots x_n^{l_n}$，其中各指数满足
+\[
+  l_i=b_i+b_{i+1}+\cdots+b_n,\qquad i=1,2,\ldots,n.
+\]
+约定 $l_{n+1}=0$，则由 $b_i=l_i-l_{i+1}$（$i=1,\ldots,n$）可以由数组 $(l_1,\ldots,l_n)$ 唯一反推出 $(b_1,\ldots,b_n)$。这说明 $F$ 中不同的单项式代入后具有互不相同的首项。在这些互异的首项中，必存在字典序最靠前的一项；该项不可能与任何其他单项式代入后的任何项同类，因而无法被抵消，从而 $F(\sigma_1,\ldots,\sigma_n)\ne0$，矛盾。故 $F=0$，即 $\varphi=\psi$。
+\end{proof}
+
+\section{对称多项式表示法与判别式}
+
+对称多项式基本定理的存在性证明本身就是一套构造算法：每一步只需找出当前余下对称多项式的首项 $ax_1^{l_1}\cdots x_n^{l_n}$，减去对应的 $a\sigma_1^{l_1-l_2}\cdots\sigma_n^{l_n}$，有限步内必然消尽。下面先通过三元立方和演示这一方法。
+
+\begin{example}[三元立方和的初等对称表示]
+将三元对称多项式 $S=x_1^3+x_2^3+x_3^3$ 表示为初等对称多项式 $\sigma_1,\sigma_2,\sigma_3$ 的多项式。
+\end{example}
+\begin{proof}[解]
+按字典排列法，$S$ 的首项为 $x_1^3$，对应指数数组 $(3,0,0)$，构造的相应项为 $\sigma_1^{3-0}\sigma_2^{0-0}\sigma_3^0=\sigma_1^3$。利用展开式
+\[
+  \sigma_1^3=(x_1+x_2+x_3)^3
+  =(x_1^3+x_2^3+x_3^3)+3\sum_{i\ne j}x_i^2x_j+6x_1x_2x_3,
+\]
+作差得
+\[
+  S_1=S-\sigma_1^3=-3\sum_{i\ne j}x_i^2x_j-6x_1x_2x_3.
+\]
+$S_1$ 的首项为 $-3x_1^2x_2$，对应数组 $(2,1,0)$，应减去 $-3\sigma_1^{2-1}\sigma_2^{1-0}\sigma_3^0=-3\sigma_1\sigma_2$。计算
+\[
+  \sigma_1\sigma_2=(x_1+x_2+x_3)(x_1x_2+x_1x_3+x_2x_3)
+  =\sum_{i\ne j}x_i^2x_j+3x_1x_2x_3,
+\]
+从而
+\[
+  S_2=S_1-(-3\sigma_1\sigma_2)=(S-\sigma_1^3)+3\sigma_1\sigma_2=3x_1x_2x_3=3\sigma_3.
+\]
+整理即得
+\[
+  x_1^3+x_2^3+x_3^3=\sigma_1^3-3\sigma_1\sigma_2+3\sigma_3.
+\]
+应用韦达公式：若 $\alpha_1,\alpha_2,\alpha_3$ 是首一三次多项式 $t^3+a_1t^2+a_2t+a_3$ 的三个根，则 $\sigma_1=-a_1$、$\sigma_2=a_2$、$\sigma_3=-a_3$，直接代入便得它们的立方和为 $\alpha_1^3+\alpha_2^3+\alpha_3^3=-a_1^3+3a_1a_2-3a_3$。
+\end{proof}
+
+利用对称多项式基本定理，还可以直接用多项式的系数给出方程在复数域中有无重根的代数判别式。
+
+\begin{definition}[多项式的判别式]
+设首一 $n$ 次多项式 $f(x)=x^n+a_1x^{n-1}+\cdots+a_n$ 在复数域 $\mathbb{C}$ 中的全部根（按重数列出）为 $\alpha_1,\alpha_2,\ldots,\alpha_n$。考察根之差积的平方
+\[
+  D=\prod_{1\le i<j\le n}(\alpha_i-\alpha_j)^2.
+\]
+任意对换两个变元 $x_r,x_s$ 时，乘积 $\prod_{1\le i<j\le n}(x_i-x_j)^2$ 中的平方因子至多彼此交换位置，整体保持不变，故 $D$ 是关于根的对称多项式。由对称多项式基本定理与韦达公式 $a_k=(-1)^k\sigma_k(\alpha_1,\ldots,\alpha_n)$，$D$ 可唯一地表示为系数 $a_1,\ldots,a_n$ 的多项式 $D(a_1,\ldots,a_n)$，称为 $f(x)$ 的\textbf{判别式}。
+\end{definition}
+
+由乘积表达式立即可见：$D(a_1,\ldots,a_n)=0$ 当且仅当存在 $i\ne j$ 使 $\alpha_i=\alpha_j$，亦即 $f(x)$ 在复数域中有重根。
+
+当 $n=2$ 时，对首一二次多项式 $x^2+a_1x+a_2$，有
+\[
+  D=(\alpha_1-\alpha_2)^2=(\alpha_1+\alpha_2)^2-4\alpha_1\alpha_2=\sigma_1^2-4\sigma_2=a_1^2-4a_2,
+\]
+这正是中学熟知的二次方程判别式。下面推导三次多项式的判别式。
+
+\begin{example}[习题 18 与三次多项式的判别式]
+求三次多项式 $f(t)=t^3+pt+q$ 在复数域中有重根的充要条件，并由此导出一般首一三次多项式 $g(x)=x^3+a_1x^2+a_2x+a_3$ 的判别式。
+\end{example}
+\begin{proof}[解]
+先求缺二次项多项式 $f(t)=t^3+pt+q$ 的判别式。设它的三个复根为 $\alpha_1,\alpha_2,\alpha_3$，由韦达公式有 $\alpha_1+\alpha_2+\alpha_3=0$，故可记 $\alpha_1=u$，$\alpha_2=v$，$\alpha_3=-u-v$。将其余两条韦达公式写成 $u,v$ 的表达式，得
+\begin{align*}
+  p&=\alpha_1\alpha_2+\alpha_1\alpha_3+\alpha_2\alpha_3
+    =uv-(u+v)^2=-(u^2+uv+v^2),\\
+  -q&=\alpha_1\alpha_2\alpha_3=-uv(u+v),
+\end{align*}
+即 $u^2+uv+v^2=-p$ 且 $uv(u+v)=q$。
+
+令 $A=u^2+uv+v^2$，$B=uv$，注意到 $A+B=(u+v)^2$。计算三个根之差：$\alpha_1-\alpha_2=u-v$，$\alpha_1-\alpha_3=2u+v$，$\alpha_2-\alpha_3=u+2v$，并且有
+\[
+  (u-v)^2=A-3B,\qquad (2u+v)(u+2v)=2u^2+5uv+2v^2=2A+3B.
+\]
+代入判别式定义并展开，得
+\begin{align*}
+  D&=(u-v)^2(2u+v)^2(u+2v)^2
+    =(A-3B)(2A+3B)^2\\
+   &=(A-3B)(4A^2+12AB+9B^2)
+    =4A^3-27AB^2-27B^3\\
+   &=4A^3-27B^2(A+B)
+    =4(u^2+uv+v^2)^3-27u^2v^2(u+v)^2\\
+   &=-4p^3-27q^2.
+\end{align*}
+因此，$f(t)=t^3+pt+q$ 在复数域中有重根的充要条件是 $D=0$，即 $4p^3+27q^2=0$。
+
+对于一般首一三次多项式 $g(x)=x^3+a_1x^2+a_2x+a_3$，作平移代换 $x=t-a_1/3$ 消去二次项。若 $g(x)$ 的三个复根为 $\beta_1,\beta_2,\beta_3$，则代换后所得多项式的三个根为 $\beta_i+a_1/3$（$i=1,2,3$），任意两根之差保持不变，因而判别式完全不变。直接代入展开：
+\begin{align*}
+  g\!\left(t-\frac{a_1}{3}\right)
+  &=\left(t-\frac{a_1}{3}\right)^3+a_1\left(t-\frac{a_1}{3}\right)^2+a_2\left(t-\frac{a_1}{3}\right)+a_3\\
+  &=t^3+\left(a_2-\frac{a_1^2}{3}\right)t+\left(a_3-\frac{a_1a_2}{3}+\frac{2a_1^3}{27}\right).
+\end{align*}
+记 $p=a_2-a_1^2/3$，$q=a_3-a_1a_2/3+2a_1^3/27$，分别展开 $-4p^3$ 与 $-27q^2$：
+\begin{align*}
+  -4p^3&=-4a_2^3+4a_1^2a_2^2-\frac{4}{3}a_1^4a_2+\frac{4}{27}a_1^6,\\
+  -27q^2&=-27a_3^2-3a_1^2a_2^2-\frac{4}{27}a_1^6+18a_1a_2a_3-4a_1^3a_3+\frac{4}{3}a_1^4a_2.
+\end{align*}
+两式相加，$a_1^6$ 与 $a_1^4a_2$ 项恰好消去，得到一般首一三次多项式的判别式
+\[
+  D=a_1^2a_2^2-4a_2^3-4a_1^3a_3-27a_3^2+18a_1a_2a_3.
+\]
+当 $a_1=0$ 时，上式立即退化为 $-4a_2^3-27a_3^2$，与前面缺二次项的结果一致。
+\end{proof}
+\end{document}
